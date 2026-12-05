@@ -188,6 +188,11 @@ public interface Constant {
         String PUMICE = "pumice";
         String VAPOR_SPOUT = "vapor_spout";
         String VOLCANO_VENT = "volcano_vent";
+        String FUMAROLE = "fumarole";
+        String HOT_LAVA_ROCK = "hot_lava_rock";
+        String FRESH_VOLCANIC_ROCK = "fresh_volcanic_rock";
+        String LAVA_BOMB_CORE = "lava_bomb_core";
+        String VOLCANIC_GLASS = "volcanic_glass";
 
         String MERCURY_SURFACE_ROCK = "mercury_surface_rock";
         String MERCURY_SUB_SURFACE_ROCK = "mercury_sub_surface_rock";
@@ -198,6 +203,14 @@ public interface Constant {
         String MERCURY_IMPACT_BRECCIA = "mercury_impact_breccia";
         String MERCURY_DARK_REGOLITH = "mercury_dark_regolith";
         String MERCURY_CRYSTAL_CLUSTER = "mercury_crystal_cluster";
+        String POLAR_ICE = "polar_ice";
+        String HOLLOW_DEPOSIT = "hollow_deposit";
+        String HEAT_SINK = "heat_sink";
+        String TELESCOPE = "telescope";
+        String SURGE_ARRESTOR = "surge_arrestor";
+        String CALORIS_VAULT_BRICKS = "caloris_vault_bricks";
+        String CHISELED_CALORIS_VAULT_BRICKS = "chiseled_caloris_vault_bricks";
+        String CALORIS_VAULT_LAMP = "caloris_vault_lamp";
 
         // Ore
         String MARS_IRON_ORE = "mars_iron_ore";
@@ -347,6 +360,8 @@ public interface Constant {
         String FLUID_TANK = "fluid_tank";
         String PAINTER = "painter";
         String WATER_ELECTROLYZER = "water_electrolyzer";
+        String WATER_PUMP = "water_pump";
+        String MOISTURE_CONDENSER = "moisture_condenser";
         String METHANE_SYNTHESIZIER = "methane_synthesizer";
         String GAS_LIQUEFIER = "gas_liquefier";
 
@@ -512,6 +527,10 @@ public interface Constant {
         String DESH_STICK = "desh_stick";
         String CARBON_FRAGMENTS = "carbon_fragments";
         String SOLAR_DUST = "solar_dust";
+        String VOLCANIC_GLASS_SHARD = "volcanic_glass_shard";
+        String MERCURY_CRYSTAL_SHARD = "mercury_crystal_shard";
+        String HOLLOW_SALTS = "hollow_salts";
+        String REFLECTIVE_COATING = "reflective_coating";
         String BASIC_WAFER = "basic_wafer";
         String ADVANCED_WAFER = "advanced_wafer";
         String BEAM_CORE = "beam_core";
@@ -688,6 +707,8 @@ public interface Constant {
         String LAUNCH_FLAME_LAUNCHED = "launch_flame_launched";
         String ACID_VAPOR_PARTICLE = "acid_vapor";
         String SPLASH_VENUS = "splash_venus";
+        String VOLCANIC_PLUME = "volcanic_plume";
+        String VOLCANIC_EMBER = "volcanic_ember";
     }
 
     interface ScreenTexture {
@@ -1272,6 +1293,7 @@ public interface Constant {
         String COMET_CUBE = "comet_cube";
         String GAZER = "gazer";
         String FALLING_METEOR = "falling_meteor";
+        String LAVA_BOMB = "lava_bomb";
         String EVOLVED_SKELETON_BOSS = "evolved_skeleton_boss";
         String CREEPER_BOSS = "creeper_boss";
         String SPIDER_BOSS = "spider_boss";
@@ -1371,6 +1393,8 @@ public interface Constant {
         String JUPITER_WEATHER_STATION = "chests/jupiter/weather_station";
         String JUPITER_RESEARCH_FACILITY = "chests/jupiter/research_facility";
         String JUPITER_STORMHEART_CITADEL = "chests/jupiter/stormheart_citadel";
+        String VENUS_LAVA_TUBE = "chests/venus/lava_tube";
+        String VENUS_VOLCANO_OUTPOST = "chests/venus/volcano_outpost";
 
         // Not under chests/ for historical reasons: chests in already-generated dungeons store
         // these ids in their NBT, so renaming them would empty every existing dungeon.
@@ -1626,6 +1650,7 @@ public interface Constant {
         String LEAVE_ROCKET_DURING_COUNTDOWN = "leave_rocket_during_countdown";
         String ROCKET_LAUNCH = "launch_rocket";
         String SAFE_LANDING = "safe_landing";
+        String OBSERVE_CELESTIAL_BODY = "observe_celestial_body";
         String FIND_MOON_BOSS = "boss_moon";
         String CREATE_SPACE_STATION = "create_space_station";
         String UNLOCK_SCHEMATIC = "unlock_schematic";

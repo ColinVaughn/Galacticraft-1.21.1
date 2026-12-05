@@ -61,7 +61,9 @@ public class GCConfiguredFeature {
     // Venus surface decoration
     public static final ResourceKey<ConfiguredFeature<?, ?>> VENUS_VOLCANIC_BOULDER = key("venus_volcanic_boulder");
     public static final ResourceKey<ConfiguredFeature<?, ?>> VENUS_PUMICE_BOULDER = key("venus_pumice_boulder");
-    public static final ResourceKey<ConfiguredFeature<?, ?>> VENUS_VOLCANO = key("venus_volcano");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> VENUS_VOLCANO_DETAIL = key("venus_volcano_detail");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MERCURY_HOLLOW = key("mercury_hollow");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> CALORIS_VAULT = key("caloris_vault");
 
     // Mercury underground decoration
     public static final ResourceKey<ConfiguredFeature<?, ?>> MERCURY_LAVA_LAKE = key("mercury_lava_lake");
@@ -108,18 +110,20 @@ public class GCConfiguredFeature {
                 new BlockStateConfiguration(GCBlocks.MARS_WEATHERED_BASALT.defaultBlockState())));
         context.register(MARS_HEMATITE_DEPOSIT, new ConfiguredFeature<>(GCFeatures.MARS_BOULDER,
                 new BlockStateConfiguration(Blocks.RAW_IRON_BLOCK.defaultBlockState())));
-        context.register(MARS_ICE_SPIKE, new ConfiguredFeature<>(Feature.ICE_SPIKE, NoneFeatureConfiguration.INSTANCE));
+        // Vanilla's ice spike only stands on snow blocks, which Mars has none of.
+        context.register(MARS_ICE_SPIKE, new ConfiguredFeature<>(GCFeatures.MARS_ICE_SPIRE,
+                new BlockStateConfiguration(GCBlocks.MARS_WATER_ICE.defaultBlockState())));
         context.register(MARS_ICE_BOULDER, new ConfiguredFeature<>(GCFeatures.MARS_BOULDER,
-                new BlockStateConfiguration(Blocks.BLUE_ICE.defaultBlockState())));
+                new BlockStateConfiguration(GCBlocks.MARS_LAYERED_ICE.defaultBlockState())));
         context.register(MARS_FROZEN_BRINE, new ConfiguredFeature<>(GCFeatures.MARS_BOULDER,
-                new BlockStateConfiguration(Blocks.PACKED_ICE.defaultBlockState())));
+                new BlockStateConfiguration(GCBlocks.MARS_FROZEN_BRINE.defaultBlockState())));
         context.register(MARS_FROZEN_LAKE, new ConfiguredFeature<>(Feature.DISK,
                 new DiskConfiguration(
-                        RuleBasedBlockStateProvider.simple(BlockStateProvider.simple(Blocks.PACKED_ICE)),
+                        RuleBasedBlockStateProvider.simple(BlockStateProvider.simple(GCBlocks.MARS_WATER_ICE)),
                         BlockPredicate.matchesBlocks(List.of(
                                 GCBlocks.MARS_SURFACE_ROCK, GCBlocks.MARS_SUB_SURFACE_ROCK, GCBlocks.MARS_STONE,
                                 GCBlocks.MARS_ROCKY_REGOLITH, GCBlocks.MARS_BASALTIC_SAND, GCBlocks.MARS_WEATHERED_BASALT, GCBlocks.MARS_SEDIMENTARY_ROCK,
-                                Blocks.RED_SAND, Blocks.PACKED_ICE, Blocks.BLUE_ICE)),
+                                Blocks.RED_SAND, GCBlocks.MARS_WATER_ICE, GCBlocks.MARS_LAYERED_ICE, GCBlocks.MARS_DRY_ICE)),
                         UniformInt.of(6, 8),
                         2)));
 
@@ -128,7 +132,9 @@ public class GCConfiguredFeature {
                 new BlockStateConfiguration(GCBlocks.VOLCANIC_ROCK.defaultBlockState())));
         context.register(VENUS_PUMICE_BOULDER, new ConfiguredFeature<>(Feature.FOREST_ROCK,
                 new BlockStateConfiguration(GCBlocks.PUMICE.defaultBlockState())));
-        context.register(VENUS_VOLCANO, new ConfiguredFeature<>(GCFeatures.VOLCANO, NoneFeatureConfiguration.INSTANCE));
+        context.register(VENUS_VOLCANO_DETAIL, new ConfiguredFeature<>(GCFeatures.VOLCANO_DETAIL, NoneFeatureConfiguration.INSTANCE));
+        context.register(MERCURY_HOLLOW, new ConfiguredFeature<>(GCFeatures.MERCURY_HOLLOW, NoneFeatureConfiguration.INSTANCE));
+        context.register(CALORIS_VAULT, new ConfiguredFeature<>(GCFeatures.CALORIS_VAULT, NoneFeatureConfiguration.INSTANCE));
 
         // Mercury
         context.register(MERCURY_LAVA_LAKE, new ConfiguredFeature<>(Feature.LAKE,
@@ -151,11 +157,11 @@ public class GCConfiguredFeature {
         context.register(MOON_OLIVINE_SPIRE, new ConfiguredFeature<>(GCFeatures.OLIVINE_SPIRE, NoneFeatureConfiguration.INSTANCE));
         context.register(MOON_ICE_PATCH, new ConfiguredFeature<>(Feature.DISK,
                 new DiskConfiguration(
-                        RuleBasedBlockStateProvider.simple(BlockStateProvider.simple(Blocks.PACKED_ICE)),
+                        RuleBasedBlockStateProvider.simple(BlockStateProvider.simple(GCBlocks.MOON_ICY_REGOLITH)),
                         BlockPredicate.matchesBlocks(List.of(
                                 GCBlocks.MOON_TURF, GCBlocks.MOON_DIRT, GCBlocks.MOON_ROCK, GCBlocks.MOON_BASALT,
                                 GCBlocks.MOON_ROCKY_REGOLITH, GCBlocks.MOON_MARE_REGOLITH, GCBlocks.MOON_ANORTHOSITE, GCBlocks.MOON_IMPACT_BRECCIA,
-                                GCBlocks.DENSE_ICE, Blocks.PACKED_ICE, Blocks.ICE)),
+                                GCBlocks.DENSE_ICE, GCBlocks.MOON_ICY_REGOLITH)),
                         UniformInt.of(4, 7),
                         2)));
         context.register(MOON_ICE_BOULDER, new ConfiguredFeature<>(GCFeatures.MOON_BOULDER,

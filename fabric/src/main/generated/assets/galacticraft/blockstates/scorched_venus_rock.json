@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/scorched_venus_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/scorched_venus_rock"
+      },
+      {
+        "model": "galacticraft:block/scorched_venus_rock",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/scorched_venus_rock",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/scorched_venus_rock",
+        "y": 270
+      }
+    ]
   }
 }

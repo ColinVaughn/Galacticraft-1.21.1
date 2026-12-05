@@ -62,7 +62,9 @@ public final class SurfaceSkyClientTest implements ClientModInitializer {
             new View("moon-transfer-south-cap", GCDimensions.MOON, 6000, false, 900, 3),
             new View("moon-transfer-front", GCDimensions.MOON, 6000, false, 900, 4),
             new View("moon-transfer-back", GCDimensions.MOON, 6000, false, 900, 5),
-            new View("earth-transfer", Level.OVERWORLD, 6000, false, 900, 4)
+            new View("earth-transfer", Level.OVERWORLD, 6000, false, 900, 4),
+            // Last, because the player stays aboard the climbing rocket.
+            new View("earth-liftoff", Level.OVERWORLD, 6000, false, 400)
     };
     private int stage, view, ticks, timeout;
     private boolean patternRequested;
@@ -128,6 +130,16 @@ public final class SurfaceSkyClientTest implements ClientModInitializer {
                     rocket.setPos(0, 9, 12);
                     level.addFreshEntity(rocket);
                 }
+                if (shot.name().equals("earth-liftoff")) {
+                    var rocket = new dev.galacticraft.mod.content.entity.vehicle.RocketEntity(dev.galacticraft.mod.content.GCEntityTypes.ROCKET, level);
+                    rocket.setData(dev.galacticraft.mod.content.rocket.RocketPrefabs.TIER_1_STORAGE_UPGRADE);
+                    rocket.setFuel(rocket.getFuelTankCapacity());
+                    rocket.setLaunchStage(dev.galacticraft.api.rocket.LaunchStage.LAUNCHED);
+                    rocket.setThrust(1);
+                    rocket.setPos(0, shot.altitude() - 1, 0);
+                    level.addFreshEntity(rocket);
+                    player.startRiding(rocket, true);
+                }
                 if (shot.name().equals("addon-module-page")) {
                     player.setGameMode(GameType.CREATIVE);
                     player.getAbilities().flying = true;
@@ -171,6 +183,9 @@ public final class SurfaceSkyClientTest implements ClientModInitializer {
         if (shot.name().equals("addon-tier4")) {
             client.player.setYRot(0);
             client.player.setXRot(0);
+        } else if (shot.name().equals("earth-liftoff")) {
+            client.player.setYRot(0);
+            client.player.setXRot(30);
         } else if (shot.altitude() > 0) {
             client.player.setYRot(0);
             client.player.setXRot(70);

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "galacticraft:block/machine_side",
+    "up": "galacticraft:block/machine",
+    "down": "galacticraft:block/machine",
+    "north": "galacticraft:block/machine_energy_output",
+    "south": "galacticraft:block/machine_energy_output",
+    "east": "galacticraft:block/machine_energy_output",
+    "west": "galacticraft:block/machine_energy_output"
+  }
+}

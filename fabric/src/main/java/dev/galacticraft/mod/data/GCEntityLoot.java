@@ -232,6 +232,19 @@ public class GCEntityLoot extends GCEntityLootSubProvider {
                                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
                         )
         );
+        add(GCEntityTypes.DUSK_SKITTER, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(dev.galacticraft.mod.content.item.GCItems.HOLLOW_SALTS)
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0F, 2F)))
+                                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.lookup, UniformGenerator.between(0.0F, 1.0F))))));
+        add(GCEntityTypes.MAGMA_EEL, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(net.minecraft.world.item.Items.MAGMA_CREAM)
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1F, 2F)))
+                                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.lookup, UniformGenerator.between(0.0F, 1.0F)))))
+                        .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(dev.galacticraft.mod.content.item.GCItems.MERCURY_CRYSTAL_SHARD)
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0F, 2F))))));
+        // Empty: the sentinel's reward is in the vault's treasure chest.
+        add(GCEntityTypes.CALORIS_SENTINEL, LootTable.lootTable());
         add(GCEntityTypes.CLOUD_RAY, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
                                 .add(LootItem.lootTableItem(dev.galacticraft.mod.content.item.jupiter.JupiterItems.CLOUD_CONDENSATE)
                                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1F, 3F)))

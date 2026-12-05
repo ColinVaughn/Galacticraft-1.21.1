@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/storm_capacitor"
+    "active=false": {
+      "model": "galacticraft:machine/storm_capacitor"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/storm_capacitor_active"
     }
   }
 }

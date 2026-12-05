@@ -63,15 +63,38 @@ public class MercuryBiomes {
     }
 
     public static Biome plains(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return mercury(baseGeneration(featureGetter, carverGetter), 0x1A1A1F, 0x000000);
+        return mercury(surfaceGeneration(featureGetter, carverGetter), 0x1A1A1F, 0x000000);
     }
 
     public static Biome highlands(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return mercury(baseGeneration(featureGetter, carverGetter), 0x141419, 0x000000);
+        return mercury(surfaceGeneration(featureGetter, carverGetter), 0x141419, 0x000000);
     }
 
     public static Biome basin(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return mercury(baseGeneration(featureGetter, carverGetter), 0x0F0F14, 0x000000);
+        return mercury(surfaceGeneration(featureGetter, carverGetter), 0x0F0F14, 0x000000);
+    }
+
+    private static BiomeGenerationSettings.Builder surfaceGeneration(
+            HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter
+    ) {
+        BiomeGenerationSettings.Builder generation = baseGeneration(featureGetter, carverGetter);
+        generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, GCPlacedFeatures.MERCURY_HOLLOW);
+        return generation;
+    }
+
+    /** No hollows; the polar ice comes from the surface rules. */
+    public static Biome coldTrap(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
+        return mercury(baseGeneration(featureGetter, carverGetter), 0x0B1018, 0x000000);
+    }
+
+    public static Biome calorisBasin(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
+        BiomeGenerationSettings.Builder generation = surfaceGeneration(featureGetter, carverGetter);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, GCPlacedFeatures.CALORIS_VAULT);
+        return mercury(generation, 0x1F1A16, 0x000000);
+    }
+
+    public static Biome chaoticTerrain(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
+        return mercury(surfaceGeneration(featureGetter, carverGetter), 0x17161A, 0x000000);
     }
 
     private static Biome mercury(BiomeGenerationSettings.Builder generation, int fogColor, int skyColor) {

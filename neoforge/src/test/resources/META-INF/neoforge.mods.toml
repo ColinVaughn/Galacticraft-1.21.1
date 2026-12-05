@@ -11,3 +11,14 @@ type = "required"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
+
+[[mods]]
+modId = "galacticraft_compat_test"
+version = "0.1.0"
+displayName = "Galacticraft optional-integration checks"
+[[dependencies.galacticraft_compat_test]]
+modId = "galacticraft"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

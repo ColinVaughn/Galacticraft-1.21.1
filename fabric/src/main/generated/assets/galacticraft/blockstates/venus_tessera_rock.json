@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/venus_tessera_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/venus_tessera_rock"
+      },
+      {
+        "model": "galacticraft:block/venus_tessera_rock",
+        "y": 180
+      }
+    ]
   }
 }

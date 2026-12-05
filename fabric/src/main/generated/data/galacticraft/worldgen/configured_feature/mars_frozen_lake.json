@@ -11,7 +11,7 @@
       "fallback": {
         "type": "minecraft:simple_state_provider",
         "state": {
-          "Name": "minecraft:packed_ice"
+          "Name": "galacticraft:mars_water_ice"
         }
       },
       "rules": []
@@ -27,8 +27,9 @@
         "galacticraft:mars_weathered_basalt",
         "galacticraft:mars_sedimentary_rock",
         "minecraft:red_sand",
-        "minecraft:packed_ice",
-        "minecraft:blue_ice"
+        "galacticraft:mars_water_ice",
+        "galacticraft:mars_layered_ice",
+        "galacticraft:mars_dry_ice"
       ]
     }
   }

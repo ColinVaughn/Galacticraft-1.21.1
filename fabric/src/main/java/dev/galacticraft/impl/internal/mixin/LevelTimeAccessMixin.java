@@ -45,6 +45,11 @@ public interface LevelTimeAccessMixin extends LevelTimeAccess {
         if (this instanceof Level level) {
             Holder<CelestialBody<?, ?>> holder = level.galacticraft$getCelestialBody();
             if (holder != null && level.galacticraft$hasDimensionTypeTag(GCDimensionTypeTags.SPACE)) {
+                if (dev.galacticraft.mod.world.dimension.mercury.MercurySun.isMercury(level)) {
+                    cir.setReturnValue(dev.galacticraft.mod.world.dimension.mercury.MercurySun.timeOfDay(
+                            dev.galacticraft.mod.world.dimension.mercury.MercurySun.dayFraction(level, partialTicks)));
+                    return;
+                }
                 long worldTime = this.dayTime();
                 long dayLength = holder.value().dayLength();
                 int j = (int) (worldTime % dayLength);

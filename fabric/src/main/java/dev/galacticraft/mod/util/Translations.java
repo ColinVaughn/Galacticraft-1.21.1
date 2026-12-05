@@ -25,6 +25,24 @@ package dev.galacticraft.mod.util;
 
 public interface Translations {
 
+    interface Telescope {
+        String HELP = "ui.galacticraft.telescope.help";
+        String NO_SKY = "ui.galacticraft.telescope.no_sky";
+        String SUN_WARNING = "ui.galacticraft.telescope.sun_warning";
+        String LOST = "ui.galacticraft.telescope.lost";
+        String RELEASED = "ui.galacticraft.telescope.released";
+        String NOTHING = "ui.galacticraft.telescope.nothing";
+        String TRACKING = "ui.galacticraft.telescope.tracking";
+        String TRACKING_LABEL = "ui.galacticraft.telescope.tracking_label";
+        String LOGGED = "ui.galacticraft.telescope.logged";
+        String ALREADY_LOGGED = "ui.galacticraft.telescope.already_logged";
+        String ZOOM_TO_OBSERVE = "ui.galacticraft.telescope.zoom_to_observe";
+        String LOG = "ui.galacticraft.telescope.log";
+        String DAYLIGHT = "ui.galacticraft.telescope.daylight";
+        String TRAVEL_LOCKED = "ui.galacticraft.telescope.travel_locked";
+        String SCREEN_LOCKED = "ui.galacticraft.telescope.screen_locked";
+    }
+
     interface Advancements {
         String ROOT = "advancement.galacticraft.root";
         String COAL_GENERATOR = "advancement.galacticraft.coal_generator";
@@ -44,6 +62,9 @@ public interface Translations {
         String FILL_ALL_TANKS = "advancement.galacticraft.fill_all_tanks";
         String OXYGEN_GEAR = "advancement.galacticraft.oxygen_gear";
         String ROCKET_WORKBENCH = "advancement.galacticraft.rocket_workbench";
+        String TELESCOPE = "advancement.galacticraft.telescope";
+        String OBSERVE = "advancement.galacticraft.observe_";
+        String SKY_SURVEY = "advancement.galacticraft.sky_survey";
         String ROCKET = "advancement.galacticraft.rocket";
         String FUEL_LOADER = "advancement.galacticraft.fuel_loader";
         String LEAVE_ROCKET_DURING_COUNTDOWN = "advancement.galacticraft.leave_rocket_during_countdown";
@@ -100,6 +121,22 @@ public interface Translations {
         String OXYGEN_TANK_LABEL = "tooltip.galacticraft.waila_oxygen_tank";
         String PLUGIN_GALACTICRAFT = "config.waila.plugin_galacticraft";
         String SHOW_OXYGEN_LEVEL = "config.waila.plugin_galacticraft.oxygen_level.enabled";
+    }
+
+    interface Compat {
+        String JADE_STATUS = "jade.galacticraft.status";
+        String JADE_SEALED = "jade.galacticraft.sealed";
+        String JADE_NOT_SEALED = "jade.galacticraft.not_sealed";
+        String JADE_BUBBLE = "jade.galacticraft.bubble";
+        String JADE_FUEL = "jade.galacticraft.fuel";
+        String JADE_OXYGEN_TANK = "jade.galacticraft.oxygen_tank";
+        String JADE_PLUGIN = "config.jade.plugin_galacticraft";
+        String JADE_MACHINE_STATUS = "config.jade.plugin_galacticraft.machine_status";
+        String JADE_SEALER_STATE = "config.jade.plugin_galacticraft.sealer_state";
+        String JADE_BUBBLE_SIZE = "config.jade.plugin_galacticraft.bubble_size";
+        String JADE_ROCKET_FUEL = "config.jade.plugin_galacticraft.rocket_fuel";
+        String JADE_OXYGEN_TANKS = "config.jade.plugin_galacticraft.oxygen_tanks";
+        String LANDING_SITE = "waypoint.galacticraft.landing_site";
     }
 
     interface BannerPattern {

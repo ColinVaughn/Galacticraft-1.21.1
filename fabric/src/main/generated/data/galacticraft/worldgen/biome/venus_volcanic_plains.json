@@ -30,7 +30,9 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "galacticraft:venus_volcano_detail"
+    ],
     [],
     [
       "galacticraft:venus_volcanic_boulder_sparse"

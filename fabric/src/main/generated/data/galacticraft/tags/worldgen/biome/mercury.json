@@ -2,6 +2,9 @@
   "values": [
     "galacticraft:mercury_plains",
     "galacticraft:mercury_highlands",
-    "galacticraft:mercury_basin"
+    "galacticraft:mercury_basin",
+    "galacticraft:mercury_cold_trap",
+    "galacticraft:mercury_caloris_basin",
+    "galacticraft:mercury_chaotic_terrain"
   ]
 }

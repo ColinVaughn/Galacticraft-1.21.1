@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mercury_stone"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mercury_stone"
+      },
+      {
+        "model": "galacticraft:block/mercury_stone",
+        "y": 180
+      }
+    ]
   }
 }

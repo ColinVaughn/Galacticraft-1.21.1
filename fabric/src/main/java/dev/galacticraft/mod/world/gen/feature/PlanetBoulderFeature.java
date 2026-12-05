@@ -1,9 +1,9 @@
 package dev.galacticraft.mod.world.gen.feature;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -20,7 +20,7 @@ public class PlanetBoulderFeature extends Feature<BlockStateConfiguration> {
 
     private boolean isGround(BlockState state) {
         return state.is(this.ground)
-                || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE);
+                || state.is(BlockTags.ICE);
     }
 
     @Override

@@ -16,7 +16,8 @@ class SurfaceCelestialRendererTest {
                 var direction = frame.transform(new Vector3d(offset.x, offset.y, offset.z));
                 assertEquals(Math.cos(time * Math.PI * 2), direction.y, 1e-9);
                 String name = observer.body().location().getPath();
-                double east = name.equals("moon") || name.equals("asteroid") || name.equals("jupiter") ? -1 : 1;
+                // Earth follows vanilla's Overworld sun, which rises on the other side from the Galacticraft skies.
+                double east = name.equals("earth") || name.equals("moon") || name.equals("asteroid") || name.equals("jupiter") ? -1 : 1;
                 assertEquals(east * Math.sin(time * Math.PI * 2), direction.x, 1e-9);
                 assertEquals(0, direction.z, 1e-9);
                 assertEquals(1, direction.length(), 1e-9);

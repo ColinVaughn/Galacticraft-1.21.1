@@ -148,6 +148,8 @@ public final class GalacticraftFabric implements ModInitializer {
         new Galacticraft().onInitialize();
         // After the mod's own initializer, so the entity types being restricted exist.
         registerSpawnPlacements();
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
+                !dev.galacticraft.mod.content.block.special.TreasureChestBlock.refusesBreak(level, pos, player));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, manager, success) -> {
             if (success) server.getPlayerList().getPlayers().forEach(dev.galacticraft.mod.machine.workbench.ResearchSources::sync);
         });

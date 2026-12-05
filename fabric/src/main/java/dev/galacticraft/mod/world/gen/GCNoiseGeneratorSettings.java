@@ -168,7 +168,9 @@ public class GCNoiseGeneratorSettings {
                 GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.CONTINENTS), // continents
                 GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.EROSION), // erosion
                 depth, // depth
-                GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.RIDGES), // ridges
+                // Biome-only: volcano flanks/calderas push weirdness far outside [-1, 1] onto their own biome entries.
+                DensityFunctions.add(GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.RIDGES),
+                        GCDensityFunctions.getFunction(densityLookup, GCDensityFunctions.Venus.VOLCANO_BIOME_SIGNAL)), // ridges
                 // Initial terrain follows Mars/Venus depth-factor shaping.
                 DensityFunctions.add(
                         DensityFunctions.constant(0.05),
@@ -201,7 +203,9 @@ public class GCNoiseGeneratorSettings {
                 GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.CONTINENTS), // continents
                 GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.EROSION), // erosion
                 depth, // depth
-                GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.RIDGES), // ridges
+                // Biome-only: the landform signal lifts weirdness far past 1.0 onto the landform biomes.
+                DensityFunctions.add(GCDensityFunctions.getFunction(densityLookup, NoiseRouterData.RIDGES),
+                        GCDensityFunctions.getFunction(densityLookup, GCDensityFunctions.Mercury.LANDFORM_BIOME_SIGNAL)), // ridges
                 // Initial terrain follows depth-factor shaping.
                 DensityFunctions.add(
                         DensityFunctions.constant(0.05),

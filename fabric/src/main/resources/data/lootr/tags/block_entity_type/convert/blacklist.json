@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "galacticraft:treasure_chest", "required": false}
+  ]
+}

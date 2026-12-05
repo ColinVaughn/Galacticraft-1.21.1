@@ -171,7 +171,25 @@ public class GCMultiNoiseBiomeSourceParameterLists {
                 MIN_EROSION,
                 WEIRDNESS_H_MOUNTAINS,
                 0.0F,
+                biomeRegistry.apply(GCBiomes.Venus.VENUS_HIGHLANDS));
+          // Reached only through VenusVolcanoDensity's weirdness offset (+10 flanks, +16 calderas), far past any
+          // ordinary climate point.
+          writeBiomeParameters(builder::add,
+                FULL_RANGE,
+                FULL_RANGE,
+                FULL_RANGE,
+                FULL_RANGE,
+                Parameter.span(8.5F, 13.0F),
+                0.0F,
                 biomeRegistry.apply(GCBiomes.Venus.VENUS_SHIELD_VOLCANO));
+          writeBiomeParameters(builder::add,
+                FULL_RANGE,
+                FULL_RANGE,
+                FULL_RANGE,
+                FULL_RANGE,
+                Parameter.span(13.0F, 18.5F),
+                0.0F,
+                biomeRegistry.apply(GCBiomes.Venus.VENUS_CALDERA));
           writeBiomeParameters(builder::add,
                 HOT,
                 DRY,
@@ -196,6 +214,13 @@ public class GCMultiNoiseBiomeSourceParameterLists {
     private static <T> Climate.@NotNull ParameterList<T> generateMercury(Function<ResourceKey<Biome>, T> biomeRegistry) {
         ImmutableList.Builder<Pair<Climate.ParameterPoint, T>> builder = ImmutableList.builder();
           // Mercury stays hot/dry; placement varies by continentalness, erosion, and weirdness.
+          // Reached only through MercuryLandformDensity's weirdness offset (+10 cold trap, +16 Caloris, +22 chaotic).
+          writeBiomeParameters(builder::add, FULL_RANGE, FULL_RANGE, FULL_RANGE, FULL_RANGE,
+                Parameter.span(8.5F, 13.0F), 0.0F, biomeRegistry.apply(GCBiomes.Mercury.MERCURY_COLD_TRAP));
+          writeBiomeParameters(builder::add, FULL_RANGE, FULL_RANGE, FULL_RANGE, FULL_RANGE,
+                Parameter.span(13.0F, 19.0F), 0.0F, biomeRegistry.apply(GCBiomes.Mercury.MERCURY_CALORIS_BASIN));
+          writeBiomeParameters(builder::add, FULL_RANGE, FULL_RANGE, FULL_RANGE, FULL_RANGE,
+                Parameter.span(19.0F, 25.0F), 0.0F, biomeRegistry.apply(GCBiomes.Mercury.MERCURY_CHAOTIC_TERRAIN));
           writeBiomeParameters(builder::add,
                 HOT,
                 DRY,

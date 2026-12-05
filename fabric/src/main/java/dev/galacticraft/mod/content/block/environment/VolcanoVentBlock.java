@@ -23,23 +23,20 @@
 package dev.galacticraft.mod.content.block.environment;
 
 import com.mojang.serialization.MapCodec;
-import dev.galacticraft.mod.content.GCBlockEntityTypes;
 import dev.galacticraft.mod.content.block.entity.VolcanoVentBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The heart of a Venus volcano: a solid rock block that hosts the {@link VolcanoVentBlockEntity}
- * eruption cycle. Rendered as a normal cube (reusing the volcanic-rock texture) so it hides in the
- * caldera floor.
- */
+/** Eruptions do not depend on the vent; it only marks the summit, powers a geothermal generator and fumes. */
 public class VolcanoVentBlock extends BaseEntityBlock {
     public static final MapCodec<VolcanoVentBlock> CODEC = simpleCodec(VolcanoVentBlock::new);
 
@@ -63,9 +60,15 @@ public class VolcanoVentBlock extends BaseEntityBlock {
         return new VolcanoVentBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, GCBlockEntityTypes.VOLCANO_VENT, VolcanoVentBlockEntity::serverTick);
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        double x = pos.getX() + 0.5, y = pos.getY() + 1.0, z = pos.getZ() + 0.5;
+        level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, x + random.nextGaussian() * 0.3, y, z + random.nextGaussian() * 0.3, 0.0, 0.07, 0.0);
+        if (random.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.LAVA, x, y, z, 0.0, 0.0, 0.0);
+        }
+        if (random.nextInt(40) == 0) {
+            level.playLocalSound(x, y, z, SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS, 1.2F, 0.7F + random.nextFloat() * 0.2F, false);
+        }
     }
 }

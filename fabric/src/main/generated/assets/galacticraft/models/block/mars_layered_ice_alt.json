@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "galacticraft:block/mars_water_ice",
+    "side": "galacticraft:block/mars_layered_ice_side_alt"
+  }
+}

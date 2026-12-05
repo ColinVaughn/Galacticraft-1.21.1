@@ -44,6 +44,8 @@ public class GCLootTables {
     public static final ResourceKey<LootTable> JUPITER_WEATHER_STATION = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.JUPITER_WEATHER_STATION);
     public static final ResourceKey<LootTable> JUPITER_RESEARCH_FACILITY = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.JUPITER_RESEARCH_FACILITY);
     public static final ResourceKey<LootTable> JUPITER_STORMHEART_CITADEL = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.JUPITER_STORMHEART_CITADEL);
+    public static final ResourceKey<LootTable> VENUS_LAVA_TUBE = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.VENUS_LAVA_TUBE);
+    public static final ResourceKey<LootTable> VENUS_VOLCANO_OUTPOST = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.VENUS_VOLCANO_OUTPOST);
 
     public static final ResourceKey<LootTable> DUNGEON_TIER_1 = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.DUNGEON_TIER_1);
     public static final ResourceKey<LootTable> DUNGEON_TIER_2 = Constant.key(Registries.LOOT_TABLE, Constant.LootTable.DUNGEON_TIER_2);

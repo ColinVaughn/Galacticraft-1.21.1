@@ -678,6 +678,25 @@ public class GCAdvancementProvider extends FabricAdvancementProvider {
                 ))
                 .addCriterion("tier_3_rocket_schematic", UnlockSchematicTrigger.TriggerInstance.unlocked(GCItems.TIER_3_ROCKET_SCHEMATIC))
                 .save(consumer, Constant.MOD_ID + "/tier_3_rocket_schematic");
+
+        AdvancementHolder telescopeAdvancement = Advancement.Builder.advancement().parent(rootAdvancement)
+                .display(GCBlocks.TELESCOPE, title(TELESCOPE), description(TELESCOPE), null, AdvancementType.TASK, true, true, false)
+                .addCriterion("craft_telescope", InventoryChangeTrigger.TriggerInstance.hasItems(GCBlocks.TELESCOPE))
+                .save(consumer, Constant.MOD_ID + "/telescope");
+        Advancement.Builder survey = Advancement.Builder.advancement().parent(telescopeAdvancement)
+                .display(GCBlocks.TELESCOPE, title(SKY_SURVEY), description(SKY_SURVEY), null, AdvancementType.CHALLENGE, true, true, false)
+                .rewards(rocketPartRewards(GCRocketParts.SLOPED_CONE, GCRocketParts.ADVANCED_CONE));
+        for (String body : dev.galacticraft.mod.content.TelescopeObservations.BODIES) {
+            Advancement.Builder.advancement().parent(telescopeAdvancement)
+                    .display(GCBlocks.TELESCOPE, title(OBSERVE + body), description(OBSERVE + body), null,
+                            body.equals("earth") ? AdvancementType.GOAL : AdvancementType.TASK, true, true, false)
+                    .addCriterion("observe_" + body, dev.galacticraft.mod.content.advancements.critereon.ObserveCelestialBodyTrigger.TriggerInstance.observed(Constant.id(body)))
+                    .save(consumer, Constant.MOD_ID + "/observe_" + body);
+        }
+        for (String body : dev.galacticraft.mod.content.TelescopeObservations.SURVEY) {
+            survey.addCriterion("observe_" + body, dev.galacticraft.mod.content.advancements.critereon.ObserveCelestialBodyTrigger.TriggerInstance.observed(Constant.id(body)));
+        }
+        survey.save(consumer, Constant.MOD_ID + "/sky_survey");
     }
 
     private static Component title(String translationKey) {

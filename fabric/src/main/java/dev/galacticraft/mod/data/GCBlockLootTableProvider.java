@@ -53,6 +53,7 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
@@ -202,6 +203,11 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
         this.dropSelf(GCBlocks.ASTEROID_ROCK_1);
         this.dropSelf(GCBlocks.ASTEROID_ROCK_2);
         this.dropSelf(GCBlocks.DENSE_ICE);
+        this.dropSelf(GCBlocks.MARS_WATER_ICE);
+        this.dropSelf(GCBlocks.MARS_LAYERED_ICE);
+        this.dropSelf(GCBlocks.MARS_DRY_ICE);
+        this.dropSelf(GCBlocks.MARS_FROZEN_BRINE);
+        this.dropSelf(GCBlocks.MOON_ICY_REGOLITH);
         for (var block : dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.NAMES.keySet()) {
             if (block == dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.HYDROSULFIDE_CRYSTAL_CLUSTER) this.dropOther(block, dev.galacticraft.mod.content.item.jupiter.JupiterItems.HYDROSULFIDE_CRYSTAL);
             else if (block == dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.CHARGED_CONDENSATE_CLUSTER) this.dropOther(block, dev.galacticraft.mod.content.item.jupiter.JupiterItems.CHARGED_CONDENSATE);
@@ -222,6 +228,25 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
         this.add(GCBlocks.VOLCANIC_ROCK, this.createSilkTouchOnlyTable(GCBlocks.VOLCANIC_ROCK));
         this.dropSelf(GCBlocks.PUMICE);
         this.add(GCBlocks.VAPOR_SPOUT, this.createSingleItemTableWithSilkTouch(GCBlocks.VAPOR_SPOUT, GCBlocks.SOFT_VENUS_ROCK));
+        // A fumarole can't be carried off: geothermal power has to be built where the volcano put it.
+        this.add(GCBlocks.FUMAROLE, this.createSingleItemTable(GCBlocks.FRESH_VOLCANIC_ROCK));
+        this.add(GCBlocks.HOT_LAVA_ROCK, this.createSingleItemTable(GCBlocks.FRESH_VOLCANIC_ROCK));
+        this.add(GCBlocks.FRESH_VOLCANIC_ROCK, LootTable.lootTable()
+                .withPool(this.applyExplosionCondition(GCBlocks.FRESH_VOLCANIC_ROCK, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(GCBlocks.FRESH_VOLCANIC_ROCK))))
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(this.doesNotHaveSilkTouch())
+                        .when(LootItemRandomChanceCondition.randomChance(0.08F))
+                        .add(LootItem.lootTableItem(GCItems.VOLCANIC_GLASS_SHARD))));
+        this.add(GCBlocks.VOLCANIC_GLASS, this.createSilkTouchDispatchTable(GCBlocks.VOLCANIC_GLASS,
+                this.applyExplosionDecay(GCBlocks.VOLCANIC_GLASS, LootItem.lootTableItem(GCItems.VOLCANIC_GLASS_SHARD)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))));
+        this.add(GCBlocks.LAVA_BOMB_CORE, LootTable.lootTable()
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(this.hasSilkTouch())
+                        .add(LootItem.lootTableItem(GCBlocks.LAVA_BOMB_CORE)))
+                .withPool(bombPool(GCItems.VOLCANIC_GLASS_SHARD, 0.6F, 1, 3))
+                .withPool(bombPool(GCItems.RAW_LEAD, 0.5F, 1, 2))
+                .withPool(bombPool(GCItems.SOLAR_DUST, 0.3F, 1, 2))
+                .withPool(bombPool(Items.DIAMOND, 0.03F, 1, 1)));
 
         this.dropSelf(GCBlocks.MERCURY_SURFACE_ROCK);
         this.dropSelf(GCBlocks.MERCURY_ROCKY_REGOLITH);
@@ -231,7 +256,21 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
         this.dropSelf(GCBlocks.MERCURY_SUB_SURFACE_ROCK);
         this.dropSelf(GCBlocks.MERCURY_STONE);
         this.dropSelf(GCBlocks.MERCURY_SCARP_ROCK);
-        this.dropSelf(GCBlocks.MERCURY_CRYSTAL_CLUSTER);
+        this.add(GCBlocks.MERCURY_CRYSTAL_CLUSTER, this.createSilkTouchDispatchTable(GCBlocks.MERCURY_CRYSTAL_CLUSTER,
+                this.applyExplosionDecay(GCBlocks.MERCURY_CRYSTAL_CLUSTER, LootItem.lootTableItem(GCItems.MERCURY_CRYSTAL_SHARD)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)))
+                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))))));
+        this.add(GCBlocks.HOLLOW_DEPOSIT, this.createSilkTouchDispatchTable(GCBlocks.HOLLOW_DEPOSIT,
+                this.applyExplosionDecay(GCBlocks.HOLLOW_DEPOSIT, LootItem.lootTableItem(GCItems.HOLLOW_SALTS)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE))))));
+        this.dropSelf(GCBlocks.POLAR_ICE);
+        this.dropSelf(GCBlocks.HEAT_SINK);
+        this.dropSelf(GCBlocks.SURGE_ARRESTOR);
+        this.dropSelf(GCBlocks.TELESCOPE);
+        this.dropSelf(GCBlocks.CALORIS_VAULT_BRICKS);
+        this.dropSelf(GCBlocks.CHISELED_CALORIS_VAULT_BRICKS);
+        this.dropSelf(GCBlocks.CALORIS_VAULT_LAMP);
 
         this.dropSelf(GCBlocks.WALKWAY);
         this.dropSelf(GCBlocks.FLUID_PIPE_WALKWAY);
@@ -402,6 +441,9 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
         this.dropSelf(GCBlocks.REFINERY);
         this.dropSelf(GCBlocks.GAS_LIQUEFIER);
         this.dropSelf(GCBlocks.METHANE_SYNTHESIZER);
+        this.dropSelf(GCBlocks.WATER_ELECTROLYZER);
+        this.dropSelf(GCBlocks.WATER_PUMP);
+        this.dropSelf(GCBlocks.MOISTURE_CONDENSER);
         this.dropSelf(GCBlocks.OXYGEN_COLLECTOR);
         this.dropSelf(GCBlocks.OXYGEN_SEALER);
         this.dropSelf(GCBlocks.OXYGEN_BUBBLE_DISTRIBUTOR);
@@ -477,5 +519,13 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
             )));
         }
         return LootTable.lootTable().withPool(this.applyExplosionCondition(block, pool));
+    }
+
+    private LootPool.Builder bombPool(net.minecraft.world.level.ItemLike item, float chance, int min, int max) {
+        return LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .when(this.doesNotHaveSilkTouch())
+                .when(LootItemRandomChanceCondition.randomChance(chance))
+                .add(this.applyExplosionDecay(item, LootItem.lootTableItem(item)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))));
     }
 }

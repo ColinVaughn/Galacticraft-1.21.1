@@ -22,6 +22,9 @@
 
 package dev.galacticraft.mod.world.gen;
 
+import dev.galacticraft.mod.world.gen.volcano.VenusVolcanoDensity;
+import dev.galacticraft.mod.world.gen.mercury.MercuryLandformDensity;
+
 import dev.galacticraft.mod.Constant;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
@@ -44,11 +47,17 @@ public class GCDensityFunctions {
     public static final class Venus {
         public static final ResourceKey<DensityFunction> SLOPED_CHEESE = createKey("venus/sloped_cheese");
         public static final ResourceKey<DensityFunction> FINAL_DENSITY = createKey("venus/final_density");
+        public static final ResourceKey<DensityFunction> VOLCANO_SOLID = createKey("venus/volcano_solid");
+        public static final ResourceKey<DensityFunction> VOLCANO_CARVE = createKey("venus/volcano_carve");
+        public static final ResourceKey<DensityFunction> VOLCANO_BIOME_SIGNAL = createKey("venus/volcano_biome_signal");
     }
 
     public static final class Mercury {
         public static final ResourceKey<DensityFunction> SLOPED_CHEESE = createKey("mercury/sloped_cheese");
         public static final ResourceKey<DensityFunction> FINAL_DENSITY = createKey("mercury/final_density");
+        public static final ResourceKey<DensityFunction> LANDFORM_SOLID = createKey("mercury/landform_solid");
+        public static final ResourceKey<DensityFunction> LANDFORM_WEIGHT = createKey("mercury/landform_weight");
+        public static final ResourceKey<DensityFunction> LANDFORM_BIOME_SIGNAL = createKey("mercury/landform_biome_signal");
     }
 
     public static final class Asteroid {
@@ -151,7 +160,14 @@ public class GCDensityFunctions {
                 ),
                 venusBase3d.squeeze().clamp(-0.2, 0.2)
         ));
-        context.register(Venus.FINAL_DENSITY, DensityFunctions.interpolated(DensityFunctions.blendDensity(venusSlopedCheese)));
+        // Neither volcanoes nor lava tubes are interpolated, so tubes and crater walls keep block-level detail.
+        DensityFunction.NoiseHolder volcanoSeed = new DensityFunction.NoiseHolder(noiseRegistry.getOrThrow(GCNoiseData.VENUS_VOLCANO_SEED));
+        DensityFunction volcanoSolid = registerAndWrap(context, Venus.VOLCANO_SOLID, new VenusVolcanoDensity(volcanoSeed, VenusVolcanoDensity.Mode.SOLID));
+        DensityFunction volcanoCarve = registerAndWrap(context, Venus.VOLCANO_CARVE, new VenusVolcanoDensity(volcanoSeed, VenusVolcanoDensity.Mode.CARVE));
+        context.register(Venus.VOLCANO_BIOME_SIGNAL, new VenusVolcanoDensity(volcanoSeed, VenusVolcanoDensity.Mode.BIOME_SIGNAL));
+        context.register(Venus.FINAL_DENSITY, DensityFunctions.min(
+                DensityFunctions.max(DensityFunctions.interpolated(DensityFunctions.blendDensity(venusSlopedCheese)), volcanoSolid),
+                volcanoCarve));
 
         // Mercury uses the same chain with stronger jaggedness for scarps and ridges.
         DensityFunction mercuryDepth = getFunction(vanillaRegistry, NoiseRouterData.DEPTH);
@@ -225,9 +241,18 @@ public class GCDensityFunctions {
                         DensityFunctions.yClampedGradient(-12, -6, 1.0, 0.0)   // solid crust above -6
                 )
         );
+        // Landforms (cold-trap craters, Caloris Basin, chaotic terrain) override the terrain by weight, per block so
+        // crater walls stay crisp; the lava-sea hollow applies under them too.
+        DensityFunction.NoiseHolder landformSeed = new DensityFunction.NoiseHolder(noiseRegistry.getOrThrow(GCNoiseData.MERCURY_LANDFORM_SEED));
+        DensityFunction landformSolid = registerAndWrap(context, Mercury.LANDFORM_SOLID, new MercuryLandformDensity(landformSeed, MercuryLandformDensity.Mode.SOLID));
+        DensityFunction landformWeight = registerAndWrap(context, Mercury.LANDFORM_WEIGHT, new MercuryLandformDensity(landformSeed, MercuryLandformDensity.Mode.WEIGHT));
+        context.register(Mercury.LANDFORM_BIOME_SIGNAL, new MercuryLandformDensity(landformSeed, MercuryLandformDensity.Mode.BIOME_SIGNAL));
+        DensityFunction mercuryBase = DensityFunctions.interpolated(DensityFunctions.blendDensity(
+                DensityFunctions.add(mercurySlopedCheese, mercuryDeepSea)));
+        DensityFunction mercuryLandform = DensityFunctions.add(landformSolid, mercuryDeepSea);
         context.register(Mercury.FINAL_DENSITY, DensityFunctions.min(
-                DensityFunctions.interpolated(DensityFunctions.blendDensity(
-                        DensityFunctions.add(mercurySlopedCheese, mercuryDeepSea))),
+                DensityFunctions.add(mercuryBase, DensityFunctions.mul(landformWeight,
+                        DensityFunctions.add(mercuryLandform, DensityFunctions.mul(DensityFunctions.constant(-1.0), mercuryBase)))),
                 mercuryNoodles));
 
         context.register(Asteroid.FINAL_DENSITY, DensityFunctions.add(

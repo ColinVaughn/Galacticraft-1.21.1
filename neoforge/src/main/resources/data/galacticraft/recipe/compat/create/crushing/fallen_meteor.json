@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "galacticraft:fallen_meteor"
+    }
+  ],
+  "processing_time": 400,
+  "results": [
+    {
+      "id": "galacticraft:raw_meteoric_iron",
+      "count": 2
+    },
+    {
+      "id": "galacticraft:raw_meteoric_iron",
+      "chance": 0.5
+    },
+    {
+      "id": "create:experience_nugget",
+      "chance": 0.75
+    }
+  ]
+}

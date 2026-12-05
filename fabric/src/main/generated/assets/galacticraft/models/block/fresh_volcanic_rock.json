@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "galacticraft:block/fresh_volcanic_rock_top",
+    "side": "galacticraft:block/fresh_volcanic_rock"
+  }
+}

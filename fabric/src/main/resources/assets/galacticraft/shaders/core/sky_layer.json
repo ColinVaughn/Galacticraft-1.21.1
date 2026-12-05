@@ -1,0 +1,11 @@
+{
+  "vertex": "galacticraft:sky_layer",
+  "fragment": "galacticraft:sky_layer",
+  "attributes": ["Position"],
+  "samplers": [
+    { "name": "Sampler0" }
+  ],
+  "uniforms": [
+    { "name": "Gamma", "type": "float", "count": 1, "values": [2.0] }
+  ]
+}

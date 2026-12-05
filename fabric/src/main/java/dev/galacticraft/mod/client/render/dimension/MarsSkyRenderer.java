@@ -158,7 +158,7 @@ public class MarsSkyRenderer {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Matrix4f last = poseStack.last().pose();
-        if (!ShaderPackCompat.isActive()) {
+        if (!ShaderPackCompat.ownsSkyDraws()) {
             renderSunHalo(last, Mth.lerp(lowSun, 20.0F, 29.0F), haloRed, haloGreen, haloBlue,
                     Mth.lerp(lowSun, 0.18F, 0.50F) * haloVisibility);
             renderSunHalo(last, Mth.lerp(lowSun, 40.0F, 58.0F), haloRed, haloGreen, haloBlue,
@@ -179,7 +179,7 @@ public class MarsSkyRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(-level.getTimeOfDay(partialTicks) * 360.0F));
         Matrix4f last2 = poseStack.last().pose();
         if (!SurfaceCelestialRenderer.render(context)) {
-            if (!ShaderPackCompat.isActive()) {
+            if (!ShaderPackCompat.ownsSkyDraws()) {
                 // Render sun
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
                 // Some blanking to conceal the stars

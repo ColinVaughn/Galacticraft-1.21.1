@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/survey_beacon"
+    "active=false": {
+      "model": "galacticraft:machine/survey_beacon"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/survey_beacon_active"
     }
   }
 }

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/moon_dirt"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/moon_dirt"
+      },
+      {
+        "model": "galacticraft:block/moon_dirt",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/moon_dirt",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/moon_dirt",
+        "y": 270
+      }
+    ]
   }
 }

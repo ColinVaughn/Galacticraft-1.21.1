@@ -93,6 +93,9 @@ public class Galacticraft {
         GCCarvers.register();
         GCFeatures.register();
         dev.galacticraft.mod.world.gen.JupiterBands.register();
+        dev.galacticraft.mod.world.gen.volcano.VenusVolcanoDensity.register();
+        dev.galacticraft.mod.world.gen.mercury.MercuryLandformDensity.register();
+        dev.galacticraft.mod.content.TelescopeTravelGate.register();
         MoonSurfaceRules.register();
         GCMultiNoiseBiomeSourceParameterLists.register();
         GCAccessorySlots.register();
@@ -115,6 +118,7 @@ public class Galacticraft {
         GCCauldronInteraction.init();
         GCExtinguishable.register();
         GCSulfuricAcidHandlers.register();
+        dev.galacticraft.mod.compat.GCCompat.init();
         Constant.LOGGER.info("Initialization complete. (Took {}ms).", System.currentTimeMillis() - startInitTime);
     }
 }

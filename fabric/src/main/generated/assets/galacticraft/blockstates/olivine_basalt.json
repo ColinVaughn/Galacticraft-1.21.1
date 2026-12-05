@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/olivine_basalt"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/olivine_basalt"
+      },
+      {
+        "model": "galacticraft:block/olivine_basalt",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/olivine_basalt",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/olivine_basalt",
+        "y": 270
+      }
+    ]
   }
 }

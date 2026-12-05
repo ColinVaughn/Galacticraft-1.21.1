@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "galacticraft:block/mars_dry_ice"
+      },
+      {
+        "model": "galacticraft:block/mars_dry_ice",
+        "y": 180
+      }
+    ]
+  }
+}

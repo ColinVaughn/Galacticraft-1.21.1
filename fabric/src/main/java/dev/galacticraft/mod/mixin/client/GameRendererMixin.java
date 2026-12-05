@@ -115,6 +115,11 @@ public abstract class GameRendererMixin implements GameRendererAccessor {
     @Shadow
     public abstract void resetProjectionMatrix(Matrix4f matrix4f);
 
+    @Inject(method = "bobHurt", at = @At("TAIL"))
+    private void galacticraft$volcanoTremor(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+        dev.galacticraft.mod.client.render.dimension.volcano.ClientVolcanoes.applyTremor(poseStack, partialTick);
+    }
+
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void galacticraft$rememberFlightFrame(DeltaTracker delta, CallbackInfo ci) {
         dev.galacticraft.mod.client.render.dimension.SpaceflightTransition.rememberRenderedView();

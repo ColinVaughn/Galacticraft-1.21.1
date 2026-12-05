@@ -1,0 +1,9 @@
+{
+  "dimension": "galacticraft:moon",
+  "base_gravity": [
+    0.0,
+    -1.826,
+    0.0
+  ],
+  "base_pressure": 0.0
+}

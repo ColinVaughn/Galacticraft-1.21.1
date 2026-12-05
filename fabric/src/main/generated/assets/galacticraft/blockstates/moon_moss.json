@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/moon_moss"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/moon_moss"
+      },
+      {
+        "model": "galacticraft:block/moon_moss",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/moon_moss",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/moon_moss",
+        "y": 270
+      }
+    ]
   }
 }

@@ -24,7 +24,8 @@
   "entrypoints": {
     "main": [
       "dev.galacticraft.test.addon.ExampleAddon",
-      "dev.galacticraft.test.geckolib.GeoDummy"
+      "dev.galacticraft.test.geckolib.GeoDummy",
+      "dev.galacticraft.mod.compat.CompatServerTestFabric"
     ],
     "fabric-gametest": [
       "dev.galacticraft.mod.gametest.ExampleAddonGameTest",
@@ -47,6 +48,7 @@
       "dev.galacticraft.mod.gametest.CreativeOxygenTestSuite",
       "dev.galacticraft.mod.gametest.DimensionTimeTestSuite",
       "dev.galacticraft.mod.gametest.DungeonBossDefeatTestSuite",
+      "dev.galacticraft.mod.gametest.TreasureChestLockTestSuite",
       "dev.galacticraft.mod.gametest.RocketInputGameTest",
       "dev.galacticraft.mod.gametest.RocketFuelReproductionTestSuite",
       "dev.galacticraft.mod.gametest.Gc4RocketFuelTestSuite",
@@ -62,6 +64,11 @@
       "dev.galacticraft.mod.gametest.MonsterSpawnRuleTestSuite",
       "dev.galacticraft.mod.gametest.SpaceEvolutionTestSuite",
       "dev.galacticraft.mod.gametest.AtmosphericHearingTestSuite",
+      "dev.galacticraft.mod.gametest.VoiceRoutingTestSuite",
+      "dev.galacticraft.mod.gametest.VoicechatPluginTestSuite",
+      "dev.galacticraft.mod.gametest.PlanetTemperatureTestSuite",
+      "dev.galacticraft.mod.gametest.ComputerCraftTestSuite",
+      "dev.galacticraft.mod.gametest.OptionalRecipesTestSuite",
       "dev.galacticraft.mod.gametest.MoonVillagerCarryTestSuite",
       "dev.galacticraft.mod.gametest.BossHealthTestSuite",
       "dev.galacticraft.mod.gametest.VacuumFurnaceTestSuite",
@@ -84,7 +91,10 @@
       "dev.galacticraft.mod.content.block.entity.machine.OxygenCollectorGameTest",
       "dev.galacticraft.mod.content.block.entity.machine.OxygenCompressorGameTest",
       "dev.galacticraft.mod.content.block.entity.machine.GasProcessingGameTest",
+      "dev.galacticraft.mod.content.block.entity.machine.WaterMachinesGameTest",
       "dev.galacticraft.mod.content.block.entity.machine.GeothermalGeneratorGameTest",
+      "dev.galacticraft.mod.gametest.LavaBombGameTest",
+      "dev.galacticraft.mod.gametest.TelescopeTravelGateGameTest",
       "dev.galacticraft.mod.content.block.entity.machine.ShortRangeTelepadGameTest",
       "dev.galacticraft.mod.gametest.machine.AdvancedSolarPanelTestSuite",
       "dev.galacticraft.mod.gametest.machine.BasicSolarPanelTestSuite",
@@ -117,20 +127,30 @@
       "dev.galacticraft.mod.client.model.ExhaustPlumeClientTest",
       "dev.galacticraft.mod.client.model.AsteroidBeltClientTest",
       "dev.galacticraft.mod.client.model.SurfaceSkyClientTest",
+      "dev.galacticraft.mod.client.model.StationSkyClientTest",
       "dev.galacticraft.mod.client.model.BurrowerClientSmokeTest",
       "dev.galacticraft.mod.client.model.BurrowerVisualTest",
       "dev.galacticraft.mod.client.model.ModularRocketClientTest",
       "dev.galacticraft.mod.client.model.ResearchTooltipClientTest",
       "dev.galacticraft.mod.client.model.CargoRocketClientTest",
       "dev.galacticraft.mod.client.model.GasProcessingClientTest",
+      "dev.galacticraft.mod.client.model.WaterMachinesClientTest",
+      "dev.galacticraft.mod.client.model.PlanetIceClientTest",
       "dev.galacticraft.mod.client.model.GeothermalClientTest",
       "dev.galacticraft.mod.client.model.ShortRangeTelepadClientTest",
       "dev.galacticraft.mod.client.model.DustStormClientTest",
+      "dev.galacticraft.mod.client.model.VolcanoClientTest",
+      "dev.galacticraft.mod.client.model.MercuryClientTest",
+      "dev.galacticraft.mod.client.model.TelescopeClientTest",
       "dev.galacticraft.mod.client.model.SpaceGearClientTest",
       "dev.galacticraft.mod.client.model.TeamFlagClientTest",
       "dev.galacticraft.mod.client.gui.screen.ingame.FlagEditorClientTest",
       "dev.galacticraft.test.geckolib.GeoDummyClient",
-      "dev.galacticraft.test.addon.ExampleAddonClient"
+      "dev.galacticraft.test.addon.ExampleAddonClient",
+      "dev.galacticraft.mod.compat.CompatClientTestFabric"
+    ],
+    "jade": [
+      "dev.galacticraft.test.compat.client.JadeTooltipRecorder"
     ]
   },
   "mixins": [],

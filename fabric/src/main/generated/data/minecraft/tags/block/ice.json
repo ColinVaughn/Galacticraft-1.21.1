@@ -1,5 +1,9 @@
 {
   "values": [
-    "galacticraft:dense_ice"
+    "galacticraft:dense_ice",
+    "galacticraft:mars_water_ice",
+    "galacticraft:mars_layered_ice",
+    "galacticraft:mars_dry_ice",
+    "galacticraft:mars_frozen_brine"
   ]
 }

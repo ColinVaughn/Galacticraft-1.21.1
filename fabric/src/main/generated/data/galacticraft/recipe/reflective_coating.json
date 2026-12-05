@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "H": {
+      "item": "galacticraft:hollow_salts"
+    },
+    "S": {
+      "item": "galacticraft:mercury_crystal_shard"
+    }
+  },
+  "pattern": [
+    "HSH",
+    " H ",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:reflective_coating"
+  }
+}

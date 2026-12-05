@@ -113,6 +113,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.generateCelestialSelectionTranslations();
         this.generateUiTranslations();
         this.generateWailaTranslations();
+        this.generateCompatTranslations();
         this.generateStatsTranslations();
         this.generateAdvancementsTranslations();
 
@@ -195,6 +196,7 @@ public class GCTranslationProvider extends TranslationProvider {
         // MOON NATURAL
         this.block(GCBlocks.MOON_TURF, "Moon Turf");
         this.block(GCBlocks.MOON_ROCKY_REGOLITH, "Moon Rocky Regolith");
+        this.block(GCBlocks.MOON_ICY_REGOLITH, "Icy Lunar Regolith");
         this.block(GCBlocks.MOON_MARE_REGOLITH, "Moon Mare Regolith");
         this.block(GCBlocks.MOON_ANORTHOSITE, "Moon Anorthosite");
         this.block(GCBlocks.MOON_IMPACT_BRECCIA, "Moon Impact Breccia");
@@ -275,6 +277,10 @@ public class GCTranslationProvider extends TranslationProvider {
         this.block(GCBlocks.MARS_BASALTIC_SAND, "Mars Basaltic Sand");
         this.block(GCBlocks.MARS_WEATHERED_BASALT, "Mars Weathered Basalt");
         this.block(GCBlocks.MARS_SEDIMENTARY_ROCK, "Mars Sedimentary Rock");
+        this.block(GCBlocks.MARS_WATER_ICE, "Martian Water Ice");
+        this.block(GCBlocks.MARS_LAYERED_ICE, "Polar Layered Ice");
+        this.block(GCBlocks.MARS_DRY_ICE, "CO\u2082 Frost");
+        this.block(GCBlocks.MARS_FROZEN_BRINE, "Frozen Brine");
         this.block(GCBlocks.MARS_DUST_LAYER, "Martian Dust");
         this.block(GCBlocks.MARS_SUB_SURFACE_ROCK, "Mars Sub-Surface Rock");
 
@@ -316,6 +322,11 @@ public class GCTranslationProvider extends TranslationProvider {
         this.block(GCBlocks.PUMICE, "Pumice");
         this.block(GCBlocks.VAPOR_SPOUT, "Vapor Spout");
         this.block(GCBlocks.VOLCANO_VENT, "Volcano Vent");
+        this.block(GCBlocks.FUMAROLE, "Fumarole");
+        this.block(GCBlocks.HOT_LAVA_ROCK, "Hot Lava Rock");
+        this.block(GCBlocks.FRESH_VOLCANIC_ROCK, "Fresh Volcanic Rock");
+        this.block(GCBlocks.LAVA_BOMB_CORE, "Lava Bomb Core");
+        this.block(GCBlocks.VOLCANIC_GLASS, "Volcanic Glass");
 
         // MERCURY NATURAL
         this.block(GCBlocks.MERCURY_ROCKY_REGOLITH, "Mercury Rocky Regolith");
@@ -327,6 +338,29 @@ public class GCTranslationProvider extends TranslationProvider {
         this.block(GCBlocks.MERCURY_STONE, "Mercury Stone");
         this.block(GCBlocks.MERCURY_SCARP_ROCK, "Mercury Scarp Rock");
         this.block(GCBlocks.MERCURY_CRYSTAL_CLUSTER, "Mercury Crystal Cluster");
+        this.block(GCBlocks.POLAR_ICE, "Polar Ice");
+        this.block(GCBlocks.HOLLOW_DEPOSIT, "Hollow Deposit");
+        this.block(GCBlocks.HEAT_SINK, "Heat Sink");
+        this.block(GCBlocks.TELESCOPE, "Telescope");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.HELP, "Left-click: lock on / release  \u00B7  Scroll: zoom  \u00B7  Sneak: step back");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.NO_SKY, "The telescope needs a clear view of the sky");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.SUN_WARNING, "Never point a telescope at the Sun!");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.LOST, "Lost the target below the horizon");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.RELEASED, "Released");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.NOTHING, "Nothing in the field of view to lock onto");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.TRACKING, "Tracking %s");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.TRACKING_LABEL, "Tracking: %s");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.LOGGED, "Observation of %s logged");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.ALREADY_LOGGED, "Already in your observation log");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.ZOOM_TO_OBSERVE, "Zoom to at least %s to observe");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.LOG, "Observed:");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.DAYLIGHT, "Daylight washes out the planets - come back at night");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.TRAVEL_LOCKED, "This server requires observing %s through a telescope before you can travel there");
+        this.add(dev.galacticraft.mod.util.Translations.Telescope.SCREEN_LOCKED, "Observe it through a telescope first");
+        this.block(GCBlocks.SURGE_ARRESTOR, "Surge Arrestor");
+        this.block(GCBlocks.CALORIS_VAULT_BRICKS, "Caloris Vault Bricks");
+        this.block(GCBlocks.CHISELED_CALORIS_VAULT_BRICKS, "Chiseled Caloris Vault Bricks");
+        this.block(GCBlocks.CALORIS_VAULT_LAMP, "Caloris Vault Lamp");
 
         // MISC DECOR
         this.block(GCBlocks.WALKWAY, "Walkway");
@@ -529,6 +563,27 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add("ui.galacticraft.machine.status.missing_carbon", "Needs Carbon");
         this.blockDesc(GCBlocks.GAS_LIQUEFIER, "Liquefies methane into rocket fuel and separates atmospheric gases into cryogenic liquids.");
         this.blockDesc(GCBlocks.METHANE_SYNTHESIZER, "Synthesizes methane from hydrogen and carbon fragments or atmospheric carbon dioxide.");
+        this.block(GCBlocks.WATER_ELECTROLYZER, "Water Electrolyzer");
+        this.blockDesc(GCBlocks.WATER_ELECTROLYZER, "Splits water into oxygen and twice as much hydrogen. Feed the oxygen to sealers and tanks, and the hydrogen to a Methane Synthesizer.");
+        this.block(GCBlocks.WATER_PUMP, "Water Pump");
+        this.blockDesc(GCBlocks.WATER_PUMP, "Pumps one bucket of water every half second from the water directly beneath it. Pools that refill themselves are never drained.");
+        this.block(GCBlocks.MOISTURE_CONDENSER, "Moisture Condenser");
+        this.blockDesc(GCBlocks.MOISTURE_CONDENSER, "Slowly condenses water from humid air drawn through its top intake. Works best in rain and wet biomes; on airless worlds it only works inside a sealed habitat.");
+        this.add("ui.galacticraft.machine.status.pumping", "Pumping");
+        this.add("ui.galacticraft.machine.status.no_water_source", "No Water Below");
+        this.add("ui.galacticraft.machine.status.condensing", "Condensing");
+        this.add("ui.galacticraft.machine.status.too_dry", "Air Too Dry");
+        this.add("ui.galacticraft.machine.status.intake_blocked", "Intake Blocked");
+        this.add("ui.galacticraft.machine.status.overheated", "Overheated");
+        this.add("ui.galacticraft.machine.status.flare_tripped", "Tripped by Solar Flare");
+        this.add("ui.galacticraft.machine.status.running_hot", "Running Hot");
+        this.add("ui.galacticraft.machine.status.electrolyzing", "Electrolyzing");
+        this.add("ui.galacticraft.water_pump.sources", "Water sources: %s");
+        this.add("ui.galacticraft.water_pump.unlimited", "Source refills itself");
+        this.add("ui.galacticraft.water_pump.no_source", "Place above water");
+        this.add("ui.galacticraft.water_pump.stroke", "Pump stroke (%s buckets/s)");
+        this.add("ui.galacticraft.moisture_condenser.rate", "Output: %s mB/s");
+        this.add("ui.galacticraft.moisture_condenser.humidity", "Humidity: %s%%");
         this.block(GCBlocks.OXYGEN_COLLECTOR, "Oxygen Collector");
         this.block(GCBlocks.OXYGEN_SEALER, "Oxygen Sealer");
         this.block(GCBlocks.OXYGEN_BUBBLE_DISTRIBUTOR, "Bubble Distributor");
@@ -593,6 +648,11 @@ public class GCTranslationProvider extends TranslationProvider {
         this.item(GCItems.DESH_STICK, "Desh Stick");
         this.item(GCItems.CARBON_FRAGMENTS, "Carbon Fragments");
         this.item(GCItems.SOLAR_DUST, "Solar Dust");
+        this.item(GCItems.VOLCANIC_GLASS_SHARD, "Volcanic Glass Shard");
+        this.item(GCItems.MERCURY_CRYSTAL_SHARD, "Mercury Crystal Shard");
+        this.item(GCItems.HOLLOW_SALTS, "Hollow Salts");
+        this.item(GCItems.REFLECTIVE_COATING, "Reflective Coating");
+        this.add("tooltip.galacticraft.reflective_coating", "Reflective coating");
         this.item(GCItems.BASIC_WAFER, "Basic Wafer");
         this.item(GCItems.ADVANCED_WAFER, "Advanced Wafer");
         this.item(GCItems.BEAM_CORE, "Beam Core");
@@ -858,6 +918,9 @@ public class GCTranslationProvider extends TranslationProvider {
         this.item(GCItems.EVOLVED_EVOKER_SPAWN_EGG, "Evolved Evoker Spawn Egg");
         this.item(GCItems.EVOLVED_VINDICATOR_SPAWN_EGG, "Evolved Vindicator Spawn Egg");
         this.item(GCItems.CLOUD_RAY_SPAWN_EGG, "Cloud Ray Spawn Egg");
+        this.item(GCItems.DUSK_SKITTER_SPAWN_EGG, "Dusk Skitter Spawn Egg");
+        this.item(GCItems.MAGMA_EEL_SPAWN_EGG, "Magma Eel Spawn Egg");
+        this.item(GCItems.CALORIS_SENTINEL_SPAWN_EGG, "Caloris Sentinel Spawn Egg");
         this.item(GCItems.STATIC_JELLY_SPAWN_EGG, "Static Jelly Spawn Egg");
         this.item(GCItems.SALVAGE_DRONE_SPAWN_EGG, "Salvage Drone Spawn Egg");
         this.item(GCItems.STORMHEART_LEVIATHAN_SPAWN_EGG, "Stormheart Leviathan Spawn Egg");
@@ -1074,6 +1137,9 @@ public class GCTranslationProvider extends TranslationProvider {
         this.item(GCItems.LUNAR_BURROWER_SPAWN_EGG, "Lunar Burrower Spawn Egg");
         this.add("entity.galacticraft.lunar_burrower.escape", "Sneak to escape! An ally can interrupt the swallow.");
         this.entity(GCEntityTypes.CLOUD_RAY, "Cloud Ray");
+        this.entity(GCEntityTypes.DUSK_SKITTER, "Dusk Skitter");
+        this.entity(GCEntityTypes.MAGMA_EEL, "Magma Eel");
+        this.entity(GCEntityTypes.CALORIS_SENTINEL, "Caloris Sentinel");
         this.entity(GCEntityTypes.STATIC_JELLY, "Static Jelly");
         this.entity(GCEntityTypes.SALVAGE_DRONE, "Salvage Drone");
         this.entity(GCEntityTypes.STORMHEART_LEVIATHAN, "Stormheart Leviathan");
@@ -1087,6 +1153,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.entity(GCEntityTypes.MOON_VILLAGER, "Moon Villager");
         this.add(GCEntityTypes.MOON_VILLAGER.getDescriptionId() + ".none", "Moon Villager");
         this.entity(GCEntityTypes.OLI_GRUB, "Oli Grub");
+        this.entity(GCEntityTypes.LAVA_BOMB, "Lava Bomb");
         this.entity(GCEntityTypes.PARACHEST, "Parachest");
         this.entity(GCEntityTypes.ROCKET, "Rocket");
         this.entity(GCEntityTypes.RUMBLER, "Rumbler");
@@ -1155,6 +1222,10 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(GCBiomes.Venus.VENUS_HIGHLANDS, "Venus Highlands");
         this.add(GCBiomes.Venus.VENUS_LAVA_CHANNELS, "Venus Lava Channels");
         this.add(GCBiomes.Venus.VENUS_SHIELD_VOLCANO, "Venus Shield Volcano");
+        this.add(GCBiomes.Venus.VENUS_CALDERA, "Venus Caldera");
+        this.add(GCBiomes.Mercury.MERCURY_COLD_TRAP, "Mercury Cold Trap");
+        this.add(GCBiomes.Mercury.MERCURY_CALORIS_BASIN, "Caloris Basin");
+        this.add(GCBiomes.Mercury.MERCURY_CHAOTIC_TERRAIN, "Mercury Chaotic Terrain");
         this.add(GCBiomes.Venus.VENUS_SULFUR_FLATS, "Venus Sulfur Flats");
         this.add(GCBiomes.Venus.VENUS_LAVA_SEA, "Venus Lava Sea");
     }
@@ -1787,6 +1858,25 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Waila.OXYGEN_TANK_LABEL, "O₂ Tank %s");
     }
 
+    protected void generateCompatTranslations() {
+        this.add(Compat.JADE_STATUS, "Status: %s");
+        this.add(Compat.JADE_SEALED, "Sealed");
+        this.add(Compat.JADE_NOT_SEALED, "Not sealed");
+        this.add(Compat.JADE_BUBBLE, "Bubble: %s / %s blocks");
+        this.add(Compat.JADE_FUEL, "Fuel: %s / %s mB");
+        this.add(Compat.JADE_OXYGEN_TANK, "O₂ Tank %s: %s / %s mB");
+        this.add(Compat.JADE_PLUGIN, "Galacticraft");
+        this.add(Compat.JADE_MACHINE_STATUS, "Machine Status");
+        this.add(Compat.JADE_SEALER_STATE, "Oxygen Sealer State");
+        this.add(Compat.JADE_BUBBLE_SIZE, "Oxygen Bubble Size");
+        this.add(Compat.JADE_ROCKET_FUEL, "Rocket Fuel");
+        this.add(Compat.JADE_OXYGEN_TANKS, "Worn Oxygen Tanks");
+        this.add(Compat.LANDING_SITE, "Landing Site (%s)");
+        // The Kinetic Generator only exists on NeoForge with Create installed.
+        this.add("block.galacticraft.kinetic_generator", "Kinetic Generator");
+        this.add("tooltip.galacticraft.kinetic_generator.generating", "Generating %s FE/t (%s / %s stored)");
+    }
+
     protected void generateStatsTranslations() {
         this.stat(GCStats.CLEAN_PARACHUTE, "Parachutes Cleaned");
         this.stat(GCStats.OPEN_PARACHEST, "Parachests Opened");
@@ -1817,6 +1907,15 @@ public class GCTranslationProvider extends TranslationProvider {
         this.advancement(Advancements.FILL_ALL_TANKS, "Oxygen Stockpile", "Fill up every kind of Oxygen Tank");
         this.advancement(Advancements.OXYGEN_GEAR, "All Set", "Create everything you need to breathe in space");
         this.advancement(Advancements.ROCKET_WORKBENCH, "Space Engineer", "Craft or pick up a Rocket Workbench");
+        this.advancement(Advancements.TELESCOPE, "Stargazer", "Craft a Telescope");
+        this.advancement(Advancements.OBSERVE + "moon", "Our Neighbor", "Observe the Moon through a telescope");
+        this.advancement(Advancements.OBSERVE + "venus", "Morning Star", "Observe Venus through a telescope");
+        this.advancement(Advancements.OBSERVE + "mars", "The Red Planet", "Observe Mars through a telescope");
+        this.advancement(Advancements.OBSERVE + "mercury", "Swift Messenger", "Observe Mercury through a telescope");
+        this.advancement(Advancements.OBSERVE + "jupiter", "King of Planets", "Observe Jupiter through a telescope");
+        this.advancement(Advancements.OBSERVE + "asteroid", "Between the Worlds", "Observe the asteroid belt through a telescope");
+        this.advancement(Advancements.OBSERVE + "earth", "Pale Blue Dot", "Observe Earth from another world");
+        this.advancement(Advancements.SKY_SURVEY, "Sky Survey", "Observe the Moon, every planet out to Jupiter and the asteroid belt (unlocks the Sloped and Advanced Cones)");
         this.advancement(Advancements.ROCKET, "We Have a Rocket!", "Weld a Rocket together");
         this.advancement(Advancements.FUEL_LOADER, "Fill Her Up!", "Craft a Fuel Loader");
         this.advancement(Advancements.LEAVE_ROCKET_DURING_COUNTDOWN, "We've Forgotten the Crackers!", "Leave a Rocket during the countdown");

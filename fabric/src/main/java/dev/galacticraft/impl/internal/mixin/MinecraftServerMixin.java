@@ -99,8 +99,9 @@ public abstract class MinecraftServerMixin implements SatelliteAccessor {
         Constant.LOGGER.info("Updated satellite with id {}", id);
     }
 
-    @Inject(method = "saveEverything", at = @At("RETURN"))
-    private void galacticraft_saveSatellites(boolean suppressLogs, boolean bl, boolean bl2, CallbackInfoReturnable<Boolean> cir) {
+    // saveAllChunks, not saveEverything: stopping the server only calls the former.
+    @Inject(method = "saveAllChunks", at = @At("RETURN"))
+    private void galacticraft_saveSatellites(boolean suppressLogs, boolean flush, boolean force, CallbackInfoReturnable<Boolean> cir) {
         Path path = this.storageSource.getLevelPath(LevelResource.ROOT);
         ListTag nbt = new ListTag();
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, this.registryAccess());

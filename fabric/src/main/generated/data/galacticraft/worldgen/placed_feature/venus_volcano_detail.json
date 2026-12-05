@@ -1,0 +1,8 @@
+{
+  "feature": "galacticraft:venus_volcano_detail",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,3 +1,11 @@
 {
-  "parent": "galacticraft:block/vehicle_dock"
+  "data": {
+    "back": "galacticraft:block/machine_side",
+    "front": "galacticraft:block/vehicle_dock",
+    "left": "galacticraft:block/machine_side",
+    "right": "galacticraft:block/machine_side",
+    "top": "galacticraft:block/vehicle_dock_top"
+  },
+  "loader": "machinelib:machine",
+  "machinelib:type": "machine"
 }

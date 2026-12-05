@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:galacticraft/telescope",
+  "criteria": {
+    "observe_asteroid": {
+      "conditions": {
+        "body": "galacticraft:asteroid"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    },
+    "observe_jupiter": {
+      "conditions": {
+        "body": "galacticraft:jupiter"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    },
+    "observe_mars": {
+      "conditions": {
+        "body": "galacticraft:mars"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    },
+    "observe_mercury": {
+      "conditions": {
+        "body": "galacticraft:mercury"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    },
+    "observe_moon": {
+      "conditions": {
+        "body": "galacticraft:moon"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    },
+    "observe_venus": {
+      "conditions": {
+        "body": "galacticraft:venus"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.galacticraft.sky_survey.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "galacticraft:telescope"
+    },
+    "title": {
+      "translate": "advancement.galacticraft.sky_survey.title"
+    }
+  },
+  "requirements": [
+    [
+      "observe_moon"
+    ],
+    [
+      "observe_venus"
+    ],
+    [
+      "observe_mars"
+    ],
+    [
+      "observe_mercury"
+    ],
+    [
+      "observe_jupiter"
+    ],
+    [
+      "observe_asteroid"
+    ]
+  ],
+  "rewards": {
+    "rocket_parts": [
+      "galacticraft:rocket_cone/sloped_cone",
+      "galacticraft:rocket_cone/advanced_cone"
+    ]
+  },
+  "sends_telemetry_event": true
+}

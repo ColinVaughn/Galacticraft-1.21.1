@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "galacticraft:block/heat_sink_top",
+    "side": "galacticraft:block/heat_sink_side"
+  }
+}

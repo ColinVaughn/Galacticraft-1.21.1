@@ -1,0 +1,6 @@
+{
+	"match": {
+		"type": "galacticraft:falling_meteor"
+	},
+	"luminance": 15
+}

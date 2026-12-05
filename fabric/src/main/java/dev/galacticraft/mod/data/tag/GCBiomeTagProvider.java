@@ -53,6 +53,7 @@ public class GCBiomeTagProvider extends FabricTagProvider<Biome> {
                 .add(GCBiomes.Venus.VENUS_HIGHLANDS)
                 .add(GCBiomes.Venus.VENUS_LAVA_CHANNELS)
                 .add(GCBiomes.Venus.VENUS_SHIELD_VOLCANO)
+                .add(GCBiomes.Venus.VENUS_CALDERA)
                 .add(GCBiomes.Venus.VENUS_SULFUR_FLATS)
                 .add(GCBiomes.Venus.VENUS_LAVA_SEA);
 
@@ -67,7 +68,10 @@ public class GCBiomeTagProvider extends FabricTagProvider<Biome> {
         this.tag(GCBiomeTags.MERCURY)
                 .add(GCBiomes.Mercury.MERCURY_PLAINS)
                 .add(GCBiomes.Mercury.MERCURY_HIGHLANDS)
-                .add(GCBiomes.Mercury.MERCURY_BASIN);
+                .add(GCBiomes.Mercury.MERCURY_BASIN)
+                .add(GCBiomes.Mercury.MERCURY_COLD_TRAP)
+                .add(GCBiomes.Mercury.MERCURY_CALORIS_BASIN)
+                .add(GCBiomes.Mercury.MERCURY_CHAOTIC_TERRAIN);
 
         this.tag(GCBiomeTags.ASTEROID)
                 .add(GCBiomes.Asteroid.ASTEROID_FIELD)

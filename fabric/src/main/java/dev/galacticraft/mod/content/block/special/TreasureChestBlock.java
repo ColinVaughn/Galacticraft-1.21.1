@@ -41,7 +41,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
@@ -127,5 +129,30 @@ public class TreasureChestBlock extends ChestBlock {
         }
 
         return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    /**
+     * Hoppers, Fabric's item API and anything else that reads chests through
+     * {@link ChestBlock#getContainer} get no inventory while the chest is locked, so storage buses
+     * and importers cannot empty it before the boss is beaten.
+     */
+    @Override
+    public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState state, Level level, BlockPos pos, boolean override) {
+        if (isLocked(level, pos)) {
+            return DoubleBlockCombiner.Combiner::acceptNone;
+        }
+        return super.combine(state, level, pos, override);
+    }
+
+    public static boolean isLocked(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof TreasureChestBlockEntity chest && chest.isLocked();
+    }
+
+    /**
+     * Block breakers from other mods (Refined Storage's destructor, mining machines) go through the
+     * loader's break event with a fake player and only check hardness, which a locked chest keeps.
+     */
+    public static boolean refusesBreak(BlockGetter level, BlockPos pos, @Nullable Player player) {
+        return isLocked(level, pos) && (player == null || !player.getAbilities().instabuild);
     }
 }

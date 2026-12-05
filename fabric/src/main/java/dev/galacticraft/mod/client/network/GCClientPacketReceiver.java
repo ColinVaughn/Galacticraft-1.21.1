@@ -37,9 +37,14 @@ public class GCClientPacketReceiver {
         register(FootprintPacket.TYPE, FootprintPacket.STREAM_CODEC);
         register(FootprintRemovedPacket.TYPE, FootprintRemovedPacket.STREAM_CODEC);
         register(ResetPerspectivePacket.TYPE, ResetPerspectivePacket.STREAM_CODEC);
+        register(LandingSitePayload.TYPE, LandingSitePayload.STREAM_CODEC);
         register(CapeAssignmentsPacket.TYPE, CapeAssignmentsPacket.STREAM_CODEC);
         register(DustStormSyncPayload.TYPE, DustStormSyncPayload.STREAM_CODEC);
         register(SolarFlareSyncPayload.TYPE, SolarFlareSyncPayload.STREAM_CODEC);
+        register(dev.galacticraft.mod.network.s2c.VolcanoSyncPayload.TYPE, dev.galacticraft.mod.network.s2c.VolcanoSyncPayload.STREAM_CODEC);
+        register(dev.galacticraft.mod.network.s2c.VolcanoBlastPayload.TYPE, dev.galacticraft.mod.network.s2c.VolcanoBlastPayload.STREAM_CODEC);
+        register(dev.galacticraft.mod.network.s2c.TelescopePayload.TYPE, dev.galacticraft.mod.network.s2c.TelescopePayload.STREAM_CODEC);
+        register(dev.galacticraft.mod.network.s2c.TravelGatePayload.TYPE, dev.galacticraft.mod.network.s2c.TravelGatePayload.STREAM_CODEC);
         register(JupiterPressurePayload.TYPE, JupiterPressurePayload.STREAM_CODEC);
         register(MeteorShowerSyncPayload.TYPE, MeteorShowerSyncPayload.STREAM_CODEC);
         register(ServerStatisticsPayload.TYPE, ServerStatisticsPayload.STREAM_CODEC);

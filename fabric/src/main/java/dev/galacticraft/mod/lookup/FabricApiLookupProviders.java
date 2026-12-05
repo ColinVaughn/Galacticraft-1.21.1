@@ -49,8 +49,10 @@ public final class FabricApiLookupProviders {
             return ((FluidPipe) blockEntity).getInsertable();
         }, (BlockEntityType[]) PIPE_TYPES);
 
-        ItemStorage.SIDED.registerForBlockEntity(
-                (be, direction) -> InventoryStorage.of(be.getHold(), direction), GCBlockEntityTypes.ASTRO_MINER_BASE);
+        ItemStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, direction) -> {
+            var base = dev.galacticraft.mod.content.block.special.AstroMinerBaseBlock.getMasterBlockEntity(level, pos, state);
+            return base == null ? null : InventoryStorage.of(base.getHold(), direction);
+        }, dev.galacticraft.mod.content.GCBlocks.ASTRO_MINER_BASE);
 
         FluidStorage.ITEM.registerForItems((itemStack, context) -> {
             long capacity = ((OxygenTankItem) itemStack.getItem()).capacity;

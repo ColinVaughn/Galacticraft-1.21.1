@@ -43,14 +43,18 @@ public class VenusSurfaceRules {
     private static final SurfaceRules.RuleSource FLOW_BASALT = block(GCBlocks.VENUS_FLOW_BASALT);
     private static final SurfaceRules.RuleSource STONY_REGOLITH = block(GCBlocks.VENUS_STONY_REGOLITH);
     private static final SurfaceRules.RuleSource MAGMA = block(Blocks.MAGMA_BLOCK);
+    private static final SurfaceRules.RuleSource FRESH_ROCK = block(GCBlocks.FRESH_VOLCANIC_ROCK);
 
     // Top layer per region.
     private static final SurfaceRules.RuleSource SURFACE_MATERIAL = SurfaceRules.sequence(
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_LAVA_SEA), MAGMA),
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_SHIELD_VOLCANO), SurfaceRules.sequence(
-                    SurfaceRules.ifTrue(SurfaceRules.steep(), VOLCANIC_ROCK),
-                    SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.VENUS_SURFACE_PATCHES, 0.4, 100.0), SCORCHED_ROCK),
+                    SurfaceRules.ifTrue(SurfaceRules.steep(), SCORCHED_ROCK),
+                    SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.VENUS_SURFACE_PATCHES, 0.45, 100.0), VOLCANIC_ROCK),
                     FLOW_BASALT)),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_CALDERA), SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.VENUS_SURFACE_PATCHES, 0.3, 100.0), SCORCHED_ROCK),
+                    FRESH_ROCK)),
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_SULFUR_FLATS), SurfaceRules.sequence(
                     SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.VENUS_SURFACE_PATCHES, 0.35, 100.0), SOFT_ROCK),
                     STONY_REGOLITH)),
@@ -70,7 +74,7 @@ public class VenusSurfaceRules {
     // Layer just beneath the surface.
     private static final SurfaceRules.RuleSource SUBSURFACE_MATERIAL = SurfaceRules.sequence(
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_LAVA_SEA), SCORCHED_ROCK),
-            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_SHIELD_VOLCANO, GCBiomes.Venus.VENUS_LAVA_CHANNELS), FLOW_BASALT),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_SHIELD_VOLCANO, GCBiomes.Venus.VENUS_CALDERA, GCBiomes.Venus.VENUS_LAVA_CHANNELS), FLOW_BASALT),
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Venus.VENUS_SULFUR_FLATS), SOFT_ROCK),
             HARD_ROCK
     );

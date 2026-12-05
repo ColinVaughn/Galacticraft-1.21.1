@@ -322,6 +322,15 @@
     ],
     "appleskin": [
       "dev.galacticraft.mod.compat.AppleSkinEventHandler"
+    ],
+    "jade": [
+      "dev.galacticraft.mod.compat.jade.GalacticraftJadePlugin"
+    ],
+    "journeymap": [
+      "dev.galacticraft.mod.compat.map.JourneyMapWaypoints"
+    ],
+    "voicechat": [
+      "dev.galacticraft.mod.compat.voicechat.GalacticraftVoicechatPlugin"
     ]
   },
   "mixins": [
@@ -369,6 +378,17 @@
   "suggests": {
     "astrocraft": "*",
     "modmenu": "*",
-    "waila": "*"
+    "waila": "*",
+    "jade": "*",
+    "voicechat": "*",
+    "thermoo": "*",
+    "computercraft": "*",
+    "lootr": "*",
+    "refinedstorage": "*",
+    "journeymap": "*",
+    "xaerominimap": "*",
+    "farmersdelight": "*",
+    "lambdynlights": "*",
+    "sable": "*"
   }
 }

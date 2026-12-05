@@ -267,6 +267,7 @@ public class LanderEntity extends AbstractLanderEntity implements Container, Sca
     }
 
     protected void awardSafeLanding() {
+        dev.galacticraft.mod.compat.map.LandingSites.notifyCrew(this);
         if (!level().isClientSide) for (Entity entity : getPassengers()) {
             if (entity instanceof ServerPlayer player) {
                 player.awardStat(GCStats.SAFE_LANDING);

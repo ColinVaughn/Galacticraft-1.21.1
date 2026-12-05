@@ -44,7 +44,8 @@ public final class JupiterMachineBlockTestSuite implements GalacticraftGameTest 
             level.setBlockAndUpdate(pos, machine.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             var state = level.getBlockState(pos);
             helper.assertTrue(state.is(machine) && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST, "Did not keep its facing: " + machine);
-            helper.assertTrue(state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED, "Not drawn by its renderer: " + machine);
+            var shape = JupiterBlocks.MODELED.contains(machine) ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+            helper.assertTrue(state.getRenderShape() == shape, "Wrong render shape for " + machine + ": " + state.getRenderShape());
             var entity = level.getBlockEntity(pos);
             helper.assertTrue(entity != null && GCBlockEntityTypes.JUPITER_MACHINES.contains(entity.getType()), "Missing block entity: " + machine);
             helper.assertTrue(level.destroyBlock(pos, true), "Could not break: " + machine);

@@ -2,12 +2,13 @@ package dev.galacticraft.mod.client.render.dimension;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.galacticraft.mod.client.model.GCRenderTypes;
-import dev.galacticraft.mod.client.render.ShaderPackCompat;
+import dev.galacticraft.mod.client.render.ShaderPackSkyLayer;
 import dev.galacticraft.mod.world.dimension.SpaceTravel;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -52,7 +53,7 @@ public final class PlanetSurfaceRenderer {
     }
 
     public static void render(ClientLevel level, Matrix4f view, Camera camera, float partialTick) {
-        if (camera.getFluidInCamera() != FogType.NONE || ShaderPackCompat.isActive()) return;
+        if (camera.getFluidInCamera() != FogType.NONE) return;
         var body = SpaceTravel.fromLevel(level);
         if (body == null || !hasSurface(level, body)) return;
         var shader = GCRenderTypes.getSpacePlanetShader();
@@ -85,6 +86,14 @@ public final class PlanetSurfaceRenderer {
             ambient = .009F + .091F * (1 - opacity);
         }
         var backdrop = new SpaceTravel.Destination(body.body(), center, radius, body.texture(), SpaceTravel.Spin.NONE);
+        Matrix3d facing = orientation;
+        float clock = time, light = ambient;
+        Vec3 sunlight = sun;
+        ShaderPackSkyLayer.overlay(() -> draw(shader, view, backdrop, position, name, clock, facing, sunlight, opacity, light));
+    }
+
+    private static void draw(ShaderInstance shader, Matrix4f view, SpaceTravel.Destination backdrop, Vec3 position,
+                             String name, float time, Matrix3d orientation, Vec3 sun, float opacity, float ambient) {
         RenderSystem.depthMask(false);
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();

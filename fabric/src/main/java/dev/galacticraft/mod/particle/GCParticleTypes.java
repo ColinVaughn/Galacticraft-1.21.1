@@ -44,6 +44,8 @@ public class GCParticleTypes {
     public static final SimpleParticleType LANDER_FLAME_PARTICLE = PARTICLES.register(Particle.LANDER_FLAME, FabricParticleTypes.simple());
     public static final SimpleParticleType SPARK_PARTICLE = PARTICLES.register(Particle.SPARK, FabricParticleTypes.simple());
     public static final SimpleParticleType SPLASH_VENUS = PARTICLES.register(Particle.SPLASH_VENUS, FabricParticleTypes.simple());
+    public static final SimpleParticleType VOLCANIC_PLUME = PARTICLES.register(Particle.VOLCANIC_PLUME, FabricParticleTypes.simple(true));
+    public static final SimpleParticleType VOLCANIC_EMBER = PARTICLES.register(Particle.VOLCANIC_EMBER, FabricParticleTypes.simple(true));
     public static final ParticleType<LaunchSmokeParticleOption> LAUNCH_SMOKE_PARTICLE = PARTICLES.register(Particle.LAUNCH_SMOKE, FabricParticleTypes.complex(false, LaunchSmokeParticleOption.CODEC, LaunchSmokeParticleOption.STREAM_CODEC));
     public static final ParticleType<EntityParticleOption> LAUNCH_FLAME = PARTICLES.register(Particle.LAUNCH_FLAME, FabricParticleTypes.complex(false, EntityParticleOption::codec, EntityParticleOption::streamCodec));
     public static final ParticleType<EntityParticleOption> LAUNCH_FLAME_LAUNCHED = PARTICLES.register(Particle.LAUNCH_FLAME_LAUNCHED, FabricParticleTypes.complex(false, EntityParticleOption::codec, EntityParticleOption::streamCodec));

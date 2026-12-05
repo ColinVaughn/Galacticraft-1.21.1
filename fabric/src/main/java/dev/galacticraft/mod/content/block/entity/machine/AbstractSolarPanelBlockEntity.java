@@ -33,6 +33,8 @@ import dev.galacticraft.mod.api.block.entity.Dustable;
 import dev.galacticraft.mod.api.block.entity.SolarPanel;
 import dev.galacticraft.mod.machine.GCMachineStatuses;
 import dev.galacticraft.mod.world.dimension.duststorm.MarsDustStormManager;
+import dev.galacticraft.mod.world.dimension.mercury.MercuryPanelHeat;
+import dev.galacticraft.mod.world.dimension.mercury.MercurySun;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -69,6 +71,7 @@ public abstract class AbstractSolarPanelBlockEntity extends MachineBlockEntity i
     private float tilt = NOON;
     // Martian dust that settles on the panel during storms and lingers, cutting output until it weathers off.
     private float dustLevel = 0.0f;
+    private final MercuryPanelHeat mercury = new MercuryPanelHeat();
 
     public AbstractSolarPanelBlockEntity(BlockEntityType<? extends AbstractSolarPanelBlockEntity> type, BlockPos pos, BlockState state, StorageSpec spec) {
         super(type, pos, state, spec);
@@ -87,6 +90,8 @@ public abstract class AbstractSolarPanelBlockEntity extends MachineBlockEntity i
         if (Galacticraft.CONFIG.machineDustEnabled()) {
             this.tickDust(level);
         }
+        profiler.popPush("mercury_heat");
+        if (MercurySun.isMercury(level) && this.mercury.tick(level, pos, this.blocked)) this.setChanged();
         profiler.pop();
     }
 
@@ -152,6 +157,14 @@ public abstract class AbstractSolarPanelBlockEntity extends MachineBlockEntity i
         this.energySource.trySpreadEnergy(level, pos, state);
         profiler.pop();
         if (this.blocked >= 9) return GCMachineStatuses.BLOCKED;
+        if (this.mercury.tripped()) {
+            this.currentEnergyGeneration = 0;
+            return GCMachineStatuses.FLARE_TRIPPED;
+        }
+        if (this.mercury.overheated()) {
+            this.currentEnergyGeneration = 0;
+            return GCMachineStatuses.OVERHEATED;
+        }
         if (this.energyStorage().isFull()) return MachineStatuses.CAPACITOR_FULL;
         MachineStatus status = null;
         double multiplier = this.blocked == 0 ? 1 : (9.0 - this.blocked) / 9.0;
@@ -173,6 +186,10 @@ public abstract class AbstractSolarPanelBlockEntity extends MachineBlockEntity i
         if (this.dustLevel > 0.0f) {
             if (status == null) status = GCMachineStatuses.PARTIALLY_GENERATING;
             multiplier *= (1.0 - this.dustLevel * 0.8);
+        }
+        if (MercurySun.isMercury(level)) {
+            multiplier *= MercuryPanelHeat.SOLAR_BOOST * this.mercury.efficiency();
+            if (this.mercury.heat() > MercuryPanelHeat.HOT && status == null) status = GCMachineStatuses.RUNNING_HOT;
         }
         // Use the same dimension-aware sun angle as generation and rendering. isDay() also treats
         // thunderstorms as night, which is not what a solar panel needs here.
@@ -248,12 +265,18 @@ public abstract class AbstractSolarPanelBlockEntity extends MachineBlockEntity i
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag, lookup);
         tag.putFloat("DustLevel", this.dustLevel);
+        this.mercury.save(tag);
     }
 
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup);
         this.dustLevel = tag.getFloat("DustLevel");
+        this.mercury.load(tag);
+    }
+
+    public float getMercuryHeat() {
+        return this.mercury.heat();
     }
 
     @Override

@@ -106,8 +106,27 @@ public class FogRendererMixin {
         com.mojang.blaze3d.systems.RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
     }
 
+    @Inject(method = "setupColor", at = @At("TAIL"))
+    private static void gc$volcanicGloom(Camera camera, float partialTicks, ClientLevel clientLevel, int renderDistanceChunks, float bossColorModifier, CallbackInfo ci) {
+        if (!clientLevel.dimension().equals(dev.galacticraft.mod.world.dimension.GCDimensions.VENUS) || camera.getFluidInCamera() != FogType.NONE) return;
+        float gloom = dev.galacticraft.mod.client.render.dimension.volcano.ClientVolcanoes.gloom(partialTicks) * 0.8F;
+        if (gloom <= 0.001F) return;
+        fogRed += (0.17F - fogRed) * gloom;
+        fogGreen += (0.11F - fogGreen) * gloom;
+        fogBlue += (0.08F - fogBlue) * gloom;
+        com.mojang.blaze3d.systems.RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
+    }
+
+    private static float gc$gloom(FogType fogType) {
+        Minecraft mc = Minecraft.getInstance();
+        if (fogType != FogType.NONE || mc.level == null || !mc.level.dimension().equals(dev.galacticraft.mod.world.dimension.GCDimensions.VENUS)) return 0.0F;
+        return dev.galacticraft.mod.client.render.dimension.volcano.ClientVolcanoes.gloom(mc.getTimer().getGameTimeDeltaPartialTick(false));
+    }
+
     @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogStart(F)V", remap = false), index = 0)
     private static float gc$setShaderFogStart(float start, @Local FogType fogType, @Local(argsOnly = true) FogRenderer.FogMode fogMode) {
+        float gloom = gc$gloom(fogType);
+        if (gloom > 0.0F) start *= 1.0F - 0.75F * gloom;
         Player player = Minecraft.getInstance().player;
         if (fogType != FogType.NONE) {
             if (player.isEyeInFluid(GCFluidTags.OIL)) {
@@ -136,6 +155,8 @@ public class FogRendererMixin {
 
     @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogEnd(F)V", remap = false), index = 0)
     private static float gc$setShaderFogEnd(float end, @Local FogType fogType, @Local(argsOnly = true) FogRenderer.FogMode fogMode) {
+        float gloom = gc$gloom(fogType);
+        if (gloom > 0.0F) end *= 1.0F - 0.55F * gloom;
         if (fogType != FogType.NONE) {
             Player player = Minecraft.getInstance().player;
             if (player.isEyeInFluid(GCFluidTags.OIL)) {

@@ -53,7 +53,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import dev.galacticraft.fabric.client.FabricWorldRenderContext;
+import dev.galacticraft.mod.client.render.dimension.GCDimensionEffects;
 import dev.galacticraft.mod.client.render.dimension.duststorm.ClientDustStorms;
 import dev.galacticraft.mod.client.gui.overlay.DustStormOverlay;
 import dev.galacticraft.mod.client.render.dimension.solarflare.ClientSolarFlares;
@@ -76,6 +76,7 @@ public class ClientEventHandler {
         HudRenderCallback.EVENT.register(dev.galacticraft.mod.client.gui.overlay.JupiterPressureOverlay::onHudRender);
         HudRenderCallback.EVENT.register(DustStormOverlay::onHudRender);
         HudRenderCallback.EVENT.register(SolarFlareOverlay::onHudRender);
+        HudRenderCallback.EVENT.register(dev.galacticraft.mod.client.gui.overlay.TelescopeOverlay::onHudRender);
         HudRenderCallback.EVENT.register(SensorGlassesOverlay::onHudRender);
         HudRenderCallback.EVENT.register(RocketOverlay::onHudRender);
         HudRenderCallback.EVENT.register(GCKeyBinds::renderBurrowerMode);
@@ -98,10 +99,11 @@ public class ClientEventHandler {
         }
 
         Holder<CelestialBody<?, ?>> holder = level.galacticraft$getCelestialBody();
-        if (holder != null && holder.value().isSatellite()) {
-            DimensionRenderingRegistry.registerSkyRenderer(level.dimension(), context -> SatelliteSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+        if (GCDimensionEffects.SATELLITE.equals(level.dimensionType().effectsLocation())
+                || holder != null && holder.value().isSatellite()) {
+            DimensionRenderingRegistry.registerSkyRenderer(level.dimension(), GCDimensionEffects.sky(SatelliteSkyRenderer.INSTANCE::render));
         } else if (SpaceDimensionEffects.ID.equals(level.dimensionType().effectsLocation())) {
-            DimensionRenderingRegistry.registerSkyRenderer(level.dimension(), context -> ConfigurableSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(level.dimension(), GCDimensionEffects.sky(ConfigurableSkyRenderer.INSTANCE::render));
             DimensionRenderingRegistry.registerCloudRenderer(level.dimension(), EmptyCloudRenderer.INSTANCE);
             DimensionRenderingRegistry.registerWeatherRenderer(level.dimension(), EmptyWeatherRenderer.INSTANCE);
         }
@@ -112,6 +114,8 @@ public class ClientEventHandler {
         LanderOverlay.clientTick();
         ClientDustStorms.clientTick();
         ClientSolarFlares.clientTick();
+        dev.galacticraft.mod.client.render.dimension.volcano.ClientVolcanoes.clientTick();
+        dev.galacticraft.mod.client.telescope.TelescopeView.clientTick();
         ClientMeteorShowers.clientTick();
         SensorGlassesOverlay.clientTick(client);
         GCKeyBinds.handleKeybinds(client);

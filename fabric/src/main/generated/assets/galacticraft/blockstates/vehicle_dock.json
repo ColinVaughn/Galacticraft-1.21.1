@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/vehicle_dock"
+    "active=false": {
+      "model": "galacticraft:machine/vehicle_dock"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/vehicle_dock_active"
     }
   }
 }

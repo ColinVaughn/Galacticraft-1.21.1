@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "galacticraft:treasure_chest_tier_1", "required": false},
+    {"id": "galacticraft:treasure_chest_tier_2", "required": false},
+    {"id": "galacticraft:treasure_chest_tier_3", "required": false}
+  ]
+}

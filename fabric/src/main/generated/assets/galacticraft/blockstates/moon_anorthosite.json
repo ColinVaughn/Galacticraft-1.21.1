@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/moon_anorthosite"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/moon_anorthosite"
+      },
+      {
+        "model": "galacticraft:block/moon_anorthosite",
+        "y": 180
+      }
+    ]
   }
 }

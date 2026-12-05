@@ -78,7 +78,7 @@ public final class GCNeoDimensionEffects extends GalacticDimensionEffects {
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelView, Camera camera,
                              Matrix4f projection, boolean foggy, Runnable setupFog) {
-        sky.accept(context(level, camera, modelView, projection, Minecraft.getInstance().gameRenderer.lightTexture()));
+        dev.galacticraft.mod.client.render.ShaderPackSkyLayer.sky(() -> sky.accept(context(level, camera, modelView, projection, Minecraft.getInstance().gameRenderer.lightTexture())));
         return true;
     }
 

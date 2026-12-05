@@ -40,6 +40,7 @@ public class GCTriggers {
     public static final SafeLandingTrigger SAFE_LANDING = TRIGGERS.register(Triggers.SAFE_LANDING, new SafeLandingTrigger());
     public static final FindMoonBossTrigger FIND_MOON_BOSS = TRIGGERS.register(Triggers.FIND_MOON_BOSS, new FindMoonBossTrigger());
     public static final CreateSpaceStationTrigger CREATE_SPACE_STATION = TRIGGERS.register(Triggers.CREATE_SPACE_STATION, new CreateSpaceStationTrigger());
+    public static final dev.galacticraft.mod.content.advancements.critereon.ObserveCelestialBodyTrigger OBSERVE_CELESTIAL_BODY = TRIGGERS.register(Triggers.OBSERVE_CELESTIAL_BODY, new dev.galacticraft.mod.content.advancements.critereon.ObserveCelestialBodyTrigger());
     public static final UnlockSchematicTrigger UNLOCK_SCHEMATIC = TRIGGERS.register(Triggers.UNLOCK_SCHEMATIC, new UnlockSchematicTrigger());
 
     public static void register() {

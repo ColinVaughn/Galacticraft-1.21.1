@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "galacticraft:meteoric_iron_ingot"
+    },
+    {
+      "item": "galacticraft:meteoric_iron_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "galacticraft:compressed_meteoric_iron",
+      "count": 1
+    }
+  ]
+}

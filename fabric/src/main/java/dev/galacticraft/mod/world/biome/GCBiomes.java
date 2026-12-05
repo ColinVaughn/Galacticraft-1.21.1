@@ -52,6 +52,7 @@ public final class GCBiomes {
         public static final ResourceKey<Biome> VENUS_HIGHLANDS = key("venus_highlands"); // Ishtar/Aphrodite tesserae
         public static final ResourceKey<Biome> VENUS_LAVA_CHANNELS = key("venus_lava_channels"); // Baltis Vallis lava rivers
         public static final ResourceKey<Biome> VENUS_SHIELD_VOLCANO = key("venus_shield_volcano"); // Maat/Sapas Mons
+        public static final ResourceKey<Biome> VENUS_CALDERA = key("venus_caldera");
         public static final ResourceKey<Biome> VENUS_SULFUR_FLATS = key("venus_sulfur_flats"); // corrosive lowlands
         public static final ResourceKey<Biome> VENUS_LAVA_SEA = key("venus_lava_sea"); // broad volcanic basins
     }
@@ -69,6 +70,9 @@ public final class GCBiomes {
         public static final ResourceKey<Biome> MERCURY_PLAINS = key("mercury_plains");
         public static final ResourceKey<Biome> MERCURY_HIGHLANDS = key("mercury_highlands");
         public static final ResourceKey<Biome> MERCURY_BASIN = key("mercury_basin");
+        public static final ResourceKey<Biome> MERCURY_COLD_TRAP = key("mercury_cold_trap");
+        public static final ResourceKey<Biome> MERCURY_CALORIS_BASIN = key("mercury_caloris_basin");
+        public static final ResourceKey<Biome> MERCURY_CHAOTIC_TERRAIN = key("mercury_chaotic_terrain");
     }
 
     public static final class Asteroid {
@@ -116,6 +120,7 @@ public final class GCBiomes {
         context.register(Venus.VENUS_HIGHLANDS, VenusBiomes.highlands(featureLookup, carverLookup));
         context.register(Venus.VENUS_LAVA_CHANNELS, VenusBiomes.lavaChannels(featureLookup, carverLookup));
         context.register(Venus.VENUS_SHIELD_VOLCANO, VenusBiomes.shieldVolcano(featureLookup, carverLookup));
+        context.register(Venus.VENUS_CALDERA, VenusBiomes.caldera(featureLookup, carverLookup));
         context.register(Venus.VENUS_SULFUR_FLATS, VenusBiomes.sulfurFlats(featureLookup, carverLookup));
         context.register(Venus.VENUS_LAVA_SEA, VenusBiomes.lavaSea(featureLookup, carverLookup));
 
@@ -129,6 +134,9 @@ public final class GCBiomes {
         context.register(Mercury.MERCURY_PLAINS, MercuryBiomes.plains(featureLookup, carverLookup));
         context.register(Mercury.MERCURY_HIGHLANDS, MercuryBiomes.highlands(featureLookup, carverLookup));
         context.register(Mercury.MERCURY_BASIN, MercuryBiomes.basin(featureLookup, carverLookup));
+        context.register(Mercury.MERCURY_COLD_TRAP, MercuryBiomes.coldTrap(featureLookup, carverLookup));
+        context.register(Mercury.MERCURY_CALORIS_BASIN, MercuryBiomes.calorisBasin(featureLookup, carverLookup));
+        context.register(Mercury.MERCURY_CHAOTIC_TERRAIN, MercuryBiomes.chaoticTerrain(featureLookup, carverLookup));
 
         context.register(Asteroid.ASTEROID_FIELD, AsteroidBiomes.asteroid(featureLookup, carverLookup));
         context.register(Asteroid.CARBONACEOUS_FIELD, AsteroidBiomes.carbonaceousField(featureLookup, carverLookup));

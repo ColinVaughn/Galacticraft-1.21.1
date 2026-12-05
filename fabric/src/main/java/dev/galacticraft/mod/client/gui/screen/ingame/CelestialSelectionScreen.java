@@ -90,6 +90,16 @@ public class CelestialSelectionScreen extends CelestialScreen {
 
     private static final int SYSTEM_ROW = 14;
 
+    private boolean canTravelTo(CelestialBody<?, ?> body) {
+        return this.data.canTravel(this.manager, this.fromBody, body) && this.observedEnough(body);
+    }
+
+    private boolean observedEnough(CelestialBody<?, ?> body) {
+        if (this.minecraft == null || this.minecraft.level == null) return true;
+        return dev.galacticraft.mod.client.telescope.TravelGateClient.allows(this.minecraft.level.registryAccess()
+                .registryOrThrow(dev.galacticraft.api.registry.AddonRegistries.CELESTIAL_BODY).getKey(body));
+    }
+
     public CelestialSelectionScreen(boolean mapMode, @Nullable RocketData data, boolean canCreateStations, @Nullable CelestialBody<?, ?> fromBody) {
         super(Component.empty());
         this.mapMode = mapMode;
@@ -230,7 +240,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
             return false;
         }
 
-        if (this.data != null && !this.data.canTravel(this.manager, this.fromBody, atBody)) {
+        if (this.data != null && !this.canTravelTo(atBody)) {
             // If parent body is unreachable, the satellite is also unreachable
             return false;
         }
@@ -255,13 +265,27 @@ public class CelestialSelectionScreen extends CelestialScreen {
     protected void unselectCelestialBody() {
         super.unselectCelestialBody();
         this.selectedStationOwner = "";
+        this.renamingSpaceStation = false;
+    }
+
+    @Override
+    protected void updateSelectedParent() {
+        super.updateSelectedParent();
+        if (this.isSatellite(this.selectedBody)) {
+            this.selectedStationOwner = ((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).username();
+        }
+    }
+
+    private boolean ownsSelectedStation() {
+        return this.isSatellite(this.selectedBody) && this.minecraft != null && this.minecraft.player != null
+                && ((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).owner().equals(this.minecraft.player.getUUID());
     }
 
     protected void teleportToSelectedBody() {
         assert !this.mapMode;
         if (this.selectedBody != null && this.selectedBody.type() instanceof Landable landable) {
             landable.world(this.selectedBody.config());
-            if (this.data == null || this.data.canTravel(this.manager, this.fromBody, this.selectedBody)) {
+            if (this.data == null || this.canTravelTo(this.selectedBody)) {
                 try {
                     assert this.minecraft != null;
                     Component fromName = this.selectedBody.name();
@@ -299,6 +323,11 @@ public class CelestialSelectionScreen extends CelestialScreen {
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         boolean clickHandled = false;
+
+        if (this.renamingSpaceStation) {
+            this.handleSatelliteClick(x, y);
+            return true;
+        }
 
         if (this.selectedBody != null && x > LHS && x < LHS + 88 && y > LHS && y < LHS + 13) {
             this.unselectCelestialBody();
@@ -376,7 +405,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
                     assert this.minecraft.player != null;
                     CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
                     selectedSatellite.type().setCustomName(this.renamingString, selectedSatellite.config());
-                    NetworkManager.sendToServer(new SatelliteUpdatePayload(selectedSatellite.config()));
+                    NetworkManager.sendToServer(new SatelliteUpdatePayload(selectedSatellite.config().getId(), this.renamingString));
                     this.renamingSpaceStation = false;
                 }
                 // Cancel
@@ -386,18 +415,16 @@ public class CelestialSelectionScreen extends CelestialScreen {
                 clickHandled = true;
             }
         } else {
+            CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
             if (x >= width / 2f - 47 && x <= width / 2f - 47 + 94 && y >= LHS && y <= LHS + 11) {
-                if (!this.selectedStationOwner.isEmpty()) {
-                    assert this.minecraft != null;
-                    if (this.selectedStationOwner.equalsIgnoreCase(this.minecraft.player.getName().getString())) {
-                        this.renamingSpaceStation = true;
-                        this.renamingString = null;
-                        clickHandled = true;
-                    }
+                if (this.ownsSelectedStation()) {
+                    this.renamingSpaceStation = true;
+                    this.renamingString = selectedSatellite.type().getCustomName(selectedSatellite.config());
                 }
+                // Unhandled, the click would fall through and deselect the station.
+                clickHandled = true;
             }
 
-            CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
             List<CelestialBody<SatelliteConfig, SatelliteType>> visibleSatellites = this.getVisibleSatellitesForCelestialBody(selectedSatellite.parentValue(this.celestialBodies));
             int stationListSize = visibleSatellites.size();
             int max = Math.min((this.height / 2) / 14, stationListSize);
@@ -433,6 +460,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
                     yPos = LHS + 50 + i * 14;
 
                     if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12) {
+                        this.selectedBody = satellite;
                         this.selectedStationOwner = satellite.type().ownershipData(satellite.config()).username();
                         clickHandled = true;
                     }
@@ -753,17 +781,13 @@ public class CelestialSelectionScreen extends CelestialScreen {
         // Top bar title:
         int color = BLUE;
         if (this.isSatellite(this.selectedBody)) {
-            if (this.selectedStationOwner.isEmpty() || !this.selectedStationOwner.equalsIgnoreCase(this.minecraft.player.getName().getString())) {
-                color = RED;
-            } else {
-                color = GREEN;
-            }
+            color = this.ownsSelectedStation() ? GREEN : RED;
         }
         texture.blit(this.width / 2 - 47, LHS, 94, 11, TOPBAR_U, TOPBAR_V, TOPBAR_WIDTH, TOPBAR_HEIGHT, color);
 
         if (this.selectedBody.type() instanceof Tiered tiered && tiered.accessWeight(this.selectedBody.config()) >= 0 && !this.isSatellite(this.selectedBody)) {
             boolean canReach;
-            if (this.data != null && !this.data.canTravel(this.manager, this.fromBody, this.selectedBody)) {
+            if (this.data != null && !this.canTravelTo(this.selectedBody)) {
                 canReach = false;
                 color = RED;
             } else {
@@ -774,6 +798,9 @@ public class CelestialSelectionScreen extends CelestialScreen {
             texture.blit(this.width / 2, LHS + 11, 30, 11, TOPBAR_U + TOPBAR_WIDTH - 30, TOPBAR_V, 30, TOPBAR_HEIGHT, color);
             text = Component.translatable(Translations.CelestialSelection.TIER, tiered.accessWeight(this.selectedBody.config()) == -1 ? "?" : tiered.accessWeight(this.selectedBody.config()));
             texture.drawCenteredText(text, this.width / 2, LHS + 13, canReach ? GREY4 : RED3, false);
+            if (this.data != null && !this.observedEnough(this.selectedBody)) {
+                texture.drawCenteredText(Component.translatable(Translations.Telescope.SCREEN_LOCKED), this.width / 2, LHS + 25, RED3, false);
+            }
         }
 
         text = this.selectedBody.name();
@@ -788,7 +815,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
         Component text;
         int color;
         if (!this.mapMode) {
-            if (this.data != null && !this.data.canTravel(this.manager, this.fromBody, this.selectedBody) || !(this.selectedBody.type() instanceof Landable) || this.isSatellite(this.selectedBody) && !((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).canAccess(this.minecraft.player)) {
+            if (this.data != null && !this.canTravelTo(this.selectedBody) || !(this.selectedBody.type() instanceof Landable) || this.isSatellite(this.selectedBody) && !((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).canAccess(this.minecraft.player)) {
                 color = RED;
             } else {
                 color = GREEN;
@@ -1028,7 +1055,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
 
             float brightness = child.equals(this.selectedBody) ? 0.2F : 0.0F;
             int color;
-            if (child.type() instanceof Landable<?> && (this.data == null || this.fromBody == null || this.data.canTravel(this.manager, this.fromBody, child))) {
+            if (child.type() instanceof Landable<?> && (this.data == null || this.fromBody == null || this.canTravelTo(child))) {
                 color = FastColor.ARGB32.color((int) (scale / 95.0F) * 255, 0, (int) ((0.6F + brightness) * 255), 0);
             } else {
                 color = FastColor.ARGB32.color((int) (scale / 95.0F) * 255, (int) ((0.6F + brightness) * 255), 0, 0);

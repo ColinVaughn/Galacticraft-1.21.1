@@ -352,6 +352,26 @@ public class GCMachineRecipes extends FabricRecipeProvider {
                 .unlockedBy(getHasName(GCItems.ADVANCED_WAFER), has(GCItems.ADVANCED_WAFER))
                 .emiDefaultRecipe(true).save(output);
 
+        GCShapedRecipeBuilder.crafting(RecipeCategory.DECORATIONS, GCBlocks.WATER_ELECTROLYZER)
+                .define('T', GCItems.MEDIUM_OXYGEN_TANK).define('V', GCItems.OXYGEN_VENT)
+                .define('F', GCBlocks.GLASS_FLUID_PIPE).define('W', GCItems.FLUID_MANIPULATOR)
+                .define('X', GCItems.COMPRESSED_BRONZE).define('A', GCItems.ADVANCED_WAFER)
+                .pattern("TVT").pattern("FWF").pattern("XAX")
+                .unlockedBy(getHasName(GCItems.ADVANCED_WAFER), has(GCItems.ADVANCED_WAFER))
+                .emiDefaultRecipe(true).save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.DECORATIONS, GCBlocks.WATER_PUMP)
+                .define('S', GCItems.COMPRESSED_STEEL).define('W', GCItems.BASIC_WAFER)
+                .define('P', GCBlocks.GLASS_FLUID_PIPE).define('F', GCItems.OXYGEN_FAN).define('B', Items.BUCKET)
+                .pattern("SWS").pattern("PFP").pattern("SBS")
+                .unlockedBy(getHasName(GCItems.COMPRESSED_STEEL), has(GCItems.COMPRESSED_STEEL))
+                .emiDefaultRecipe(true).save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.DECORATIONS, GCBlocks.MOISTURE_CONDENSER)
+                .define('A', GCItems.COMPRESSED_ALUMINUM).define('F', GCItems.OXYGEN_FAN)
+                .define('C', GCItems.COMPRESSED_COPPER).define('V', GCItems.OXYGEN_VENT).define('B', Items.BUCKET)
+                .pattern("AFA").pattern("CVC").pattern("ABA")
+                .unlockedBy(getHasName(GCItems.OXYGEN_FAN), has(GCItems.OXYGEN_FAN))
+                .emiDefaultRecipe(true).save(output);
+
         GCShapedRecipeBuilder.crafting(RecipeCategory.DECORATIONS, GCBlocks.REFINERY)
                 .define('S', GCItems.COMPRESSED_STEEL)
                 .define('C', GCItems.COPPER_CANISTER)

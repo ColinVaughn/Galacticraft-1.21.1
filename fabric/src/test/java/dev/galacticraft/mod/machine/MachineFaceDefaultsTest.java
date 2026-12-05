@@ -152,6 +152,25 @@ class MachineFaceDefaultsTest {
     }
 
     @Test
+    void intakeFaceGetsNoHopperPort() {
+        IOConfig condenser = new IOConfig();
+        MachineFaceDefaults.applyDefaultFaces(condenser, ResourceFlow.INPUT, ResourceFlow.OUTPUT);
+        MachineFaceDefaults.applyItemFaces(condenser, ResourceFlow.INPUT, ResourceFlow.OUTPUT, ResourceFlow.BOTH, BlockFace.TOP);
+        assertEquals(ResourceType.NONE, condenser.get(BlockFace.TOP).getType());
+        assertEquals(ResourceType.ITEM, condenser.get(BlockFace.BOTTOM).getType());
+
+        IOConfig pump = new IOConfig();
+        MachineFaceDefaults.applyDefaultFaces(pump, ResourceFlow.INPUT, ResourceFlow.OUTPUT);
+        MachineFaceDefaults.applyItemFaces(pump, ResourceFlow.INPUT, ResourceFlow.OUTPUT, ResourceFlow.BOTH, BlockFace.BOTTOM);
+        assertEquals(ResourceType.ITEM, pump.get(BlockFace.TOP).getType());
+        assertEquals(ResourceType.NONE, pump.get(BlockFace.BOTTOM).getType());
+
+        var before = pump.createTag();
+        MachineFaceDefaults.applyItemFaces(pump, ResourceFlow.INPUT, ResourceFlow.OUTPUT, ResourceFlow.BOTH, BlockFace.BOTTOM);
+        assertEquals(before, pump.createTag());
+    }
+
+    @Test
     void inputOnlyStorageDoesNotExposeAnOutput() {
         IOConfig config = new IOConfig();
         MachineFaceDefaults.applyItemFaces(config, null, null, ResourceFlow.INPUT);

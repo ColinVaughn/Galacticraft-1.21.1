@@ -90,7 +90,7 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        this.tag(BlockTags.MINEABLE_WITH_SHOVEL).add(GCBlocks.DENSE_CLOUD, GCBlocks.PACKED_CLOUD, GCBlocks.AMMONIA_FROST);
+        this.tag(BlockTags.MINEABLE_WITH_SHOVEL).add(GCBlocks.DENSE_CLOUD, GCBlocks.PACKED_CLOUD, GCBlocks.AMMONIA_FROST, GCBlocks.MOON_ICY_REGOLITH, GCBlocks.HOLLOW_DEPOSIT);
         this.tag(GCBlockTags.MOON_CAVE_SUBSTRATE).add(GCBlocks.MOON_ROCK, GCBlocks.MOON_SURFACE_ROCK,
                 GCBlocks.MOON_BASALT, GCBlocks.LUNASLATE, GCBlocks.COBBLED_MOON_ROCK, GCBlocks.COBBLED_LUNASLATE,
                 GCBlocks.MOON_ANORTHOSITE, GCBlocks.MOON_IMPACT_BRECCIA, GCBlocks.VESICULAR_LUNAR_BASALT,
@@ -198,7 +198,7 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(GCBlocks.MOON_BASALT)
                 .add(GCBlocks.MOON_DIRT)
                 .add(GCBlocks.MOON_TURF)
-                .add(GCBlocks.DENSE_ICE)
+                .add(GCBlocks.DENSE_ICE, GCBlocks.MOON_ICY_REGOLITH)
                 .add(GCBlocks.LUNASLATE);
 
         this.tag(GCBlockTags.MARS_CARVER_REPLACEABLES)
@@ -223,6 +223,7 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(GCBlocks.VENUS_STONY_REGOLITH)
                 .add(GCBlocks.VOLCANIC_ROCK)
                 .add(GCBlocks.PUMICE)
+                .add(GCBlocks.FRESH_VOLCANIC_ROCK)
                 .add(Blocks.BASALT)
                 .add(Blocks.BLACKSTONE)
                 .add(Blocks.MAGMA_BLOCK);
@@ -494,7 +495,8 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(GCBlocks.ASTEROID_ROCK_2);
 
         this.tag(BlockTags.ICE)
-                .add(GCBlocks.DENSE_ICE);
+                .add(GCBlocks.DENSE_ICE)
+                .add(GCBlocks.MARS_WATER_ICE, GCBlocks.MARS_LAYERED_ICE, GCBlocks.MARS_DRY_ICE, GCBlocks.MARS_FROZEN_BRINE);
 
         this.tag(ConventionalBlockTags.CLUSTERS)
                 .add(GCBlocks.OLIVINE_CLUSTER);
@@ -517,6 +519,9 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 GCBlocks.REFINERY,
                 GCBlocks.GAS_LIQUEFIER,
                 GCBlocks.METHANE_SYNTHESIZER,
+                GCBlocks.WATER_ELECTROLYZER,
+                GCBlocks.WATER_PUMP,
+                GCBlocks.MOISTURE_CONDENSER,
                 GCBlocks.FUEL_LOADER,
                 GCBlocks.CARGO_LOADER,
                 GCBlocks.LAUNCH_CONTROLLER,
@@ -701,6 +706,7 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(GCBlocks.METEORIC_IRON_DOOR);
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(GCBlocks.MARS_WATER_ICE, GCBlocks.MARS_LAYERED_ICE, GCBlocks.MARS_DRY_ICE, GCBlocks.MARS_FROZEN_BRINE)
                 .add(GCBlocks.MERCURY_PLAINS_ROCK, GCBlocks.MERCURY_IMPACT_BRECCIA)
                 .add(GCBlocks.MOON_ANORTHOSITE, GCBlocks.MOON_IMPACT_BRECCIA)
                 .add(GCBlocks.MARS_WEATHERED_BASALT, GCBlocks.MARS_SEDIMENTARY_ROCK)
@@ -797,6 +803,18 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                         GCBlocks.VOLCANIC_ROCK,
                         GCBlocks.PUMICE,
                         GCBlocks.VAPOR_SPOUT,
+                        GCBlocks.FUMAROLE,
+                        GCBlocks.HOT_LAVA_ROCK,
+                        GCBlocks.FRESH_VOLCANIC_ROCK,
+                        GCBlocks.LAVA_BOMB_CORE,
+                        GCBlocks.VOLCANIC_GLASS,
+                        GCBlocks.POLAR_ICE,
+                        GCBlocks.HEAT_SINK,
+                        GCBlocks.SURGE_ARRESTOR,
+                        GCBlocks.TELESCOPE,
+                        GCBlocks.CALORIS_VAULT_BRICKS,
+                        GCBlocks.CHISELED_CALORIS_VAULT_BRICKS,
+                        GCBlocks.CALORIS_VAULT_LAMP,
                         GCBlocks.ASTEROID_ROCK,
                         GCBlocks.ASTEROID_ROCK_1,
                         GCBlocks.ASTEROID_ROCK_2,
@@ -905,6 +923,10 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 );
 
         this.tag(BlockTags.NEEDS_IRON_TOOL).add(
+                GCBlocks.VOLCANIC_GLASS,
+                GCBlocks.CALORIS_VAULT_BRICKS,
+                GCBlocks.CHISELED_CALORIS_VAULT_BRICKS,
+                GCBlocks.CALORIS_VAULT_LAMP,
                 GCBlocks.SILICON_ORE,
                 GCBlocks.DEEPSLATE_SILICON_ORE,
                 GCBlocks.ASTEROID_SILICON_ORE,

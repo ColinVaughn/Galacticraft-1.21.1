@@ -23,6 +23,7 @@
 
 package dev.galacticraft.mod.world.dimension.meteor;
 
+import dev.galacticraft.mod.compat.CompatBlocks;
 import dev.galacticraft.mod.content.GCBlocks;
 import dev.galacticraft.mod.content.block.environment.FallenMeteorBlock;
 import net.minecraft.util.RandomSource;
@@ -71,7 +72,8 @@ public final class MeteoroidPalette {
         return switch (type) {
             case STONY -> roll < 35
                     ? hotFallenMeteor()
-                    : (roll < 75 ? GCBlocks.ASTEROID_ROCK.defaultBlockState() : GCBlocks.ASTEROID_ROCK_2.defaultBlockState());
+                    : (roll < 55 && CompatBlocks.skyStone() != null ? CompatBlocks.skyStone().defaultBlockState()
+                    : (roll < 75 ? GCBlocks.ASTEROID_ROCK.defaultBlockState() : GCBlocks.ASTEROID_ROCK_2.defaultBlockState()));
             case IRON -> roll < 45
                     ? hotFallenMeteor()
                     : GCBlocks.RAW_METEORIC_IRON_BLOCK.defaultBlockState();

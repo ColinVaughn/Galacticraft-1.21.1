@@ -34,7 +34,12 @@ import dev.galacticraft.machinelib.api.transfer.ResourceFlow;
 import dev.galacticraft.machinelib.api.transfer.ResourceType;
 import dev.galacticraft.machinelib.api.util.BlockFace;
 import dev.galacticraft.mod.content.block.entity.machine.TerraformerBlockEntity;
+import dev.galacticraft.mod.content.block.jupiter.machine.AtmosphericCollectorBlockEntity;
+import dev.galacticraft.mod.content.block.jupiter.machine.SurveyBeaconBlockEntity;
+import dev.galacticraft.mod.content.block.jupiter.machine.VehicleDockBlockEntity;
 import dev.galacticraft.mod.content.block.entity.machine.GeothermalGeneratorBlockEntity;
+import dev.galacticraft.mod.content.block.entity.machine.MoistureCondenserBlockEntity;
+import dev.galacticraft.mod.content.block.entity.machine.WaterPumpBlockEntity;
 import dev.galacticraft.mod.content.block.entity.machine.ShortRangeTelepadBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -176,15 +181,20 @@ public final class MachineFaceDefaults {
     /** Adds hopper ports to the previous default profile, preserving custom configurations. */
     static void applyItemFaces(IOConfig config, @Nullable ResourceFlow energyFlow,
                                @Nullable ResourceFlow fluidFlow, @Nullable ResourceFlow itemFlow) {
+        applyItemFaces(config, energyFlow, fluidFlow, itemFlow, null);
+    }
+
+    static void applyItemFaces(IOConfig config, @Nullable ResourceFlow energyFlow, @Nullable ResourceFlow fluidFlow,
+                               @Nullable ResourceFlow itemFlow, @Nullable BlockFace keepClear) {
         if (itemFlow == null) return;
         IOConfig previous = new IOConfig();
         applyDefaultFaces(previous, energyFlow, fluidFlow);
         if (config.hasChanged(previous)) return;
 
-        if (itemFlow.canFlowIn(ResourceFlow.INPUT)) {
+        if (itemFlow.canFlowIn(ResourceFlow.INPUT) && keepClear != BlockFace.TOP) {
             config.get(BlockFace.TOP).setOption(ResourceType.ITEM, ResourceFlow.INPUT);
         }
-        if (itemFlow.canFlowIn(ResourceFlow.OUTPUT)) {
+        if (itemFlow.canFlowIn(ResourceFlow.OUTPUT) && keepClear != BlockFace.BOTTOM) {
             config.get(BlockFace.BOTTOM).setOption(ResourceType.ITEM, ResourceFlow.OUTPUT);
         }
     }
@@ -225,6 +235,9 @@ public final class MachineFaceDefaults {
         ResourceFlow energyFlow = defaultEnergyFlow(energy.externalInsertionRate(), energy.externalExtractionRate());
         ResourceFlow fluidFlow = defaultFluidFlow(machine.fluidStorage());
         applyDefaultFaces(config, energyFlow, fluidFlow);
-        applyItemFaces(config, energyFlow, fluidFlow, defaultResourceFlow(machine.itemStorage()));
+        BlockFace keepClear = machine instanceof MoistureCondenserBlockEntity || machine instanceof AtmosphericCollectorBlockEntity
+                || machine instanceof SurveyBeaconBlockEntity || machine instanceof VehicleDockBlockEntity ? BlockFace.TOP
+                : machine instanceof WaterPumpBlockEntity ? BlockFace.BOTTOM : null;
+        applyItemFaces(config, energyFlow, fluidFlow, defaultResourceFlow(machine.itemStorage()), keepClear);
     }
 }

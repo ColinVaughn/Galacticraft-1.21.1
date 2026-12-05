@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:galacticraft/telescope",
+  "criteria": {
+    "observe_mercury": {
+      "conditions": {
+        "body": "galacticraft:mercury"
+      },
+      "trigger": "galacticraft:observe_celestial_body"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.galacticraft.observe_mercury.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "galacticraft:telescope"
+    },
+    "title": {
+      "translate": "advancement.galacticraft.observe_mercury.title"
+    }
+  },
+  "requirements": [
+    [
+      "observe_mercury"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
+    "P": {
+      "item": "galacticraft:compressed_steel"
+    },
+    "S": {
+      "item": "galacticraft:mercury_crystal_shard"
+    }
+  },
+  "pattern": [
+    " L ",
+    "SLS",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:surge_arrestor"
+  }
+}

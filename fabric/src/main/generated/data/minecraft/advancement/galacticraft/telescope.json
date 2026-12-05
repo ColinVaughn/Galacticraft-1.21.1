@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:galacticraft/root",
+  "criteria": {
+    "craft_telescope": {
+      "conditions": {
+        "items": [
+          {
+            "items": "galacticraft:telescope"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.galacticraft.telescope.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "galacticraft:telescope"
+    },
+    "title": {
+      "translate": "advancement.galacticraft.telescope.title"
+    }
+  },
+  "requirements": [
+    [
+      "craft_telescope"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

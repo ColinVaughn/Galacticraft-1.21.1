@@ -24,7 +24,7 @@ public class MoonGenerationTestSuite implements GalacticraftGameTest {
         var config = new BlockStateConfiguration(GCBlocks.MOON_IMPACT_BRECCIA.defaultBlockState());
         for (Block ground : new Block[]{GCBlocks.MOON_TURF, GCBlocks.MOON_SURFACE_ROCK,
                 GCBlocks.MOON_BASALT, GCBlocks.OLIVINE_BASALT, GCBlocks.MOON_ROCKY_REGOLITH, GCBlocks.MOON_MARE_REGOLITH,
-                GCBlocks.MOON_ANORTHOSITE, GCBlocks.MOON_IMPACT_BRECCIA, GCBlocks.DENSE_ICE, Blocks.PACKED_ICE}) {
+                GCBlocks.MOON_ANORTHOSITE, GCBlocks.MOON_IMPACT_BRECCIA, GCBlocks.DENSE_ICE, GCBlocks.MOON_ICY_REGOLITH}) {
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -1, -2), origin.offset(2, 2, 2))) {
                 level.setBlock(pos, pos.getY() < origin.getY() ? ground.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
             }

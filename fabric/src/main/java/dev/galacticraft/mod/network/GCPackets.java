@@ -44,9 +44,14 @@ public class GCPackets {
             registerS2C(FootprintPacket.TYPE, FootprintPacket.STREAM_CODEC);
             registerS2C(FootprintRemovedPacket.TYPE, FootprintRemovedPacket.STREAM_CODEC);
             registerS2C(ResetPerspectivePacket.TYPE, ResetPerspectivePacket.STREAM_CODEC);
+            registerS2C(LandingSitePayload.TYPE, LandingSitePayload.STREAM_CODEC);
             registerS2C(CapeAssignmentsPacket.TYPE, CapeAssignmentsPacket.STREAM_CODEC);
             registerS2C(DustStormSyncPayload.TYPE, DustStormSyncPayload.STREAM_CODEC);
             registerS2C(SolarFlareSyncPayload.TYPE, SolarFlareSyncPayload.STREAM_CODEC);
+            registerS2C(dev.galacticraft.mod.network.s2c.VolcanoSyncPayload.TYPE, dev.galacticraft.mod.network.s2c.VolcanoSyncPayload.STREAM_CODEC);
+            registerS2C(dev.galacticraft.mod.network.s2c.VolcanoBlastPayload.TYPE, dev.galacticraft.mod.network.s2c.VolcanoBlastPayload.STREAM_CODEC);
+            registerS2C(dev.galacticraft.mod.network.s2c.TelescopePayload.TYPE, dev.galacticraft.mod.network.s2c.TelescopePayload.STREAM_CODEC);
+            registerS2C(dev.galacticraft.mod.network.s2c.TravelGatePayload.TYPE, dev.galacticraft.mod.network.s2c.TravelGatePayload.STREAM_CODEC);
             registerS2C(JupiterPressurePayload.TYPE, JupiterPressurePayload.STREAM_CODEC);
             registerS2C(MeteorShowerSyncPayload.TYPE, MeteorShowerSyncPayload.STREAM_CODEC);
             registerS2C(ServerStatisticsPayload.TYPE, ServerStatisticsPayload.STREAM_CODEC);
@@ -58,6 +63,7 @@ public class GCPackets {
         }
 
         registerC2S(AirlockPlayerNamePayload.TYPE, AirlockPlayerNamePayload.STREAM_CODEC);
+        registerC2S(dev.galacticraft.mod.network.c2s.TelescopeObservationPayload.TYPE, dev.galacticraft.mod.network.c2s.TelescopeObservationPayload.STREAM_CODEC);
         registerC2S(BubbleMaxPayload.TYPE, BubbleMaxPayload.STREAM_CODEC);
         registerC2S(BubbleVisibilityPayload.TYPE, BubbleVisibilityPayload.STREAM_CODEC);
         registerC2S(TerraformerTogglePayload.TYPE, TerraformerTogglePayload.STREAM_CODEC);

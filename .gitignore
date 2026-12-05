@@ -231,3 +231,6 @@ synaptic-out/
 
 # Supabase CLI local state (linked project ref, cached service versions)
 supabase/.temp/
+
+# Dev-run logs
+neoforge/logs/

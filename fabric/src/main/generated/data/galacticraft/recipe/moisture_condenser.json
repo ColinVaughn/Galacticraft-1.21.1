@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "galacticraft:compressed_aluminum"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "galacticraft:compressed_copper"
+    },
+    "F": {
+      "item": "galacticraft:oxygen_fan"
+    },
+    "V": {
+      "item": "galacticraft:oxygen_vent"
+    }
+  },
+  "pattern": [
+    "AFA",
+    "CVC",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:moisture_condenser"
+  }
+}

@@ -19,7 +19,7 @@ public class MarsGenerationTestSuite implements GalacticraftGameTest {
         var config = new BlockStateConfiguration(GCBlocks.MARS_COBBLESTONE.defaultBlockState());
         for (Block ground : new Block[]{GCBlocks.MARS_SURFACE_ROCK, GCBlocks.MARS_ROCKY_REGOLITH,
                 GCBlocks.MARS_BASALTIC_SAND, GCBlocks.MARS_WEATHERED_BASALT,
-                GCBlocks.MARS_SEDIMENTARY_ROCK, Blocks.PACKED_ICE, Blocks.BLUE_ICE}) {
+                GCBlocks.MARS_SEDIMENTARY_ROCK, GCBlocks.MARS_WATER_ICE, GCBlocks.MARS_LAYERED_ICE, GCBlocks.MARS_DRY_ICE, GCBlocks.MARS_FROZEN_BRINE}) {
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -1, -2), origin.offset(2, 2, 2))) {
                 level.setBlock(pos, pos.getY() < origin.getY() ? ground.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
             }

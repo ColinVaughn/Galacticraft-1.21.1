@@ -1,0 +1,8 @@
+{
+  "feature": "galacticraft:caloris_vault",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

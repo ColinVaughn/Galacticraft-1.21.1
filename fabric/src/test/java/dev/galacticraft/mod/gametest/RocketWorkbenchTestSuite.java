@@ -26,14 +26,18 @@ package dev.galacticraft.mod.gametest;
 import dev.galacticraft.api.accessor.ServerResearchAccessor;
 import dev.galacticraft.api.component.GCDataComponents;
 import dev.galacticraft.api.rocket.RocketData;
+import dev.galacticraft.api.rocket.part.RocketPartTypes;
 import dev.galacticraft.mod.content.GCBlocks;
 import dev.galacticraft.mod.content.GCRocketParts;
 import dev.galacticraft.mod.content.block.entity.RocketWorkbenchBlockEntity;
 import dev.galacticraft.mod.content.item.GCItems;
+import dev.galacticraft.mod.machine.workbench.WorkbenchPage;
 import dev.galacticraft.mod.machine.workbench.WorkbenchPages;
+import dev.galacticraft.mod.recipe.RocketModuleRecipe;
 import dev.galacticraft.mod.recipe.WorkbenchRecipe;
 import dev.galacticraft.mod.screen.RocketWorkbenchMenu;
 import dev.galacticraft.mod.Constant;
+import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -42,6 +46,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +54,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;
+import java.util.UUID;
 
 public class RocketWorkbenchTestSuite implements GalacticraftGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
@@ -226,18 +232,30 @@ public class RocketWorkbenchTestSuite implements GalacticraftGameTest {
     public void rocketPageIsTheOnlySchematicFreeAssemblyPage(GameTestHelper context) {
         BlockPos workbenchPos = new BlockPos(1, 1, 1);
 
+        // Part pages are gated by research (which tier schematics unlock), not by a schematic of their own.
         List<ResourceLocation> free = new java.util.ArrayList<>();
         for (RecipeHolder<? extends WorkbenchRecipe> holder : WorkbenchPages.recipes(context.getLevel())) {
-            if (holder.value().schematic().isEmpty()) {
+            if (holder.value().schematic().isEmpty() && !(holder.value() instanceof RocketModuleRecipe)) {
                 free.add(holder.id());
             }
         }
-
-        if (java.util.Set.copyOf(free).equals(java.util.Set.of(WorkbenchPages.ROCKET_ID))) {
-            context.succeed();
-        } else {
+        if (!java.util.Set.copyOf(free).equals(java.util.Set.of(WorkbenchPages.ROCKET_ID))) {
             context.fail("Expected one schematic-free rocket assembly page, got " + free, workbenchPos);
         }
+
+        // Creative players have every research, so this one stays in survival.
+        ServerPlayer newcomer = new ServerPlayer(context.getLevel().getServer(), context.getLevel(),
+                new GameProfile(UUID.randomUUID(), "newcomer"), ClientInformation.createDefault());
+        List<ResourceLocation> visibleParts = WorkbenchPages.visible(context.getLevel(), newcomer).stream()
+                .map(WorkbenchPage::id)
+                .filter(id -> WorkbenchPages.recipe(context.getLevel(), id) instanceof RecipeHolder<?> holder
+                        && holder.value() instanceof RocketModuleRecipe module
+                        && RocketPartTypes.fromPart(module.part()) != RocketPartTypes.UPGRADE)
+                .toList();
+        if (!visibleParts.isEmpty()) {
+            context.fail("A player with no research can see rocket part pages " + visibleParts, workbenchPos);
+        }
+        context.succeed();
     }
 
     private static void fillTierOneModules(RocketWorkbenchBlockEntity workbench) {

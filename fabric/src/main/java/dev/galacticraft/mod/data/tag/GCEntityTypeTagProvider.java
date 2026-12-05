@@ -85,9 +85,13 @@ public class GCEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagProv
 
         this.getOrCreateTagBuilder(EntityTypeTags.IMPACT_PROJECTILES)
                 .add(GCEntityTypes.THROWABLE_METEOR_CHUNK);
+        // Vanilla passes a vehicle's whole fall on to its riders unless the vehicle is listed here.
         this.getOrCreateTagBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE)
                 .add(GCEntityTypes.ROCKET)
-                .add(GCEntityTypes.LANDER);
+                .add(GCEntityTypes.LANDER)
+                .add(GCEntityTypes.LANDING_BALLOONS)
+                .add(GCEntityTypes.ENTRY_POD)
+                .add(GCEntityTypes.VENUS_ENTRY_POD);
 
         this.getOrCreateTagBuilder(EntityTypeTags.SKELETONS)
                 .add(GCEntityTypes.EVOLVED_SKELETON)

@@ -51,6 +51,15 @@ import java.util.function.BiConsumer;
 public class GCEntityTypes {
     public static final GCRegistry<EntityType<?>> ENTITIES = new GCRegistry<>(BuiltInRegistries.ENTITY_TYPE);
     public static final EntityType<dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity> CLOUD_DIVER = ENTITIES.register("cloud_diver", EntityType.Builder.<dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity>of(dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity::new, MobCategory.MISC).sized(4.0F, 3.2F).clientTrackingRange(12).updateInterval(2).build(Constant.id("cloud_diver").toString()));
+    public static final EntityType<dev.galacticraft.mod.content.entity.mercury.DuskSkitterEntity> DUSK_SKITTER = ENTITIES.register("dusk_skitter",
+            EntityType.Builder.of(dev.galacticraft.mod.content.entity.mercury.DuskSkitterEntity::new, MobCategory.MONSTER)
+                    .sized(1.0F, 0.55F).clientTrackingRange(10).build(Constant.id("dusk_skitter").toString()));
+    public static final EntityType<dev.galacticraft.mod.content.entity.mercury.MagmaEelEntity> MAGMA_EEL = ENTITIES.register("magma_eel",
+            EntityType.Builder.of(dev.galacticraft.mod.content.entity.mercury.MagmaEelEntity::new, MobCategory.MONSTER)
+                    .sized(1.2F, 0.7F).fireImmune().clientTrackingRange(10).build(Constant.id("magma_eel").toString()));
+    public static final EntityType<dev.galacticraft.mod.content.entity.mercury.CalorisSentinelEntity> CALORIS_SENTINEL = ENTITIES.register("caloris_sentinel",
+            EntityType.Builder.of(dev.galacticraft.mod.content.entity.mercury.CalorisSentinelEntity::new, MobCategory.MONSTER)
+                    .sized(2.0F, 3.2F).fireImmune().clientTrackingRange(12).build(Constant.id("caloris_sentinel").toString()));
     public static final EntityType<dev.galacticraft.mod.content.entity.jupiter.CloudRayEntity> CLOUD_RAY = ENTITIES.register("cloud_ray",
             EntityType.Builder.of(dev.galacticraft.mod.content.entity.jupiter.CloudRayEntity::new, MobCategory.CREATURE)
                     .sized(2.4F, 0.6F).clientTrackingRange(10).build(Constant.id("cloud_ray").toString()));
@@ -169,6 +178,14 @@ public class GCEntityTypes {
             .eyeHeight(0.5f)
             .fireImmune()
             .build(Constant.id(Entity.FALLING_METEOR).toString()));
+
+    // Bombs fly fast and far: per-tick updates with synced velocity, tracked out to ~160 blocks.
+    public static final EntityType<dev.galacticraft.mod.content.entity.venus.LavaBombEntity> LAVA_BOMB = ENTITIES.register(Entity.LAVA_BOMB, velocityUpdates(EntityType.Builder.<dev.galacticraft.mod.content.entity.venus.LavaBombEntity>of(dev.galacticraft.mod.content.entity.venus.LavaBombEntity::new, MobCategory.MISC)
+            .clientTrackingRange(10)
+            .updateInterval(1), true)
+            .sized(0.7f, 0.7f)
+            .fireImmune()
+            .build(Constant.id(Entity.LAVA_BOMB).toString()));
 
     public static final EntityType<BubbleEntity> BUBBLE = ENTITIES.register(Entity.BUBBLE, EntityType.Builder.of(BubbleEntity::new, MobCategory.MISC)
             .fireImmune()
@@ -293,6 +310,9 @@ public class GCEntityTypes {
         register.accept(EVOLVED_PILLAGER, EvolvedPillagerEntity.createAttributes().add(GcApiEntityAttributes.CAN_BREATHE_IN_SPACE, 1.0D).add(Attributes.MAX_HEALTH, 30.0D));
         register.accept(EVOLVED_EVOKER, EvolvedEvokerEntity.createAttributes().add(GcApiEntityAttributes.CAN_BREATHE_IN_SPACE, 1.0D).add(Attributes.MAX_HEALTH, 30.0D));
         register.accept(EVOLVED_VINDICATOR, EvolvedVindicatorEntity.createAttributes().add(GcApiEntityAttributes.CAN_BREATHE_IN_SPACE, 1.0D).add(Attributes.MAX_HEALTH, 30.0D));
+        register.accept(DUSK_SKITTER, dev.galacticraft.mod.content.entity.mercury.DuskSkitterEntity.createAttributes());
+        register.accept(MAGMA_EEL, dev.galacticraft.mod.content.entity.mercury.MagmaEelEntity.createAttributes());
+        register.accept(CALORIS_SENTINEL, dev.galacticraft.mod.content.entity.mercury.CalorisSentinelEntity.createAttributes());
         register.accept(CLOUD_RAY, dev.galacticraft.mod.content.entity.jupiter.CloudRayEntity.createAttributes());
         register.accept(STATIC_JELLY, dev.galacticraft.mod.content.entity.jupiter.StaticJellyEntity.createAttributes());
         register.accept(SALVAGE_DRONE, dev.galacticraft.mod.content.entity.jupiter.SalvageDroneEntity.createAttributes());

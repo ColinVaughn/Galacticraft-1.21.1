@@ -38,12 +38,12 @@ import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
-import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.SurfaceRelativeThresholdFilter;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -68,7 +68,9 @@ public class GCPlacedFeatures {
     public static final ResourceKey<PlacedFeature> VENUS_VOLCANIC_BOULDER = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcanic_boulder"));
     public static final ResourceKey<PlacedFeature> VENUS_VOLCANIC_BOULDER_SPARSE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcanic_boulder_sparse"));
     public static final ResourceKey<PlacedFeature> VENUS_PUMICE_BOULDER = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_pumice_boulder"));
-    public static final ResourceKey<PlacedFeature> VENUS_VOLCANO = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcano"));
+    public static final ResourceKey<PlacedFeature> VENUS_VOLCANO_DETAIL = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcano_detail"));
+    public static final ResourceKey<PlacedFeature> MERCURY_HOLLOW = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mercury_hollow"));
+    public static final ResourceKey<PlacedFeature> CALORIS_VAULT = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("caloris_vault"));
 
     public static final ResourceKey<PlacedFeature> MERCURY_LAVA_LAKE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mercury_lava_lake"));
     public static final ResourceKey<PlacedFeature> MERCURY_CRYSTAL_SCATTER = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mercury_crystal_scatter"));
@@ -161,11 +163,8 @@ public class GCPlacedFeatures {
                 PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
                 BiomeFilter.biome()
         )));
-        // Roughly one volcano per 50 chunks.
-        context.register(VENUS_VOLCANO, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.VENUS_VOLCANO), List.of(
-                RarityFilter.onAverageOnceEvery(50),
-                InSquarePlacement.spread(),
-                PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+        // No spread modifiers: the feature works out the volcano geometry itself.
+        context.register(VENUS_VOLCANO_DETAIL, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.VENUS_VOLCANO_DETAIL), List.of(
                 BiomeFilter.biome()
         )));
         context.register(VENUS_VOLCANIC_BOULDER, surfaceScatter(configuredFeatureLookup, GCConfiguredFeature.VENUS_VOLCANIC_BOULDER, 5));
@@ -196,6 +195,16 @@ public class GCPlacedFeatures {
         )));
 
         // Scattered underground lava pools.
+        context.register(MERCURY_HOLLOW, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.MERCURY_HOLLOW), List.of(
+                RarityFilter.onAverageOnceEvery(9),
+                InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG),
+                BiomeFilter.biome()
+        )));
+        // The feature only builds in the chunk holding the basin's center.
+        context.register(CALORIS_VAULT, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.CALORIS_VAULT), List.of(
+                BiomeFilter.biome()
+        )));
         context.register(MERCURY_LAVA_LAKE, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.MERCURY_LAVA_LAKE), List.of(
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(48)),
                 RarityFilter.onAverageOnceEvery(12),

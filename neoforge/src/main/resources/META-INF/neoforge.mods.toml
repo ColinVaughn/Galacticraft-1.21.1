@@ -53,6 +53,105 @@ versionRange = "[${badPacketsVersion},)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Optional integrations: only order after them when present.
+[[dependencies.galacticraft]]
+modId = "jade"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "mekanism"
+type = "optional"
+versionRange = "[10.7,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "voicechat"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "thermoo"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "cold_sweat"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "computercraft"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "create"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "lootr"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "ae2"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "refinedstorage"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "journeymap"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.galacticraft]]
+modId = "farmersdelight"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.galacticraft]]
+modId = "lambdynlights"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.galacticraft]]
+modId = "sable"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "galacticraft-neoforge.mixins.json"
 

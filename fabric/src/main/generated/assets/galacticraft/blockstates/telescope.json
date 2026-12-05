@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "galacticraft:block/telescope",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "galacticraft:block/telescope"
+    },
+    "facing=south": {
+      "model": "galacticraft:block/telescope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "galacticraft:block/telescope",
+      "y": 270
+    }
+  }
+}

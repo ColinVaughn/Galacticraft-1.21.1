@@ -1,0 +1,7 @@
+{
+	"match": {
+		"items": "galacticraft:hot_throwable_meteor_chunk"
+	},
+	"luminance": 10,
+	"water_sensitive": true
+}

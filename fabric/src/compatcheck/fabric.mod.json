@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "galacticraft_compat_test",
+  "version": "0.1.0",
+  "name": "Galacticraft optional-integration checks",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.galacticraft.mod.compat.CompatServerTestFabric"]
+  },
+  "depends": {
+    "galacticraft": "*"
+  }
+}

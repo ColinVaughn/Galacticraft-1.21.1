@@ -33,6 +33,9 @@ public class GCNoiseData {
     public static final ResourceKey<NormalNoise.NoiseParameters> MOON_SURFACE_DETAIL = createKey("moon/surface_detail");
     public static final ResourceKey<NormalNoise.NoiseParameters> VENUS_SURFACE_PATCHES = createKey("venus/surface_patches");
     public static final ResourceKey<NormalNoise.NoiseParameters> VENUS_SURFACE_DETAIL = createKey("venus/surface_detail");
+    /** Only sampled to derive the per-world volcano layout seed (see VolcanoField.forNoise). */
+    public static final ResourceKey<NormalNoise.NoiseParameters> VENUS_VOLCANO_SEED = createKey("venus/volcano_seed");
+    public static final ResourceKey<NormalNoise.NoiseParameters> MERCURY_LANDFORM_SEED = createKey("mercury/landform_seed");
     public static final ResourceKey<NormalNoise.NoiseParameters> MERCURY_SURFACE_PATCHES = createKey("mercury/surface_patches");
     public static final ResourceKey<NormalNoise.NoiseParameters> MERCURY_SURFACE_DETAIL = createKey("mercury/surface_detail");
     public static final ResourceKey<NormalNoise.NoiseParameters> EROSION = createKey("moon/erosion");
@@ -48,6 +51,8 @@ public class GCNoiseData {
         register(context, MOON_SURFACE_DETAIL, -3, 1.0, 0.5);
         register(context, VENUS_SURFACE_PATCHES, -4, 1.0, 0.5);
         register(context, VENUS_SURFACE_DETAIL, -3, 1.0, 0.5);
+        register(context, VENUS_VOLCANO_SEED, 0, 1.0);
+        register(context, MERCURY_LANDFORM_SEED, 0, 1.0);
         register(context, MERCURY_SURFACE_PATCHES, -5, 1.0, 0.5);
         register(context, MERCURY_SURFACE_DETAIL, -3, 1.0, 0.5);
 //        register(context, EROSION, -11, 1, 1, 0, 1, 1);

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "galacticraft:treasure_chest_tier_1",
+    "galacticraft:treasure_chest_tier_2",
+    "galacticraft:treasure_chest_tier_3"
+  ]
+}

@@ -58,7 +58,26 @@ class ShaderPackCompatTest {
         assertEquals(Phase.CUSTOM_SKY, FakeIris.manager.pipeline.phase);
     }
 
-    public enum Phase { CUSTOM_SKY, SUN }
+    @Test void skyLayerLeavesTheSkyPhaseForVanillaShadersAndRestoresIt() throws Exception {
+        var access = ShaderPackCompat.SkyAccess.load(FakeIris.class, FakePipeline.class);
+        Object previous = access.swapPhase(null);
+        assertEquals(Phase.CUSTOM_SKY, previous);
+        assertEquals(Phase.NONE, FakeIris.manager.pipeline.phase);
+        access.swapPhase(previous);
+        assertEquals(Phase.CUSTOM_SKY, FakeIris.manager.pipeline.phase);
+        FakeIris.manager.pipeline = null;
+        assertNull(access.swapPhase(null));
+    }
+
+    @Test void skyLayerCompositesIntoThePacksDefaultTarget() throws Exception {
+        var access = ShaderPackCompat.SkyAccess.load(FakeIris.class, FakePipeline.class);
+        assertTrue(access.bind());
+        assertEquals(1, FakeIris.manager.pipeline.binds);
+        FakeIris.manager.pipeline = null;
+        assertFalse(access.bind());
+    }
+
+    public enum Phase { NONE, CUSTOM_SKY, SUN }
 
     public static class FakeApi {
         static boolean active;
@@ -84,5 +103,7 @@ class ShaderPackCompatTest {
         public void setPhase(Phase phase) { this.phase = phase; }
         public boolean shouldRenderSun() { return visible; }
         public float getSunPathRotation() { return tilt; }
+        int binds;
+        public void bindDefault() { binds++; }
     }
 }

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/condensate_separator"
+    "active=false": {
+      "model": "galacticraft:machine/condensate_separator"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/condensate_separator_active"
     }
   }
 }

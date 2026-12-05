@@ -30,10 +30,11 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "galacticraft:venus_volcano_detail"
+    ],
     [],
     [
-      "galacticraft:venus_volcano",
       "galacticraft:venus_pumice_boulder",
       "galacticraft:venus_volcanic_boulder"
     ],

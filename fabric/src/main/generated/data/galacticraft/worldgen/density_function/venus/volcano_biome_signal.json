@@ -1,0 +1,5 @@
+{
+  "type": "galacticraft:venus_volcanoes",
+  "mode": "biome_signal",
+  "seed_noise": "galacticraft:venus/volcano_seed"
+}

@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mars_stone"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mars_stone"
+      },
+      {
+        "model": "galacticraft:block/mars_stone",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/mars_stone",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/mars_stone",
+        "y": 270
+      }
+    ]
   }
 }

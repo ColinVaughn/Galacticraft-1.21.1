@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "galacticraft:machine/moisture_condenser"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/moisture_condenser_active"
+    }
+  }
+}

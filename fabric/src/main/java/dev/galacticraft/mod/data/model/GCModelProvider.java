@@ -51,6 +51,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.models.BlockModelGenerators;
+import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.ItemModelGenerators;
 import net.minecraft.data.models.blockstates.*;
 import net.minecraft.data.models.model.*;
@@ -84,6 +85,10 @@ public class GCModelProvider extends FabricModelProvider {
 
         generator.texturedModels.put(GCBlocks.LUNASLATE, TexturedModel.COLUMN_WITH_WALL.get(GCBlocks.LUNASLATE));
         generator.fullBlockModelCustomGenerators.put(GCBlocks.LUNASLATE, BlockModelGenerators::createMirroredColumnGenerator);
+        generator.fullBlockModelCustomGenerators.put(GCBlocks.MOON_ROCK, (block, model, textures, output) -> createHalfTurnVariant(block, model));
+        generator.fullBlockModelCustomGenerators.put(GCBlocks.MOON_SURFACE_ROCK, (block, model, textures, output) -> createHalfTurnVariant(block, model));
+        generator.fullBlockModelCustomGenerators.put(GCBlocks.MOON_BASALT, (block, model, textures, output) -> BlockModelGenerators.createRotatedVariant(block, model));
+        generator.fullBlockModelCustomGenerators.put(GCBlocks.MARS_STONE, (block, model, textures, output) -> BlockModelGenerators.createRotatedVariant(block, model));
 
         List<GCBlockRegistry.DecorationSet> decorations = GCBlocks.BLOCKS.getDecorations();
         Set<Block> detailedWalls = new HashSet<>();
@@ -146,7 +151,7 @@ public class GCModelProvider extends FabricModelProvider {
 
         // MOON NATURAL
         this.createMoonTurf(generator);
-        generator.createTrivialCube(GCBlocks.MOON_DIRT);
+        createRandomlyRotatedCube(generator, GCBlocks.MOON_DIRT);
         createRotatedDelegate(generator, GCBlocks.MOON_DIRT_PATH);
         generator.createTrivialCube(GCBlocks.MOON_DUNGEON_BRICK);
         generator.createTrivialCube(GCBlocks.CHISELED_MOON_ROCK_BRICK);
@@ -155,20 +160,21 @@ public class GCModelProvider extends FabricModelProvider {
         generator.createTrivialCube(GCBlocks.BUDDING_OLIVINE);
 
         // MARS NATURAL
-        generator.createTrivialCube(GCBlocks.MARS_SURFACE_ROCK);
-        generator.createTrivialCube(GCBlocks.MOON_ROCKY_REGOLITH);
-        generator.createTrivialCube(GCBlocks.MOON_MARE_REGOLITH);
-        generator.createTrivialCube(GCBlocks.MOON_ANORTHOSITE);
-        generator.createTrivialCube(GCBlocks.MOON_IMPACT_BRECCIA);
-        generator.createTrivialCube(GCBlocks.MARS_ROCKY_REGOLITH);
-        generator.createTrivialCube(GCBlocks.MARS_BASALTIC_SAND);
-        generator.createTrivialCube(GCBlocks.MARS_WEATHERED_BASALT);
-        generator.createTrivialCube(GCBlocks.MARS_SEDIMENTARY_ROCK);
-        generator.createTrivialCube(GCBlocks.MARS_SUB_SURFACE_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.MARS_SURFACE_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.MOON_ROCKY_REGOLITH);
+        createHalfTurnCube(generator, GCBlocks.MOON_MARE_REGOLITH);
+        createHalfTurnCube(generator, GCBlocks.MOON_ANORTHOSITE);
+        createRandomlyRotatedCube(generator, GCBlocks.MOON_IMPACT_BRECCIA);
+        createRandomlyRotatedCube(generator, GCBlocks.MARS_ROCKY_REGOLITH);
+        createRandomlyRotatedCube(generator, GCBlocks.MARS_BASALTIC_SAND);
+        createRandomlyRotatedCube(generator, GCBlocks.MARS_WEATHERED_BASALT);
+        createRandomlyRotatedCube(generator, GCBlocks.MARS_SEDIMENTARY_ROCK);
+        createHalfTurnCube(generator, GCBlocks.MARS_SUB_SURFACE_ROCK);
 
         for (Block block : dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.NAMES.keySet()) {
             if (block == dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.SEALED_HATCH) generator.createOrientableTrapdoor(block);
             else if (dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.VARIANT_BASES.containsKey(block)) this.createJupiterVariant(generator, block);
+            else if (block instanceof dev.galacticraft.mod.content.block.jupiter.JupiterMachineBlock) continue;
             else if (block instanceof dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.Cluster) {
                 // Hanging clusters are the upright model flipped onto the underside of a cloud.
                 var model = ModelLocationUtils.getModelLocation(block);
@@ -194,32 +200,50 @@ public class GCModelProvider extends FabricModelProvider {
         generator.createTrivialCube(GCBlocks.ASTEROID_ROCK_1);
         generator.createTrivialCube(GCBlocks.ASTEROID_ROCK_2);
         generator.createTrivialCube(GCBlocks.DENSE_ICE);
+        createHalfTurnCube(generator, GCBlocks.MARS_WATER_ICE);
+        createHalfTurnCube(generator, GCBlocks.MARS_FROZEN_BRINE);
+        createHalfTurnCube(generator, GCBlocks.MARS_DRY_ICE);
+        createLayeredIce(generator);
+        generator.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(GCBlocks.MOON_ICY_REGOLITH,
+                ModelTemplates.CUBE_BOTTOM_TOP.create(GCBlocks.MOON_ICY_REGOLITH, new TextureMapping()
+                        .put(TextureSlot.TOP, TextureMapping.getBlockTexture(GCBlocks.MOON_ICY_REGOLITH, "_top"))
+                        .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(GCBlocks.MOON_ICY_REGOLITH, "_side"))
+                        .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(GCBlocks.MOON_ROCKY_REGOLITH)), generator.modelOutput)));
 
         // VENUS NATURAL
-        generator.createTrivialCube(GCBlocks.SOFT_VENUS_ROCK);
-        generator.createTrivialCube(GCBlocks.HARD_VENUS_ROCK);
-        generator.createTrivialCube(GCBlocks.SCORCHED_VENUS_ROCK);
-        generator.createTrivialCube(GCBlocks.VENUS_PLAINS_BASALT);
-        generator.createTrivialCube(GCBlocks.VENUS_TESSERA_ROCK);
-        generator.createTrivialCube(GCBlocks.VENUS_FLOW_BASALT);
-        generator.createTrivialCube(GCBlocks.VENUS_STONY_REGOLITH);
-        generator.createTrivialCube(GCBlocks.VOLCANIC_ROCK);
-        generator.createTrivialCube(GCBlocks.PUMICE);
+        createRandomlyRotatedCube(generator, GCBlocks.SOFT_VENUS_ROCK);
+        createHalfTurnCube(generator, GCBlocks.HARD_VENUS_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.SCORCHED_VENUS_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.VENUS_PLAINS_BASALT);
+        createHalfTurnCube(generator, GCBlocks.VENUS_TESSERA_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.VENUS_FLOW_BASALT);
+        createRandomlyRotatedCube(generator, GCBlocks.VENUS_STONY_REGOLITH);
+        createRandomlyRotatedCube(generator, GCBlocks.VOLCANIC_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.PUMICE);
         this.createVaporSpout(generator);
         // Reuse volcanic-rock texture for the vent.
-        generator.createTrivialBlock(GCBlocks.VOLCANO_VENT,
-                new TextureMapping().put(TextureSlot.ALL, TextureMapping.getBlockTexture(GCBlocks.VOLCANIC_ROCK)),
-                ModelTemplates.CUBE_ALL);
+        generator.createTrivialBlock(GCBlocks.VOLCANO_VENT, new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(GCBlocks.VOLCANO_VENT, "_side"))
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(GCBlocks.VOLCANO_VENT, "_top")), ModelTemplates.CUBE_TOP);
+        generator.createTrivialBlock(GCBlocks.FUMAROLE, new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(GCBlocks.FUMAROLE, "_side"))
+                .put(TextureSlot.TOP, TextureMapping.getBlockTexture(GCBlocks.FUMAROLE, "_top")), ModelTemplates.CUBE_TOP);
+        generator.createTrivialCube(GCBlocks.HOT_LAVA_ROCK);
+        generator.createTrivialBlock(GCBlocks.FRESH_VOLCANIC_ROCK, new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(GCBlocks.FRESH_VOLCANIC_ROCK))
+                .put(TextureSlot.END, TextureMapping.getBlockTexture(GCBlocks.FRESH_VOLCANIC_ROCK, "_top")), ModelTemplates.CUBE_COLUMN);
+        generator.createTrivialCube(GCBlocks.LAVA_BOMB_CORE);
+        generator.createTrivialCube(GCBlocks.VOLCANIC_GLASS);
 
         // MERCURY NATURAL
-        generator.createTrivialCube(GCBlocks.MERCURY_ROCKY_REGOLITH);
-        generator.createTrivialCube(GCBlocks.MERCURY_PLAINS_ROCK);
-        generator.createTrivialCube(GCBlocks.MERCURY_IMPACT_BRECCIA);
-        generator.createTrivialCube(GCBlocks.MERCURY_DARK_REGOLITH);
-        generator.createTrivialCube(GCBlocks.MERCURY_SURFACE_ROCK);
-        generator.createTrivialCube(GCBlocks.MERCURY_SUB_SURFACE_ROCK);
-        generator.createTrivialCube(GCBlocks.MERCURY_STONE);
-        generator.createTrivialCube(GCBlocks.MERCURY_SCARP_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.MERCURY_ROCKY_REGOLITH);
+        createHalfTurnCube(generator, GCBlocks.MERCURY_PLAINS_ROCK);
+        createRandomlyRotatedCube(generator, GCBlocks.MERCURY_IMPACT_BRECCIA);
+        createRandomlyRotatedCube(generator, GCBlocks.MERCURY_DARK_REGOLITH);
+        createHalfTurnCube(generator, GCBlocks.MERCURY_SURFACE_ROCK);
+        createHalfTurnCube(generator, GCBlocks.MERCURY_SUB_SURFACE_ROCK);
+        createHalfTurnCube(generator, GCBlocks.MERCURY_STONE);
+        createRandomlyRotatedCube(generator, GCBlocks.MERCURY_SCARP_ROCK);
 
         // MISC DECOR
         generator.createNonTemplateHorizontalBlock(GCBlocks.TIN_LADDER);
@@ -315,7 +339,22 @@ public class GCModelProvider extends FabricModelProvider {
         generator.createSimpleFlatItemModel(GCBlocks.OLIVINE_CLUSTER, "_vertical");
         this.createOlivineCluster(generator, GCBlocks.MERCURY_CRYSTAL_CLUSTER);
         generator.createSimpleFlatItemModel(GCBlocks.MERCURY_CRYSTAL_CLUSTER, "_vertical");
-        generator.createTrivialCube(GCBlocks.OLIVINE_BASALT);
+        generator.createTrivialCube(GCBlocks.POLAR_ICE);
+        generator.createTrivialCube(GCBlocks.HOLLOW_DEPOSIT);
+        generator.createTrivialCube(GCBlocks.CALORIS_VAULT_BRICKS);
+        generator.createTrivialCube(GCBlocks.CHISELED_CALORIS_VAULT_BRICKS);
+        generator.createTrivialCube(GCBlocks.CALORIS_VAULT_LAMP);
+        generator.createTrivialBlock(GCBlocks.HEAT_SINK, new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(GCBlocks.HEAT_SINK, "_side"))
+                .put(TextureSlot.END, TextureMapping.getBlockTexture(GCBlocks.HEAT_SINK, "_top")), ModelTemplates.CUBE_COLUMN);
+        // Surge arrestor and telescope use hand-built Blockbench models in resources; only blockstates are generated.
+        generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(GCBlocks.SURGE_ARRESTOR, ModelLocationUtils.getModelLocation(GCBlocks.SURGE_ARRESTOR)));
+        generator.skipAutoItemBlock(GCBlocks.SURGE_ARRESTOR);
+        generator.blockStateOutput.accept(net.minecraft.data.models.blockstates.MultiVariantGenerator.multiVariant(GCBlocks.TELESCOPE,
+                        net.minecraft.data.models.blockstates.Variant.variant().with(net.minecraft.data.models.blockstates.VariantProperties.MODEL, ModelLocationUtils.getModelLocation(GCBlocks.TELESCOPE)))
+                .with(BlockModelGenerators.createHorizontalFacingDispatch()));
+        generator.skipAutoItemBlock(GCBlocks.TELESCOPE);
+        createRandomlyRotatedCube(generator, GCBlocks.OLIVINE_BASALT);
         generator.createTrivialCube(GCBlocks.RICH_OLIVINE_BASALT);
 
         // COMPACT MINERAL BLOCKS
@@ -366,7 +405,7 @@ public class GCModelProvider extends FabricModelProvider {
         this.createMoonShrubs(generator);
         this.createMoonWeed(generator);
         this.createMoonTangle(generator);
-        generator.createTrivialCube(GCBlocks.MOON_MOSS);
+        createRandomlyRotatedCube(generator, GCBlocks.MOON_MOSS);
         generator.createDoor(GCBlocks.METEORIC_IRON_DOOR);
 
         // DUMMY
@@ -450,6 +489,16 @@ public class GCModelProvider extends FabricModelProvider {
 
         createGasProcessingMachine(generator, GCBlocks.GAS_LIQUEFIER);
         createGasProcessingMachine(generator, GCBlocks.METHANE_SYNTHESIZER);
+        createFaceMachine(generator, GCBlocks.WATER_ELECTROLYZER, null, false, null);
+        createFaceMachine(generator, GCBlocks.WATER_PUMP, null, false, "block/water_pump_bottom");
+        createFaceMachine(generator, GCBlocks.MOISTURE_CONDENSER, "block/moisture_condenser_top", true, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.ATMOSPHERIC_COLLECTOR, "block/atmospheric_collector_top", true, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.CONDENSATE_SEPARATOR, null, false, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.LIGHTNING_GROUNDER, "block/lightning_grounder_top", true, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.PRESSURE_STABILIZER, null, false, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.STORM_CAPACITOR, null, false, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.SURVEY_BEACON, "block/survey_beacon_top", true, null);
+        createFaceMachine(generator, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.VEHICLE_DOCK, "block/vehicle_dock_top", false, null);
         ResourceLocation telepad = ModelLocationUtils.getModelLocation(GCBlocks.SHORT_RANGE_TELEPAD);
         generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(GCBlocks.SHORT_RANGE_TELEPAD, Variant.variant().with(VariantProperties.MODEL, telepad)));
         generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(GCBlocks.TELEPAD_FRAME, Variant.variant().with(VariantProperties.MODEL, telepad)));
@@ -527,6 +576,26 @@ public class GCModelProvider extends FabricModelProvider {
         generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(PropertyDispatch.property(MachineBlock.ACTIVE)
                 .generate(i -> Variant.variant().with(VariantProperties.MODEL, i ? model_location[1] : model_location[0])
                 )));
+    }
+
+    private static void createFaceMachine(BlockModelGenerators generator, Block block, @Nullable String top, boolean animatedTop, @Nullable String bottom) {
+        String front = TextureMapping.getBlockTexture(block).getPath();
+        TextureProvider.Builder off = TextureProvider.builder(Constant.MOD_ID).sides("block/machine_side").front(front);
+        TextureProvider.Builder on = TextureProvider.builder(Constant.MOD_ID).sides("block/machine_side").front(front + "_active");
+        if (top != null) {
+            off.top(top);
+            on.top(animatedTop ? top + "_active" : top);
+        }
+        if (bottom != null) {
+            off.bottom(bottom);
+            on.bottom(bottom);
+        }
+        TextureProvider inactive = off.build();
+        MachineModelGenerator.generateMachineItemModel(generator, block, inactive);
+        ResourceLocation offModel = MachineModelGenerator.generateMachineModel(generator, MachineModelGenerator.getMachineModelLocation(block), inactive);
+        ResourceLocation onModel = MachineModelGenerator.generateMachineModel(generator, MachineModelGenerator.getMachineModelLocation(block, "_active"), on.build());
+        generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(PropertyDispatch.property(MachineBlock.ACTIVE)
+                .generate(active -> Variant.variant().with(VariantProperties.MODEL, active ? onModel : offModel))));
     }
 
     private static void createActiveTopMachine(BlockModelGenerators generator, Block block) {
@@ -682,7 +751,7 @@ public class GCModelProvider extends FabricModelProvider {
                 .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(GCBlocks.MOON_DIRT))
                 .put(TextureSlot.TOP, TextureMapping.getBlockTexture(block, "_block_top"))
                 .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_block_side"));
-        generator.createTrivialBlock(block, textureMapping, ModelTemplates.CUBE_BOTTOM_TOP);
+        generator.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(block, ModelTemplates.CUBE_BOTTOM_TOP.create(block, textureMapping, generator.modelOutput)));
     }
 
     private void createVaporSpout(BlockModelGenerators generator) {
@@ -769,6 +838,39 @@ public class GCModelProvider extends FabricModelProvider {
         generator.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(block, ModelLocationUtils.getModelLocation(block)));
     }
 
+    private static void createRandomlyRotatedCube(BlockModelGenerators generator, Block block) {
+        generator.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(block, TexturedModel.CUBE.create(block, generator.modelOutput)));
+    }
+
+    /**
+     * The sides all share one texture, so turning the block cannot vary them; a second side texture shifts the dust
+     * bands' warp instead.
+     */
+    private static void createLayeredIce(BlockModelGenerators generator) {
+        Block block = GCBlocks.MARS_LAYERED_ICE;
+        ResourceLocation end = TextureMapping.getBlockTexture(GCBlocks.MARS_WATER_ICE);
+        ResourceLocation plain = ModelTemplates.CUBE_COLUMN.create(block, new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side")).put(TextureSlot.END, end), generator.modelOutput);
+        ResourceLocation alt = ModelTemplates.CUBE_COLUMN.createWithSuffix(block, "_alt", new TextureMapping()
+                .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side_alt")).put(TextureSlot.END, end), generator.modelOutput);
+        generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block,
+                Variant.variant().with(VariantProperties.MODEL, plain),
+                Variant.variant().with(VariantProperties.MODEL, plain).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180),
+                Variant.variant().with(VariantProperties.MODEL, alt),
+                Variant.variant().with(VariantProperties.MODEL, alt).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)));
+    }
+
+    // Grained textures turned 90 degrees form a parquet pattern; a half turn keeps the grain running the same way.
+    private static void createHalfTurnCube(BlockModelGenerators generator, Block block) {
+        generator.blockStateOutput.accept(createHalfTurnVariant(block, TexturedModel.CUBE.create(block, generator.modelOutput)));
+    }
+
+    private static MultiVariantGenerator createHalfTurnVariant(Block block, ResourceLocation model) {
+        return MultiVariantGenerator.multiVariant(block,
+                Variant.variant().with(VariantProperties.MODEL, model),
+                Variant.variant().with(VariantProperties.MODEL, model).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180));
+    }
+
     private static void createMachineDelegate(BlockModelGenerators generator, Block block) {
         generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, MachineModelGenerator.getMachineModelLocation(block)));
     }
@@ -823,6 +925,10 @@ public class GCModelProvider extends FabricModelProvider {
         generator.generateFlatItem(GCItems.DESH_STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
         generator.generateFlatItem(GCItems.CARBON_FRAGMENTS, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.SOLAR_DUST, ModelTemplates.FLAT_ITEM);
+        generator.generateFlatItem(GCItems.VOLCANIC_GLASS_SHARD, ModelTemplates.FLAT_ITEM);
+        generator.generateFlatItem(GCItems.MERCURY_CRYSTAL_SHARD, ModelTemplates.FLAT_ITEM);
+        generator.generateFlatItem(GCItems.HOLLOW_SALTS, ModelTemplates.FLAT_ITEM);
+        generator.generateFlatItem(GCItems.REFLECTIVE_COATING, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.BASIC_WAFER, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.ADVANCED_WAFER, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.BEAM_CORE, ModelTemplates.FLAT_ITEM);
@@ -1014,6 +1120,9 @@ public class GCModelProvider extends FabricModelProvider {
         generator.generateFlatItem(GCItems.EVOLVED_VINDICATOR_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.LUNAR_BURROWER_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.CLOUD_RAY_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
+        generator.generateFlatItem(GCItems.DUSK_SKITTER_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
+        generator.generateFlatItem(GCItems.MAGMA_EEL_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
+        generator.generateFlatItem(GCItems.CALORIS_SENTINEL_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.STATIC_JELLY_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.SALVAGE_DRONE_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.STORMHEART_LEVIATHAN_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);

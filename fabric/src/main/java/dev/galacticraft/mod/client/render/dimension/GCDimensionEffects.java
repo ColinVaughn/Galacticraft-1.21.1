@@ -24,11 +24,14 @@
 package dev.galacticraft.mod.client.render.dimension;
 
 import dev.galacticraft.mod.Constant;
+import dev.galacticraft.mod.client.render.ShaderPackSkyLayer;
 import dev.galacticraft.mod.compat.astrocraft.AstrocraftCompat;
 import dev.galacticraft.mod.world.dimension.GCDimensions;
 import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 import dev.galacticraft.fabric.client.FabricWorldRenderContext;
 import net.minecraft.resources.ResourceLocation;
+
+import java.util.function.Consumer;
 
 public class GCDimensionEffects {
     public static final ResourceLocation MOON = Constant.id("moon");
@@ -46,48 +49,48 @@ public class GCDimensionEffects {
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.SOLAR_SYSTEM, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.SOLAR_SYSTEM, EmptyWeatherRenderer.INSTANCE);
         DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.SOLAR_SYSTEM,
-                context -> SolarSystemSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+                sky(SolarSystemSkyRenderer.INSTANCE::render));
 
         DimensionRenderingRegistry.registerDimensionEffects(MOON, MoonDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.MOON, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.MOON, EmptyWeatherRenderer.INSTANCE);
         if (!astrocraft) {
-            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MOON, context -> MoonSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MOON, sky(MoonSkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(VENUS, VenusDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.VENUS, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.VENUS, context -> VenusWeatherRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
         if (!astrocraft) {
-            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.VENUS, context -> VenusSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.VENUS, sky(VenusSkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(MARS, MarsDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.MARS, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.MARS, EmptyWeatherRenderer.INSTANCE);
         if (!astrocraft) {
-            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MARS, context -> MarsSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MARS, sky(MarsSkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(MERCURY, MercuryDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.MERCURY, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.MERCURY, EmptyWeatherRenderer.INSTANCE);
         if (!astrocraft) {
-            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MERCURY, context -> MercurySkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.MERCURY, sky(MercurySkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(ASTEROID, AsteroidDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerCloudRenderer(GCDimensions.ASTEROID, EmptyCloudRenderer.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.ASTEROID, EmptyWeatherRenderer.INSTANCE);
         if (!astrocraft) {
-            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.ASTEROID, context -> AsteroidSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+            DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.ASTEROID, sky(AsteroidSkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(JUPITER, JupiterDimensionEffects.INSTANCE);
         DimensionRenderingRegistry.registerWeatherRenderer(GCDimensions.JUPITER, EmptyWeatherRenderer.INSTANCE);
         if (!astrocraft) {
             DimensionRenderingRegistry.registerSkyRenderer(GCDimensions.JUPITER,
-                    context -> ConfigurableSkyRenderer.INSTANCE.render(new FabricWorldRenderContext(context)));
+                    sky(ConfigurableSkyRenderer.INSTANCE::render));
         }
 
         DimensionRenderingRegistry.registerDimensionEffects(SATELLITE, AsteroidDimensionEffects.INSTANCE);
@@ -95,5 +98,9 @@ public class GCDimensionEffects {
         // Addon dimensions opt into a configurable space sky with "effects": "galacticraft:space".
         // Fabric keys sky renderers by dimension, so those are attached as each level loads.
         DimensionRenderingRegistry.registerDimensionEffects(SpaceDimensionEffects.ID, SpaceDimensionEffects.INSTANCE);
+    }
+
+    public static DimensionRenderingRegistry.SkyRenderer sky(Consumer<GCWorldRenderContext> renderer) {
+        return context -> ShaderPackSkyLayer.sky(() -> renderer.accept(new FabricWorldRenderContext(context)));
     }
 }

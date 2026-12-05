@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mars_basaltic_sand"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mars_basaltic_sand"
+      },
+      {
+        "model": "galacticraft:block/mars_basaltic_sand",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/mars_basaltic_sand",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/mars_basaltic_sand",
+        "y": 270
+      }
+    ]
   }
 }

@@ -73,6 +73,7 @@ public class GCCreativeModeTabs {
                 // MOON NATURAL
                 output.accept(MOON_TURF);
                 output.accept(MOON_ROCKY_REGOLITH);
+                output.accept(MOON_ICY_REGOLITH);
                 output.accept(MOON_MARE_REGOLITH);
                 output.accept(MOON_ANORTHOSITE);
                 output.accept(MOON_IMPACT_BRECCIA);
@@ -183,6 +184,10 @@ public class GCCreativeModeTabs {
                 output.accept(MARS_BASALTIC_SAND);
                 output.accept(MARS_WEATHERED_BASALT);
                 output.accept(MARS_SEDIMENTARY_ROCK);
+                output.accept(MARS_WATER_ICE);
+                output.accept(MARS_LAYERED_ICE);
+                output.accept(MARS_DRY_ICE);
+                output.accept(MARS_FROZEN_BRINE);
                 output.accept(MARS_SUB_SURFACE_ROCK);
                 output.accept(MARS_STONE);
                 output.accept(MARS_STONE_STAIRS);
@@ -219,6 +224,11 @@ public class GCCreativeModeTabs {
                 output.accept(PUMICE);
                 output.accept(VAPOR_SPOUT);
                 output.accept(VOLCANO_VENT);
+                output.accept(FUMAROLE);
+                output.accept(HOT_LAVA_ROCK);
+                output.accept(FRESH_VOLCANIC_ROCK);
+                output.accept(LAVA_BOMB_CORE);
+                output.accept(VOLCANIC_GLASS);
                 output.accept(VENUS_COPPER_ORE);
                 output.accept(VENUS_TIN_ORE);
                 output.accept(VENUS_ALUMINUM_ORE);
@@ -242,6 +252,11 @@ public class GCCreativeModeTabs {
                 output.accept(MERCURY_STONE);
                 output.accept(MERCURY_SCARP_ROCK);
                 output.accept(MERCURY_CRYSTAL_CLUSTER);
+                output.accept(POLAR_ICE);
+                output.accept(HOLLOW_DEPOSIT);
+                output.accept(CALORIS_VAULT_BRICKS);
+                output.accept(CHISELED_CALORIS_VAULT_BRICKS);
+                output.accept(CALORIS_VAULT_LAMP);
             }).build();
 
     public static final CreativeModeTab JUPITER_GROUP = CreativeModeTab
@@ -379,6 +394,9 @@ public class GCCreativeModeTabs {
                 output.accept(GEOTHERMAL_GENERATOR);
                 output.accept(BASIC_SOLAR_PANEL);
                 output.accept(ADVANCED_SOLAR_PANEL);
+                output.accept(TELESCOPE);
+                output.accept(HEAT_SINK);
+                output.accept(SURGE_ARRESTOR);
                 output.accept(ENERGY_STORAGE_MODULE);
                 output.accept(ENERGY_STORAGE_CLUSTER);
                 output.accept(ELECTRIC_FURNACE);
@@ -386,6 +404,9 @@ public class GCCreativeModeTabs {
                 output.accept(REFINERY);
                 output.accept(GAS_LIQUEFIER);
                 output.accept(METHANE_SYNTHESIZER);
+                output.accept(WATER_ELECTROLYZER);
+                output.accept(WATER_PUMP);
+                output.accept(MOISTURE_CONDENSER);
                 output.accept(FUEL_LOADER);
                 output.accept(CARGO_LOADER);
                 output.accept(LAUNCH_CONTROLLER);
@@ -538,6 +559,10 @@ public class GCCreativeModeTabs {
                 output.accept(SINGLE_SOLAR_MODULE);
                 output.accept(FULL_SOLAR_PANEL);
                 output.accept(SOLAR_DUST);
+                output.accept(VOLCANIC_GLASS_SHARD);
+                output.accept(MERCURY_CRYSTAL_SHARD);
+                output.accept(HOLLOW_SALTS);
+                output.accept(REFLECTIVE_COATING);
                 output.accept(SOLAR_ARRAY_WAFER);
                 output.accept(SOLAR_ARRAY_PANEL);
 

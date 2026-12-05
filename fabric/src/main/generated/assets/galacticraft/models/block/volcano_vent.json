@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_top",
   "textures": {
-    "all": "galacticraft:block/volcanic_rock"
+    "side": "galacticraft:block/volcano_vent_side",
+    "top": "galacticraft:block/volcano_vent_top"
   }
 }

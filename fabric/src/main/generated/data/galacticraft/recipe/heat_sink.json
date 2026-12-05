@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "galacticraft:compressed_aluminum"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "galacticraft:polar_ice"
+    }
+  },
+  "pattern": [
+    "A A",
+    "AIA",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:heat_sink"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "dimension": "galacticraft:jupiter",
+  "base_gravity": [
+    0.0,
+    -14.85,
+    0.0
+  ],
+  "base_pressure": 1.0
+}

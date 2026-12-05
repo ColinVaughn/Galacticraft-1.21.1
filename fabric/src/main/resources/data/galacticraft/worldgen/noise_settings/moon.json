@@ -321,7 +321,7 @@
                             "then_run": {
                               "type": "minecraft:block",
                               "result_state": {
-                                "Name": "minecraft:packed_ice"
+                                "Name": "galacticraft:moon_icy_regolith"
                               }
                             }
                           },

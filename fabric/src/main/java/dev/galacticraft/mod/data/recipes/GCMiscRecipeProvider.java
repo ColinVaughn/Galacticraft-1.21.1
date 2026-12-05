@@ -56,6 +56,48 @@ public class GCMiscRecipeProvider extends FabricRecipeProvider {
     @Override
     public void buildRecipes(RecipeOutput output) {
         JupiterRecipes.build(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.BUILDING_BLOCKS, GCBlocks.VOLCANIC_GLASS)
+                .define('#', GCItems.VOLCANIC_GLASS_SHARD)
+                .pattern("##")
+                .pattern("##")
+                .unlockedBy(getHasName(GCItems.VOLCANIC_GLASS_SHARD), has(GCItems.VOLCANIC_GLASS_SHARD))
+                .save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.REDSTONE, GCBlocks.HEAT_SINK)
+                .define('A', GCItems.COMPRESSED_ALUMINUM)
+                .define('I', GCBlocks.POLAR_ICE)
+                .define('C', Items.COPPER_INGOT)
+                .pattern("A A")
+                .pattern("AIA")
+                .pattern("CCC")
+                .unlockedBy(getHasName(GCBlocks.POLAR_ICE), has(GCBlocks.POLAR_ICE))
+                .save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.DECORATIONS, GCBlocks.TELESCOPE)
+                .define('S', Items.SPYGLASS)
+                .define('C', GCItems.COMPRESSED_STEEL)
+                .define('I', Items.IRON_INGOT)
+                .pattern("  S")
+                .pattern(" C ")
+                .pattern("I I")
+                .unlockedBy(getHasName(Items.SPYGLASS), has(Items.SPYGLASS))
+                .save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.REDSTONE, GCBlocks.SURGE_ARRESTOR)
+                .define('L', Items.LIGHTNING_ROD)
+                .define('S', GCItems.MERCURY_CRYSTAL_SHARD)
+                .define('P', GCItems.COMPRESSED_STEEL)
+                .pattern(" L ")
+                .pattern("SLS")
+                .pattern("PPP")
+                .unlockedBy(getHasName(GCItems.MERCURY_CRYSTAL_SHARD), has(GCItems.MERCURY_CRYSTAL_SHARD))
+                .save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.MISC, GCItems.REFLECTIVE_COATING)
+                .define('H', GCItems.HOLLOW_SALTS)
+                .define('S', GCItems.MERCURY_CRYSTAL_SHARD)
+                .define('B', Items.GLASS_BOTTLE)
+                .pattern("HSH")
+                .pattern(" H ")
+                .pattern(" B ")
+                .unlockedBy(getHasName(GCItems.HOLLOW_SALTS), has(GCItems.HOLLOW_SALTS))
+                .save(output);
         GCShapedRecipeBuilder.crafting(RecipeCategory.BUILDING_BLOCKS, GCBlocks.PACKED_CLOUD)
                 .define('C', GCBlocks.DENSE_CLOUD)
                 .pattern("CC")

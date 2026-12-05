@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mars_sub_surface_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mars_sub_surface_rock"
+      },
+      {
+        "model": "galacticraft:block/mars_sub_surface_rock",
+        "y": 180
+      }
+    ]
   }
 }

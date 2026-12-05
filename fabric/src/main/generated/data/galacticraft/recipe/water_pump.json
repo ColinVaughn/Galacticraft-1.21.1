@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "F": {
+      "item": "galacticraft:oxygen_fan"
+    },
+    "P": {
+      "item": "galacticraft:glass_fluid_pipe"
+    },
+    "S": {
+      "item": "galacticraft:compressed_steel"
+    },
+    "W": {
+      "item": "galacticraft:basic_wafer"
+    }
+  },
+  "pattern": [
+    "SWS",
+    "PFP",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:water_pump"
+  }
+}

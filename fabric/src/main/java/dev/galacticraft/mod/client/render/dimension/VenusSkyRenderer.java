@@ -136,7 +136,7 @@ public class VenusSkyRenderer {
         }
 
         BufferBuilder buffer;
-        if (!ShaderPackCompat.isActive()) {
+        if (!ShaderPackCompat.ownsSkyDraws()) {
             float[] afloat = new float[4];
             poseStack.pushPose();
             poseStack.mulPose(Axis.YN.rotationDegrees(90.0F));
@@ -217,7 +217,7 @@ public class VenusSkyRenderer {
         // Render sun
         Matrix4f last2 = poseStack.last().pose();
         if (!SurfaceCelestialRenderer.render(context)) {
-            if (!ShaderPackCompat.isActive()) {
+            if (!ShaderPackCompat.ownsSkyDraws()) {
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
                 // Some blanking to conceal the stars
                 f10 = this.sunSize / 3.5F;

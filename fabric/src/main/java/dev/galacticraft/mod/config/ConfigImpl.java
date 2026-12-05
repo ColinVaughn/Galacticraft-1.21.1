@@ -128,6 +128,11 @@ public class ConfigImpl implements Config {
     private float dustStormIntensity = 1.0f;
     private boolean dustStormDamage = true;
     private float dustStormSolarPenalty = 0.9f;
+    private boolean volcanoEruptionsEnabled = true;
+    private boolean telescopeRequiredForTravel = false;
+    private float volcanoIntervalScale = 1.0f;
+    private boolean volcanoBlockDamage = true;
+    private boolean volcanoCameraShake = true;
     private boolean solarFlaresEnabled = true;
     private int solarFlareMeanInterval = 36000;
     private int solarFlareMinDuration = 2400;
@@ -662,6 +667,51 @@ public class ConfigImpl implements Config {
 
     public void setDustStormSolarPenalty(float dustStormSolarPenalty) {
         this.dustStormSolarPenalty = dustStormSolarPenalty;
+    }
+
+    @Override
+    public boolean volcanoEruptionsEnabled() {
+        return this.volcanoEruptionsEnabled;
+    }
+
+    @Override
+    public boolean telescopeRequiredForTravel() {
+        return this.telescopeRequiredForTravel;
+    }
+
+    public void setTelescopeRequiredForTravel(boolean telescopeRequiredForTravel) {
+        this.telescopeRequiredForTravel = telescopeRequiredForTravel;
+    }
+
+    public void setVolcanoEruptionsEnabled(boolean volcanoEruptionsEnabled) {
+        this.volcanoEruptionsEnabled = volcanoEruptionsEnabled;
+    }
+
+    @Override
+    public float volcanoIntervalScale() {
+        return this.volcanoIntervalScale;
+    }
+
+    public void setVolcanoIntervalScale(float volcanoIntervalScale) {
+        this.volcanoIntervalScale = volcanoIntervalScale;
+    }
+
+    @Override
+    public boolean volcanoBlockDamage() {
+        return this.volcanoBlockDamage;
+    }
+
+    public void setVolcanoBlockDamage(boolean volcanoBlockDamage) {
+        this.volcanoBlockDamage = volcanoBlockDamage;
+    }
+
+    @Override
+    public boolean volcanoCameraShake() {
+        return this.volcanoCameraShake;
+    }
+
+    public void setVolcanoCameraShake(boolean volcanoCameraShake) {
+        this.volcanoCameraShake = volcanoCameraShake;
     }
 
     @Override

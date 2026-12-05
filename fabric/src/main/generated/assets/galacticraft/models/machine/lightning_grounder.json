@@ -1,0 +1,11 @@
+{
+  "data": {
+    "back": "galacticraft:block/machine_side",
+    "front": "galacticraft:block/lightning_grounder",
+    "left": "galacticraft:block/machine_side",
+    "right": "galacticraft:block/machine_side",
+    "top": "galacticraft:block/lightning_grounder_top"
+  },
+  "loader": "machinelib:machine",
+  "machinelib:type": "machine"
+}

@@ -22,24 +22,28 @@
 
 package dev.galacticraft.mod.network.c2s;
 
+import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.api.accessor.SatelliteAccessor;
-import dev.galacticraft.api.universe.celestialbody.CelestialBody;
 import dev.galacticraft.impl.network.c2s.C2SPayload;
 import dev.galacticraft.impl.network.s2c.UpdateSatellitePayload;
-import dev.galacticraft.impl.universe.celestialbody.type.SatelliteType;
 import dev.galacticraft.impl.universe.position.config.SatelliteConfig;
 import dev.galacticraft.mod.Constant;
-import dev.architectury.networking.NetworkManager;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
-public record SatelliteUpdatePayload(SatelliteConfig config) implements C2SPayload {
+// Only the name travels, so a client can't rewrite who owns a station.
+public record SatelliteUpdatePayload(ResourceLocation id, String name) implements C2SPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, SatelliteUpdatePayload> STREAM_CODEC = StreamCodec.composite(
-            SatelliteConfig.STREAM_CODEC,
-            p -> p.config,
+            ResourceLocation.STREAM_CODEC,
+            SatelliteUpdatePayload::id,
+            ByteBufCodecs.stringUtf8(Constant.CelestialScreen.MAX_SPACE_STATION_NAME_LENGTH * 4),
+            SatelliteUpdatePayload::name,
             SatelliteUpdatePayload::new);
 
     public static final ResourceLocation ID = Constant.id("satellite_update");
@@ -47,8 +51,18 @@ public record SatelliteUpdatePayload(SatelliteConfig config) implements C2SPaylo
 
     @Override
     public void handle(NetworkManager.@NotNull PacketContext context) {
-        ((SatelliteAccessor) ((net.minecraft.server.level.ServerPlayer) context.getPlayer()).server).galacticraft$updateSatellite(new CelestialBody<>(SatelliteType.INSTANCE, this.config));
-        NetworkManager.sendToPlayers(((net.minecraft.server.level.ServerPlayer) context.getPlayer()).server.getPlayerList().getPlayers(), new UpdateSatellitePayload(this.config));
+        ServerPlayer player = (ServerPlayer) context.getPlayer();
+        var satellite = ((SatelliteAccessor) player.server).galacticraft$getSatellites().get(this.id);
+        if (satellite == null || !rename(satellite.config(), player, this.name)) return;
+        ((SatelliteAccessor) player.server).galacticraft$updateSatellite(satellite);
+        NetworkManager.sendToPlayers(player.server.getPlayerList().getPlayers(), new UpdateSatellitePayload(satellite.config()));
+    }
+
+    public static boolean rename(SatelliteConfig station, ServerPlayer player, String name) {
+        if (!station.getOwnershipData().owner().equals(player.getUUID())) return false;
+        String filtered = StringUtil.filterText(name).strip();
+        station.setCustomName(filtered.substring(0, Math.min(filtered.length(), Constant.CelestialScreen.MAX_SPACE_STATION_NAME_LENGTH)));
+        return true;
     }
 
     @Override

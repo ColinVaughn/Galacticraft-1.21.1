@@ -1,6 +1,9 @@
 {
   "values": [
     "galacticraft:rocket",
-    "galacticraft:lander"
+    "galacticraft:lander",
+    "galacticraft:landing_balloons",
+    "galacticraft:entry_pod",
+    "galacticraft:venus_entry_pod"
   ]
 }

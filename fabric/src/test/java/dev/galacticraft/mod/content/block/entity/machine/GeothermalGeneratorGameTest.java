@@ -74,6 +74,21 @@ public final class GeothermalGeneratorGameTest implements GalacticraftGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void runsOnAFumaroleOrVolcanoVentWithoutAcid(GameTestHelper context) {
+        var machine = generator(context, 0);
+        tick(context, machine, 20);
+        context.assertTrue(!machine.hasValidSpout(), "control: a dry vapor spout gives nothing");
+        context.setBlock(POS.below(), GCBlocks.FUMAROLE);
+        tick(context, machine, 20);
+        context.assertTrue(machine.hasValidSpout() && machine.getGeneration() > 0, "a fumarole is a heat source on its own");
+        context.assertValueEqual(machine.getVolcanicBoost(), 1.0F, "no eruption boost off Venus");
+        context.setBlock(POS.below(), GCBlocks.VOLCANO_VENT);
+        tick(context, machine, 20);
+        context.assertTrue(machine.hasValidSpout(), "a volcano vent also feeds the generator");
+        context.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void acceptsNineteenBlockDepthButRejectsTwenty(GameTestHelper context) {
         var machine = generator(context, 19);
         tick(context, machine, 20);

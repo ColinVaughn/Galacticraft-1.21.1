@@ -57,6 +57,9 @@ public class GCMenuTypes {
 
     public static final MenuType<GasProcessingMenu<GasLiquefierBlockEntity>> GAS_LIQUEFIER = SynchronizedMenuType.create(GasProcessingMenu::new);
     public static final MenuType<GasProcessingMenu<MethaneSynthesizerBlockEntity>> METHANE_SYNTHESIZER = SynchronizedMenuType.create(GasProcessingMenu::new);
+    public static final MenuType<GasProcessingMenu<WaterElectrolyzerBlockEntity>> WATER_ELECTROLYZER = SynchronizedMenuType.create(GasProcessingMenu::new);
+    public static final MenuType<WaterMachineMenu<WaterPumpBlockEntity>> WATER_PUMP = SynchronizedMenuType.create(WaterMachineMenu::new);
+    public static final MenuType<WaterMachineMenu<MoistureCondenserBlockEntity>> MOISTURE_CONDENSER = SynchronizedMenuType.create(WaterMachineMenu::new);
     public static final MenuType<MachineMenu<RefineryBlockEntity>> REFINERY = SynchronizedMenuType.create(MachineMenu::new, 84);
 
     public static final MenuType<OxygenCollectorMenu> OXYGEN_COLLECTOR = SynchronizedMenuType.create((type, id, inventory, pos) -> new OxygenCollectorMenu(id, inventory, pos));
@@ -122,6 +125,9 @@ public class GCMenuTypes {
         Registry.register(BuiltInRegistries.MENU, Constant.id(Constant.Menu.ELECTRIC_ARC_FURNACE_MENU), ELECTRIC_ARC_FURNACE);
         Registry.register(BuiltInRegistries.MENU, Constant.id("gas_liquefier_menu"), GAS_LIQUEFIER);
         Registry.register(BuiltInRegistries.MENU, Constant.id("methane_synthesizer_menu"), METHANE_SYNTHESIZER);
+        Registry.register(BuiltInRegistries.MENU, Constant.id("water_electrolyzer_menu"), WATER_ELECTROLYZER);
+        Registry.register(BuiltInRegistries.MENU, Constant.id("water_pump_menu"), WATER_PUMP);
+        Registry.register(BuiltInRegistries.MENU, Constant.id("moisture_condenser_menu"), MOISTURE_CONDENSER);
         Registry.register(BuiltInRegistries.MENU, Constant.id(Constant.Menu.REFINERY_MENU), REFINERY);
 
         Registry.register(BuiltInRegistries.MENU, Constant.id(Constant.Menu.OXYGEN_COLLECTOR_MENU), OXYGEN_COLLECTOR);

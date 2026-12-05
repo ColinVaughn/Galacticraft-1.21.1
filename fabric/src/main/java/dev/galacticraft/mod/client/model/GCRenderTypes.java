@@ -50,6 +50,7 @@ public class GCRenderTypes {
 
     @Nullable
     private static ShaderInstance spacePlanetShader;
+    private static ShaderInstance skyLayerShader;
 
     public static final RenderStateShard.ShaderStateShard BUBBLE_SHADER = new RenderStateShard.ShaderStateShard(
             GCRenderTypes::getRendertypeBubbleShader
@@ -72,6 +73,10 @@ public class GCRenderTypes {
 
     public static @Nullable ShaderInstance getSpacePlanetShader() {
         return spacePlanetShader;
+    }
+
+    public static @Nullable ShaderInstance getSkyLayerShader() {
+        return skyLayerShader;
     }
 
     public static final BiFunction<ResourceLocation, Boolean, RenderType> OBJ = Util.memoize(
@@ -154,6 +159,7 @@ public class GCRenderTypes {
             context.register(Constant.id("space_star"), DefaultVertexFormat.POSITION_TEX_COLOR, shader -> spaceStarShader = shader);
             context.register(Constant.id("space_galaxy"), DefaultVertexFormat.POSITION, shader -> spaceGalaxyShader = shader);
             context.register(Constant.id("space_planet"), DefaultVertexFormat.POSITION_TEX_COLOR, shader -> spacePlanetShader = shader);
+            context.register(Constant.id("sky_layer"), DefaultVertexFormat.POSITION, shader -> skyLayerShader = shader);
         });
     }
 }

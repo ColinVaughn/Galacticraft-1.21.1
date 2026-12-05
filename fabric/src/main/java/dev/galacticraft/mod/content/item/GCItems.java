@@ -54,7 +54,7 @@ public class GCItems {
                 EVOLVED_ENDERMAN_SPAWN_EGG, EVOLVED_WITCH_SPAWN_EGG, EVOLVED_PILLAGER_SPAWN_EGG,
                 EVOLVED_EVOKER_SPAWN_EGG, EVOLVED_VINDICATOR_SPAWN_EGG, GAZER_SPAWN_EGG, CLOUD_RAY_SPAWN_EGG, STATIC_JELLY_SPAWN_EGG, SALVAGE_DRONE_SPAWN_EGG, STORMHEART_LEVIATHAN_SPAWN_EGG, CURIOSITY_ROVER_SPAWN_EGG,
                 RUMBLER_SPAWN_EGG, COMET_CUBE_SPAWN_EGG, OLI_GRUB_SPAWN_EGG, GREY_SPAWN_EGG,
-                ARCH_GREY_SPAWN_EGG);
+                ARCH_GREY_SPAWN_EGG, DUSK_SKITTER_SPAWN_EGG, MAGMA_EEL_SPAWN_EGG, CALORIS_SENTINEL_SPAWN_EGG);
     }
     public static final GCRegistry<Item> ITEMS = new GCRegistry<>(BuiltInRegistries.ITEM);
     public static final List<ItemLike> HIDDEN_ITEMS = new ArrayList<>(1);
@@ -139,6 +139,10 @@ public class GCItems {
     public static final Item SINGLE_SOLAR_MODULE = registerGeneric(Constant.Item.SINGLE_SOLAR_MODULE);
     public static final Item FULL_SOLAR_PANEL = registerGeneric(Constant.Item.FULL_SOLAR_PANEL);
     public static final Item SOLAR_DUST = registerGeneric(Constant.Item.SOLAR_DUST);
+    public static final Item VOLCANIC_GLASS_SHARD = registerGeneric(Constant.Item.VOLCANIC_GLASS_SHARD);
+    public static final Item MERCURY_CRYSTAL_SHARD = registerGeneric(Constant.Item.MERCURY_CRYSTAL_SHARD);
+    public static final Item HOLLOW_SALTS = registerGeneric(Constant.Item.HOLLOW_SALTS);
+    public static final Item REFLECTIVE_COATING = registerGeneric(Constant.Item.REFLECTIVE_COATING);
     public static final Item SOLAR_ARRAY_WAFER = registerGeneric(Constant.Item.SOLAR_ARRAY_WAFER);
     public static final Item SOLAR_ARRAY_PANEL = registerGeneric(Constant.Item.SOLAR_ARRAY_PANEL);
 
@@ -372,6 +376,9 @@ public class GCItems {
     public static final Item EVOLVED_EVOKER_SPAWN_EGG = ITEMS.register(Constant.SpawnEgg.EVOLVED_EVOKER, new SpawnEggItem(GCEntityTypes.EVOLVED_EVOKER, 0x1e1c1a, 0xd3cf99, new Item.Properties()));
     public static final Item EVOLVED_VINDICATOR_SPAWN_EGG = ITEMS.register(Constant.SpawnEgg.EVOLVED_VINDICATOR, new SpawnEggItem(GCEntityTypes.EVOLVED_VINDICATOR, 0x3f3b37, 0x275e61, new Item.Properties()));
     public static final Item LUNAR_BURROWER_SPAWN_EGG = ITEMS.register("lunar_burrower_spawn_egg", new SpawnEggItem(GCEntityTypes.LUNAR_BURROWER, 0x545954, 0xb7ead8, new Item.Properties()));
+    public static final Item DUSK_SKITTER_SPAWN_EGG = ITEMS.register("dusk_skitter_spawn_egg", new SpawnEggItem(GCEntityTypes.DUSK_SKITTER, 0xb5a690, 0xffb347, new Item.Properties()));
+    public static final Item MAGMA_EEL_SPAWN_EGG = ITEMS.register("magma_eel_spawn_egg", new SpawnEggItem(GCEntityTypes.MAGMA_EEL, 0x2b2522, 0xff7a1a, new Item.Properties()));
+    public static final Item CALORIS_SENTINEL_SPAWN_EGG = ITEMS.register("caloris_sentinel_spawn_egg", new SpawnEggItem(GCEntityTypes.CALORIS_SENTINEL, 0x5a4532, 0xffe27a, new Item.Properties()));
     public static final Item CLOUD_RAY_SPAWN_EGG = ITEMS.register("cloud_ray_spawn_egg", new SpawnEggItem(GCEntityTypes.CLOUD_RAY, 0xeadbb9, 0xb98149, new Item.Properties()));
     public static final Item STATIC_JELLY_SPAWN_EGG = ITEMS.register("static_jelly_spawn_egg", new SpawnEggItem(GCEntityTypes.STATIC_JELLY, 0x4b55a0, 0xfff7cf, new Item.Properties()));
     public static final Item SALVAGE_DRONE_SPAWN_EGG = ITEMS.register("salvage_drone_spawn_egg", new SpawnEggItem(GCEntityTypes.SALVAGE_DRONE, 0x9aa0a8, 0xe0a722, new Item.Properties()));

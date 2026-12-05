@@ -1,5 +1,79 @@
 # Changelog
 
+## 5.4.22 - 2026-12-05
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Additions
+
+#### Venus
+
+- Volcanoes are now part of the Venus terrain: wide shield volcanoes, steep stratovolcanoes and small cinder cones, with calderas, lava lakes and lava channels.
+- Volcanoes erupt in phases, from rumbling unrest to full eruption and back. Eruptions send up ash plumes and lava fountains, throw Lava Bombs, darken the sky downwind and shake the ground. Stratovolcanoes erupt in violent blasts with volcanic lightning.
+- Volcanoes are worth the trip: Fresh Volcanic Rock and Volcanic Glass form where lava cools, lava tubes hide loot chests, Fumaroles power geothermal generators, and some calderas hold an abandoned outpost.
+- Operators can use `/volcano` to locate volcanoes, check their status and start or stop eruptions.
+
+#### Mercury
+
+- The Sun follows Mercury's real day: at dawn it rises, dips back below the horizon and rises again.
+- Temperature depends on where you stand. Open ground at noon reaches over 400 °C, shade is far cooler, and polar cold-trap craters stay below freezing. Isothermal padding protects up to 380 °C; beyond that every piece needs a Reflective Coating.
+- The Sun boils water, melts exposed ice and sets flammable blocks alight. Solar flares spare anyone under cover or inside a cold trap.
+- Solar panels make five times the power on Mercury but overheat at noon. Heat Sinks and Polar Ice keep them cool, and a Surge Arrestor protects them from solar flares.
+- New landforms: cold-trap craters lined with Polar Ice, the Caloris basin, chaotic terrain and Hollow Deposits that yield Hollow Salts. Mercury crystal clusters now drop Mercury Crystal Shards.
+- The Caloris Vault lies beneath the Caloris basin, guarded by the Caloris Sentinel boss.
+- New creatures: Dusk Skitters burrow by day and ambush at dusk, and Magma Eels lunge out of lava.
+
+#### Telescope
+
+- The Telescope shows the planets from any world, including the Overworld, with up to 300x zoom, target lock and tracking. Observing a body adds it to your log and grants an advancement.
+- New `telescopeRequiredForTravel` config option, off by default: rockets only fly to bodies you have observed through a telescope.
+
+#### Machines and blocks
+
+- Water Pump: pumps water from directly beneath it. Pools that refill themselves are never drained.
+- Moisture Condenser: condenses water from humid air. Works best in rain and wet biomes, and only inside sealed habitats on airless worlds.
+- Water Electrolyzer: splits water into oxygen and hydrogen.
+- Planet ices replace vanilla packed and blue ice: Martian Water Ice, Polar Layered Ice, CO₂ Frost and Frozen Brine on Mars, and Icy Lunar Regolith on the Moon.
+
+#### Mod integrations
+
+All integrations are optional and only load when the other mod is installed.
+
+- Applied Energistics 2 (NeoForge) and Refined Storage: storage buses, external storage, importers and exporters work with Galacticraft machines, parachests and the astro miner base. With AE2 installed, its meteorites also land on the Moon, Mars and Mercury.
+- Create (NeoForge): compacting and crushing recipes, and a Kinetic Generator that turns rotation into power.
+- Mekanism (NeoForge): Galacticraft gases work with Mekanism's chemical pipes and tanks.
+- CC: Tweaked: computers can read and control Galacticraft machines as peripherals.
+- Jade: shows machine status, sealer state, bubble size, rocket fuel and oxygen tank contents.
+- Simple Voice Chat: voices fade in thin air and don't carry through a vacuum unless players touch, and frequency modules work as radios.
+- Cold Sweat (NeoForge) and Thermoo: planet temperatures affect body temperature.
+- JourneyMap and Xaero's maps: rocket landing sites are shared as waypoints.
+- Sable: ships carry their own air, and Galacticraft planets give ships their gravity and air pressure.
+- Lootr: Galacticraft loot chests become per-player chests.
+- Farmer's Delight: cutting and cooking recipes for moon cheese and burger ingredients.
+- LambDynamicLights: falling meteors, hot meteor chunks and luminous blocks light up their surroundings.
+
+### Changes
+
+- Planet ground blocks are randomly rotated, so their surfaces no longer tile into a visible grid (#17).
+- The craftable Jupiter machines use the classic Galacticraft machine look.
+- Arriving at a space station drops your rocket, launch pad and cargo in a parachest over the landing bay, as in Galacticraft 4 (#25).
+
+### Fixes
+
+- Ice spikes now generate on Mars. They never appeared before.
+- Pipes can connect to the Gas Liquefier and Methane Synthesizer.
+- Locked dungeon treasure chests can no longer be emptied by hoppers, item pipes or storage buses, or broken by block breakers such as Refined Storage's destructor or AE2's annihilation plane.
+- On NeoForge, other mods' pipes and storage buses could not reach parachest cargo or the astro miner base's hold.
+- AE2 spatial IO and other block movers leave multiblocks, boss spawners and treasure chests in place instead of breaking their links.
+- The Mars landing balloons and the Venus and asteroid entry pods no longer kill their rider with fall damage on touchdown (#26).
+- The Rename button for space stations no longer deselects the station (#25).
+- Only a space station's owner can rename it.
+
+### Updating
+
+- Update Galacticraft on both clients and servers; new network packets were added.
+- Venus and Mercury terrain generation changed. Chunks that were already generated stay as they are, so volcanoes and the new Mercury landforms only appear in new chunks, and there may be visible seams at the border.
+
 ## 5.4.21 - 2026-11-28
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

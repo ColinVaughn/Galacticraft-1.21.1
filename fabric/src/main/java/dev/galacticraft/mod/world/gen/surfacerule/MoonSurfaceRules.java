@@ -56,7 +56,7 @@ public class MoonSurfaceRules {
     private static final RuleSource MOON_MOSS = block(GCBlocks.MOON_MOSS);
     private static final RuleSource OLIVINE_BASALT = block(GCBlocks.OLIVINE_BASALT);
     private static final RuleSource DENSE_ICE = block(GCBlocks.DENSE_ICE);
-    private static final RuleSource PACKED_ICE = block(Blocks.PACKED_ICE);
+    private static final RuleSource ICY_REGOLITH = block(GCBlocks.MOON_ICY_REGOLITH);
     private static final RuleSource ROCKY_REGOLITH = block(GCBlocks.MOON_ROCKY_REGOLITH);
     private static final RuleSource MARE_REGOLITH = block(GCBlocks.MOON_MARE_REGOLITH);
     private static final RuleSource ANORTHOSITE = block(GCBlocks.MOON_ANORTHOSITE);
@@ -85,7 +85,7 @@ public class MoonSurfaceRules {
                     MARE_REGOLITH), MOON_BASALT),
             SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Moon.COMET_TUNDRA), SurfaceRules.sequence(
                     SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.sequence(
-                            SurfaceRules.ifTrue(ICE_LINE_SURFACE, PACKED_ICE),
+                            SurfaceRules.ifTrue(ICE_LINE_SURFACE, ICY_REGOLITH),
                             REGOLITH_SURFACE)),
                     SurfaceRules.ifTrue(ICE_LINE_SUB, DENSE_ICE),
                     MOON_DIRT)),

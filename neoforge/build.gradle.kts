@@ -82,7 +82,8 @@ sourceSets {
             include("dev/galacticraft/test/addon/FuelPodUpgradeType.java")
             include("dev/galacticraft/test/addon/ExampleAddon.java")
             include("dev/galacticraft/test/addon/ReportedIssuesCheck.java")
-            if (!project.hasProperty("addonTest")) include("dev/galacticraft/neoforge/BundledMixinPluginTest.java")
+            if (!project.hasProperty("addonTest") && !project.hasProperty("compatServerTest") && !project.hasProperty("compatClientTest")) include("dev/galacticraft/neoforge/BundledMixinPluginTest.java")
+            include("dev/galacticraft/test/compat/**")
             exclude { it.file.canonicalFile == rootProject.file("fabric/src/test/java/dev/galacticraft/test/addon/ExampleAddon.java").canonicalFile }
         }
         resources {
@@ -164,7 +165,9 @@ loom {
         getIsEnabled().set(true)
         getEnableDependencyInterfaceInjection().set(true)
     }
-    if (project.hasProperty("addonTest")) {
+    // Gives the test source set mod* configurations, for compile-only APIs the compat checks call.
+    createRemapConfigurations(sourceSets.test.get())
+    if (project.hasProperty("addonTest") || project.hasProperty("compatServerTest") || project.hasProperty("compatClientTest")) {
         mods {
             register("galacticraft") { sourceSet(sourceSets.main.get()) }
             register("galacticraft_addon_test") { sourceSet(sourceSets.test.get()) }
@@ -173,6 +176,13 @@ loom {
     runs {
         named("client") {
             name("NeoForge Client")
+            // -PcompatClientTest=<check> runs a shared client check; pair it with -P<mod>Runtime.
+            if (project.hasProperty("compatClientTest")) {
+                val target = project.property("compatClientTest").toString()
+                source(sourceSets.test.get())
+                runDir("build/compat-client-test-$target")
+                property("galacticraft.compat.client-test", target)
+            }
         }
         named("server") {
             name("NeoForge Server")
@@ -180,6 +190,14 @@ loom {
                 source(sourceSets.test.get())
                 runDir("build/addon-test")
                 property("galacticraft.addon-test", "true")
+                programArg("--nogui")
+            }
+            // -PcompatServerTest=<mod> runs that integration's server check; pair it with -P<mod>Runtime.
+            if (project.hasProperty("compatServerTest")) {
+                val target = project.property("compatServerTest").toString()
+                source(sourceSets.test.get())
+                runDir("build/compat-server-test-$target")
+                property("galacticraft.compat.server-test", target)
                 programArg("--nogui")
             }
         }
@@ -246,6 +264,25 @@ repositories {
     maven("https://mvn.devos.one/snapshots/") {
         content { includeGroup("io.github.fabricators_of_create.Porting-Lib") }
     }
+    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
+    maven("https://maven.fabricmc.net/") { content { includeModule("net.fabricmc.fabric-api", "fabric-api-base") } }
+    maven("https://maven.su5ed.dev/releases") { content { includeGroupByRegex("org\\.sinytra.*") } }
+    maven("https://maven.squiddev.cc") { content { includeGroup("cc.tweaked") } }
+    maven("https://jm.gserv.me/repository/maven-public/") { content { includeGroup("info.journeymap") } }
+    maven("https://maven.ryanhcode.dev/releases") { content { includeGroup("dev.ryanhcode.sable-companion") } }
+    maven("https://maven.maxhenkel.de/repository/public") { content { includeGroup("de.maxhenkel.voicechat") } }
+}
+
+fun jarJarContents(dependency: String, name: String): ConfigurableFileCollection {
+    val jar = configurations.detachedConfiguration(dependencies.create(dependency)).apply { isTransitive = false }.singleFile
+    val out = layout.buildDirectory.dir("devlibs-jarjar/$name").get().asFile
+    copy {
+        from(zipTree(jar)) { include("META-INF/jarjar/*.jar") }
+        eachFile { path = this.name }
+        includeEmptyDirs = false
+        into(out)
+    }
+    return files(out.listFiles().orEmpty().filter { it.extension == "jar" })
 }
 
 dependencies {
@@ -293,6 +330,69 @@ dependencies {
         modLocalRuntime("software.bernie.geckolib:geckolib-neoforge-${rootProject.property("minecraft.version")}:${rootProject.property("geckolib.neoforge.version")}") { isTransitive = false }
     }
 
+    modCompileOnly("maven.modrinth:jade:${rootProject.property("jade.neoforge.version")}")
+    "modTestCompileOnly"("maven.modrinth:jade:${rootProject.property("jade.neoforge.version")}")
+    if (project.hasProperty("dynamiclightsRuntime")) modLocalRuntime("maven.modrinth:lambdynamiclights:${rootProject.property("lambdynamiclights.version")}")
+    if (project.hasProperty("distanthorizonsRuntime")) modLocalRuntime("maven.modrinth:distanthorizons:${rootProject.property("distanthorizons.version")}")
+    if (project.hasProperty("jadeRuntime")) modLocalRuntime("maven.modrinth:jade:${rootProject.property("jade.neoforge.version")}")
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:${rootProject.property("voicechat.api.version")}")
+    testCompileOnly("de.maxhenkel.voicechat:voicechat-api:${rootProject.property("voicechat.api.version")}")
+    // Thermoo's NeoForge port exposes Fabric API events (through Forgified Fabric API).
+    modCompileOnly("maven.modrinth:thermoo:${rootProject.property("thermoo.neoforge.version")}")
+    compileOnly("net.fabricmc.fabric-api:fabric-api-base:${rootProject.property("fabric.api.base.version")}") { isTransitive = false }
+    testCompileOnly("net.fabricmc.fabric-api:fabric-api-base:${rootProject.property("fabric.api.base.version")}") { isTransitive = false }
+    if (project.hasProperty("thermooRuntime")) {
+        modLocalRuntime("maven.modrinth:thermoo:${rootProject.property("thermoo.neoforge.version")}")
+        // The Modrinth jar nests its modules, which the dev runtime does not unpack; the maven POM lists them.
+        modLocalRuntime("org.sinytra.forgified-fabric-api:forgified-fabric-api:${rootProject.property("ffapi.version")}")
+    }
+    modCompileOnly("maven.modrinth:cold-sweat:${rootProject.property("coldsweat.version")}")
+    "modTestCompileOnly"("maven.modrinth:cold-sweat:${rootProject.property("coldsweat.version")}")
+    "modTestCompileOnly"("maven.modrinth:thermoo:${rootProject.property("thermoo.neoforge.version")}")
+    if (project.hasProperty("coldsweatRuntime")) modLocalRuntime("maven.modrinth:cold-sweat:${rootProject.property("coldsweat.version")}")
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:${rootProject.property("cctweaked.version")}") { isTransitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:${rootProject.property("cctweaked.version")}") { isTransitive = false }
+    testCompileOnly("cc.tweaked:cc-tweaked-1.21.1-forge-api:${rootProject.property("cctweaked.version")}") { isTransitive = false }
+    // The check resolves peripherals the way a computer does, which goes through CC internals.
+    "modTestCompileOnly"("maven.modrinth:cc-tweaked:${rootProject.property("cctweaked.neoforge.version")}")
+    testCompileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:${rootProject.property("cctweaked.version")}") { isTransitive = false }
+    testCompileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:${rootProject.property("cctweaked.version")}") { isTransitive = false }
+    modCompileOnly("info.journeymap:journeymap-api-neoforge:${rootProject.property("journeymap.api.version")}") { isTransitive = false }
+    if (project.hasProperty("journeymapRuntime")) {
+        modLocalRuntime("maven.modrinth:journeymap:${rootProject.property("journeymap.neoforge.version")}")
+        // Common Networking is nested in JourneyMap, and dev runs do not unpack nested jars.
+        modLocalRuntime(jarJarContents("maven.modrinth:journeymap:${rootProject.property("journeymap.neoforge.version")}", "journeymap"))
+    }
+    if (project.hasProperty("xaeroRuntime")) modLocalRuntime("maven.modrinth:xaeros-minimap:${rootProject.property("xaero.neoforge.version")}")
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${rootProject.property("sable.companion.version")}") { isTransitive = false }
+    testCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${rootProject.property("sable.companion.version")}") { isTransitive = false }
+    "modTestCompileOnly"("maven.modrinth:sable:${rootProject.property("sable.neoforge.version")}") { isTransitive = false }
+    if (project.hasProperty("lootrRuntime")) modLocalRuntime("maven.modrinth:lootr:${rootProject.property("lootr.neoforge.version")}")
+    // The Kinetic Generator extends Create's kinetic blocks and uses Flywheel to draw its shaft.
+    modCompileOnly("maven.modrinth:create:${rootProject.property("create.version")}") { isTransitive = false }
+    compileOnly(jarJarContents("maven.modrinth:create:${rootProject.property("create.version")}", "create"))
+    if (project.hasProperty("createRuntime")) {
+        modLocalRuntime("maven.modrinth:create:${rootProject.property("create.version")}")
+        // Ponder, Flywheel and the rest are nested in Create's jar.
+        modLocalRuntime(jarJarContents("maven.modrinth:create:${rootProject.property("create.version")}", "create"))
+    }
+    if (project.hasProperty("cctweakedRuntime")) modLocalRuntime("maven.modrinth:cc-tweaked:${rootProject.property("cctweaked.neoforge.version")}")
+    if (project.hasProperty("voicechatRuntime")) modLocalRuntime("maven.modrinth:simple-voice-chat:${rootProject.property("voicechat.neoforge.version")}")
+    modCompileOnly("maven.modrinth:mekanism:${rootProject.property("mekanism.version")}")
+    "modTestCompileOnly"("maven.modrinth:mekanism:${rootProject.property("mekanism.version")}")
+    if (project.hasProperty("mekanismRuntime")) modLocalRuntime("maven.modrinth:mekanism:${rootProject.property("mekanism.version")}")
+    // AE2 and Refined Storage need no compile-time API in the mod itself (capabilities and data tags);
+    // the compat checks build real networks through their APIs.
+    "modTestCompileOnly"("maven.modrinth:ae2:${rootProject.property("ae2.version")}") { isTransitive = false }
+    if (project.hasProperty("ae2Runtime")) {
+        modLocalRuntime("maven.modrinth:ae2:${rootProject.property("ae2.version")}") { isTransitive = false }
+        modLocalRuntime("maven.modrinth:guideme:${rootProject.property("guideme.version")}") { isTransitive = false }
+    }
+    "modTestCompileOnly"("maven.modrinth:refined-storage:${rootProject.property("refinedstorage.neoforge.version")}") { isTransitive = false }
+    if (project.hasProperty("refinedstorageRuntime")) {
+        modLocalRuntime("maven.modrinth:refined-storage:${rootProject.property("refinedstorage.neoforge.version")}") { isTransitive = false }
+    }
+
     common(project(path = ":common", configuration = "namedElements")) { isTransitive = false }
     shadowCommon(project(path = ":common", configuration = "transformProductionNeoForge")) { isTransitive = false }
 
@@ -315,7 +415,11 @@ tasks.processResources {
     filesMatching("META-INF/neoforge.mods.toml") { expand(properties) }
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // Compat checks link against optional mod APIs that are compile-only here.
+    exclude("dev/galacticraft/test/compat/**")
+}
 
 tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapJar") {
     inputFile.set(tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar").flatMap { it.archiveFile })
@@ -332,3 +436,4 @@ tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJ
 tasks.named<Jar>("sourcesJar") {
     from(project(":common").extensions.getByType<SourceSetContainer>()["main"].allSource)
 }
+

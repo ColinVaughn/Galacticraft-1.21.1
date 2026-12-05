@@ -93,6 +93,16 @@ public final class GCMachineStatuses {
     public static final MachineStatus MISSING_CARBON = MachineStatus.create("ui.galacticraft.machine.status.missing_carbon", ChatFormatting.RED, MachineStatus.Type.MISSING_RESOURCE);
     public static final MachineStatus INVALID_SPOUT = MachineStatus.create("ui.galacticraft.machine.status.invalid_spout", ChatFormatting.RED, MachineStatus.Type.MISSING_RESOURCE);
 
+    public static final MachineStatus PUMPING = MachineStatus.create("ui.galacticraft.machine.status.pumping", ChatFormatting.GREEN, MachineStatus.Type.WORKING);
+    public static final MachineStatus NO_WATER_SOURCE = MachineStatus.create("ui.galacticraft.machine.status.no_water_source", ChatFormatting.RED, MachineStatus.Type.MISSING_RESOURCE);
+    public static final MachineStatus CONDENSING = MachineStatus.create("ui.galacticraft.machine.status.condensing", ChatFormatting.GREEN, MachineStatus.Type.WORKING);
+    public static final MachineStatus TOO_DRY = MachineStatus.create("ui.galacticraft.machine.status.too_dry", ChatFormatting.GOLD, MachineStatus.Type.MISSING_RESOURCE);
+    public static final MachineStatus INTAKE_BLOCKED = MachineStatus.create("ui.galacticraft.machine.status.intake_blocked", ChatFormatting.RED, MachineStatus.Type.OTHER);
+    public static final MachineStatus OVERHEATED = MachineStatus.create("ui.galacticraft.machine.status.overheated", ChatFormatting.RED, MachineStatus.Type.OTHER);
+    public static final MachineStatus FLARE_TRIPPED = MachineStatus.create("ui.galacticraft.machine.status.flare_tripped", ChatFormatting.DARK_RED, MachineStatus.Type.OTHER);
+    public static final MachineStatus RUNNING_HOT = MachineStatus.create("ui.galacticraft.machine.status.running_hot", ChatFormatting.GOLD, MachineStatus.Type.PARTIALLY_WORKING);
+    public static final MachineStatus ELECTROLYZING = MachineStatus.create("ui.galacticraft.machine.status.electrolyzing", ChatFormatting.GREEN, MachineStatus.Type.WORKING);
+
     public static void register() {
     }
 }

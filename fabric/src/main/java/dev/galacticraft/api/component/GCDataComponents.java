@@ -66,6 +66,8 @@ public class GCDataComponents {
             .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DataComponentType<Integer> BUGGY_TYPE = register("buggy_type", b -> b
             .persistent(Codec.intRange(0, 2)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DataComponentType<Boolean> REFLECTIVE_COATING = register("reflective_coating", b -> b
+            .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     /** A preset flag design id, see {@link dev.galacticraft.mod.content.FlagDesigns}. */
     public static final DataComponentType<ResourceLocation> FLAG_DESIGN = register("flag_design", b -> b
             .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));

@@ -29,7 +29,6 @@ import dev.galacticraft.api.accessor.LevelBodyAccessor;
 import dev.galacticraft.impl.internal.gear.OxygenTankExtractor;
 import dev.galacticraft.api.item.Accessory;
 import dev.galacticraft.api.universe.celestialbody.CelestialBody;
-import dev.galacticraft.api.universe.celestialbody.SurfaceEnvironment;
 import dev.galacticraft.impl.internal.accessor.LivingEntityOxygenAccessor;
 import dev.galacticraft.impl.internal.accessor.SpaceEvolvedAccessor;
 import dev.galacticraft.impl.internal.fabric.GalacticraftAPI;
@@ -42,6 +41,7 @@ import dev.galacticraft.mod.content.block.special.CryogenicChamberPart;
 import dev.galacticraft.mod.content.entity.SpaceEvolution;
 import dev.galacticraft.mod.content.entity.vehicle.LanderEntity;
 import dev.galacticraft.mod.content.item.GCItems;
+import dev.galacticraft.mod.world.atmosphere.PlanetTemperature;
 import dev.galacticraft.mod.tag.GCFluidTags;
 import dev.galacticraft.mod.tag.GCItemTags;
 import dev.galacticraft.mod.world.inventory.GearInventory;
@@ -255,10 +255,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
     }
 
     @Unique
-    private static final int GALACTICRAFT_COLD_THRESHOLD = -30;
-    @Unique
-    private static final int GALACTICRAFT_HEAT_THRESHOLD = 60;
-    @Unique
     private int galacticraft_lastThermalDamageTick = 0;
 
     /** Applies heat or cold damage when an exposed entity is outside survivable limits. */
@@ -281,22 +277,22 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
         // Sealed breathable spaces suppress thermal damage.
         if (this.galacticraft$isEyePositionBreathable()) return;
 
-        int temperature = body.is(dev.galacticraft.api.universe.celestialbody.CelestialBodyTags.GAS_GIANT)
-                ? dev.galacticraft.mod.world.dimension.jupiter.JupiterEnvironment.temperature(entity.getY())
-                : galacticraft_surfaceTemperature(body.value(), level);
-        boolean cold = temperature <= GALACTICRAFT_COLD_THRESHOLD;
-        boolean hot = temperature >= GALACTICRAFT_HEAT_THRESHOLD;
+        int temperature = PlanetTemperature.temperatureAt(body, entity);
+        boolean cold = temperature <= PlanetTemperature.COLD_THRESHOLD;
+        boolean hot = temperature >= PlanetTemperature.HEAT_THRESHOLD;
         if (!cold && !hot) return;
 
-        Container thermalArmor = this.galacticraft$getThermalArmor();
-        int protection = 0;
-        for (int slot = 0; slot < thermalArmor.getContainerSize(); slot++) {
-            if (galacticraft_isThermalPadding(thermalArmor.getItem(slot))) protection++;
+        float damage;
+        if (hot) {
+            damage = PlanetTemperature.heatDamage(entity, temperature);
+        } else {
+            Container thermalArmor = this.galacticraft$getThermalArmor();
+            int protection = PlanetTemperature.paddedSlots(entity);
+            damage = protection >= thermalArmor.getContainerSize() ? 0.0f : (thermalArmor.getContainerSize() - protection) * 0.5f;
         }
-        if (protection >= thermalArmor.getContainerSize()) return; // fully padded
+        if (damage <= 0.0f) return;
 
         this.galacticraft_lastThermalDamageTick = this.tickCount;
-        float damage = (thermalArmor.getContainerSize() - protection) * 0.5f;
         entity.hurt(this.damageSources().source(cold ? COLD : HEAT), damage);
     }
 
@@ -307,7 +303,9 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
             LivingEntity entity = (LivingEntity) (Object) this;
             int eyeY = entity.getBlockY() + (int) Math.floor(entity.getEyeHeight(entity.getPose()));
             this.galacticraft$cachedEyePositionBreathable =
-                    entity.level().isBreathable(entity.getBlockX(), eyeY, entity.getBlockZ());
+                    entity.level().isBreathable(entity.getBlockX(), eyeY, entity.getBlockZ())
+                    || dev.galacticraft.mod.compat.sable.SableCompat.breathableAboard(entity.level(),
+                    new net.minecraft.world.phys.Vec3(entity.getX(), eyeY + 0.5, entity.getZ()));
             this.galacticraft$breathabilityCacheTick = this.tickCount;
         }
         return this.galacticraft$cachedEyePositionBreathable;
@@ -363,26 +361,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
             }
         }
         return this.galacticraft$cachedOxygenUse = false;
-    }
-
-    @Unique
-    private static int galacticraft_surfaceTemperature(CelestialBody<?, ?> body, Level level) {
-        if (body.type() instanceof SurfaceEnvironment) {
-            try {
-                //noinspection unchecked,rawtypes
-                return ((SurfaceEnvironment) body.type()).temperature(level.registryAccess(), level.getDayTime(), body.config());
-            } catch (RuntimeException ignored) {
-            }
-        }
-        return 20;
-    }
-
-    @Unique
-    private static boolean galacticraft_isThermalPadding(ItemStack stack) {
-        return stack.is(GCItems.THERMAL_PADDING_HELMET) || stack.is(GCItems.THERMAL_PADDING_CHESTPIECE)
-                || stack.is(GCItems.THERMAL_PADDING_LEGGINGS) || stack.is(GCItems.THERMAL_PADDING_BOOTS)
-                || stack.is(GCItems.ISOTHERMAL_PADDING_HELMET) || stack.is(GCItems.ISOTHERMAL_PADDING_CHESTPIECE)
-                || stack.is(GCItems.ISOTHERMAL_PADDING_LEGGINGS) || stack.is(GCItems.ISOTHERMAL_PADDING_BOOTS);
     }
 
     @Override

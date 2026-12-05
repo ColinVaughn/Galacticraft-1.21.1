@@ -1,0 +1,5 @@
+{
+  "type": "galacticraft:mercury_landforms",
+  "mode": "weight",
+  "seed_noise": "galacticraft:mercury/landform_seed"
+}

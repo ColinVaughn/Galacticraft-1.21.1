@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "coated_isothermal_padding",
+  "ingredients": [
+    {
+      "item": "galacticraft:isothermal_padding_leggings"
+    },
+    {
+      "item": "galacticraft:reflective_coating"
+    }
+  ],
+  "result": {
+    "id": "galacticraft:isothermal_padding_leggings",
+    "count": 1,
+    "components": {
+      "galacticraft:reflective_coating": true,
+      "minecraft:lore": [
+        "{\"translate\":\"tooltip.galacticraft.reflective_coating\",\"color\":\"aqua\",\"italic\":false}"
+      ]
+    }
+  }
+}

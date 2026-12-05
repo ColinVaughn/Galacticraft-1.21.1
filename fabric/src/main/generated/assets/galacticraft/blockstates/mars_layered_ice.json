@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "galacticraft:block/mars_layered_ice"
+      },
+      {
+        "model": "galacticraft:block/mars_layered_ice",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/mars_layered_ice_alt"
+      },
+      {
+        "model": "galacticraft:block/mars_layered_ice_alt",
+        "y": 180
+      }
+    ]
+  }
+}

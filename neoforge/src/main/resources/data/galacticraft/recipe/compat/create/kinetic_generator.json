@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "create" }],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["CCC", "SMS", "CWC"],
+  "key": {
+    "C": { "item": "galacticraft:compressed_steel" },
+    "S": { "item": "create:shaft" },
+    "M": { "item": "create:andesite_casing" },
+    "W": { "item": "galacticraft:aluminum_wire" }
+  },
+  "result": { "count": 1, "id": "galacticraft:kinetic_generator" }
+}

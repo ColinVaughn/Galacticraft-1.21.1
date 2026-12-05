@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ores/olivine"
+    }
+  ],
+  "processing_time": 300,
+  "results": [
+    {
+      "id": "galacticraft:olivine_shard"
+    },
+    {
+      "id": "galacticraft:olivine_shard",
+      "chance": 0.75
+    },
+    {
+      "id": "create:experience_nugget",
+      "chance": 0.75
+    }
+  ]
+}

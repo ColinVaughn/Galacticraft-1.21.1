@@ -71,6 +71,8 @@ public class VenusBiomes {
         BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(featureGetter, carverGetter);
         addDefaultVenusOres(generation);
         generation.addCarver(GenerationStep.Carving.AIR, GCConfiguredCarvers.VENUS_CAVE_CARVER);
+        // In every biome: volcano footprints cross biome borders.
+        generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, GCPlacedFeatures.VENUS_VOLCANO_DETAIL);
         return generation;
     }
 
@@ -98,10 +100,15 @@ public class VenusBiomes {
     public static Biome shieldVolcano(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
         BiomeGenerationSettings.Builder generation = baseGeneration(featureGetter, carverGetter);
         generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, GCOrePlacedFeatures.ORE_GALENA_VENUS_VOLCANIC);
-        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, GCPlacedFeatures.VENUS_VOLCANO);
         generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, GCPlacedFeatures.VENUS_PUMICE_BOULDER);
         generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, GCPlacedFeatures.VENUS_VOLCANIC_BOULDER);
         return venus(generation, 0x8C3A20, 0xC85830, ParticleTypes.WHITE_ASH);
+    }
+
+    public static Biome caldera(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
+        BiomeGenerationSettings.Builder generation = baseGeneration(featureGetter, carverGetter);
+        generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, GCOrePlacedFeatures.ORE_GALENA_VENUS_VOLCANIC);
+        return venus(generation, 0x5A2216, 0x9A3A20, ParticleTypes.ASH, 0.03F);
     }
 
     public static Biome sulfurFlats(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
@@ -118,6 +125,10 @@ public class VenusBiomes {
     }
 
     private static Biome venus(BiomeGenerationSettings.Builder generation, int fogColor, int skyColor, @Nullable ParticleOptions particle) {
+        return venus(generation, fogColor, skyColor, particle, 0.00625F);
+    }
+
+    private static Biome venus(BiomeGenerationSettings.Builder generation, int fogColor, int skyColor, @Nullable ParticleOptions particle, float particleDensity) {
         MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
         monsters(spawnBuilder, 95, 5, 100);
 
@@ -130,7 +141,7 @@ public class VenusBiomes {
                 .backgroundMusic(Musics.createGameMusic(GCSounds.MUSIC_MOON));
         if (particle != null) {
             // Wind-blown volcanic ash drifting across the surface.
-            specialEffects.ambientParticle(new AmbientParticleSettings(particle, 0.00625F));
+            specialEffects.ambientParticle(new AmbientParticleSettings(particle, particleDensity));
         }
 
         return new Biome.BiomeBuilder()

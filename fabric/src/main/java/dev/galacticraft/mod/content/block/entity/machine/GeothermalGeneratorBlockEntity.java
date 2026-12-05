@@ -16,6 +16,7 @@ import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.Galacticraft;
 import dev.galacticraft.mod.content.GCBlockEntityTypes;
 import dev.galacticraft.mod.content.GCBlocks;
+import dev.galacticraft.mod.world.dimension.volcano.VenusVolcanoManager;
 import dev.galacticraft.mod.machine.GCMachineStatuses;
 import dev.galacticraft.mod.screen.GeothermalGeneratorMenu;
 import net.minecraft.core.BlockPos;
@@ -44,6 +45,7 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity {
     private boolean manuallyDisabled;
     private int disableCooldown;
     private int generation;
+    private float volcanicBoost = 1.0F;
 
     public GeothermalGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(GCBlockEntityTypes.GEOTHERMAL_GENERATOR, pos, state, SPEC);
@@ -55,10 +57,13 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity {
         // GC4 stores the previous tick's calculated output before sampling the next one.
         energyStorage().insert(generation);
         ticks++;
-        if (ticks % 20 == 0) validSpout = hasValidSpoutBelow(level, pos);
+        if (ticks % 20 == 0) {
+            validSpout = hasValidSpoutBelow(level, pos);
+            volcanicBoost = isVolcanicVent(level.getBlockState(pos.below())) ? VenusVolcanoManager.geothermalMultiplier(level, pos) : 1.0F;
+        }
         drainPowerToSlot(0);
         if (disableCooldown > 0) disableCooldown--;
-        generation = validSpout && !manuallyDisabled && !isDisabled() ? generationAt(ticks) : 0;
+        generation = validSpout && !manuallyDisabled && !isDisabled() ? Math.round(generationAt(ticks) * volcanicBoost) : 0;
         // Stored power can still charge batteries and leave the generator while generation is stopped.
         energySource.trySpreadEnergy(level, pos, state);
     }
@@ -68,7 +73,13 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity {
                 * (MAX_GENERATION - MIN_GENERATION) + MIN_GENERATION);
     }
 
+    /** Vents are heat sources on their own and need no acid pool. */
+    static boolean isVolcanicVent(BlockState state) {
+        return state.is(GCBlocks.FUMAROLE) || state.is(GCBlocks.VOLCANO_VENT);
+    }
+
     static boolean hasValidSpoutBelow(ServerLevel level, BlockPos pos) {
+        if (isVolcanicVent(level.getBlockState(pos.below()))) return true;
         if (!level.getBlockState(pos.below()).is(GCBlocks.VAPOR_SPOUT)) return false;
         for (int depth = 2; depth < 20; depth++) {
             BlockPos sample = pos.below(depth);
@@ -87,6 +98,7 @@ public class GeothermalGeneratorBlockEntity extends MachineBlockEntity {
     }
 
     public int getGeneration() { return generation; }
+    public float getVolcanicBoost() { return volcanicBoost; }
     public boolean hasValidSpout() { return validSpout; }
     public boolean isManuallyDisabled() { return manuallyDisabled; }
     public int getDisableCooldown() { return disableCooldown; }

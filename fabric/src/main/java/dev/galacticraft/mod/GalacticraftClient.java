@@ -148,6 +148,9 @@ public class GalacticraftClient implements ClientModInitializer {
         MenuRegistry.registerScreenFactory(GCMenuTypes.REFINERY, RefineryScreen::new);
         MenuRegistry.<GasProcessingMenu<GasLiquefierBlockEntity>, GasProcessingScreen<GasLiquefierBlockEntity>>registerScreenFactory(GCMenuTypes.GAS_LIQUEFIER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
         MenuRegistry.<GasProcessingMenu<MethaneSynthesizerBlockEntity>, GasProcessingScreen<MethaneSynthesizerBlockEntity>>registerScreenFactory(GCMenuTypes.METHANE_SYNTHESIZER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
+        MenuRegistry.<GasProcessingMenu<dev.galacticraft.mod.content.block.entity.machine.WaterElectrolyzerBlockEntity>, GasProcessingScreen<dev.galacticraft.mod.content.block.entity.machine.WaterElectrolyzerBlockEntity>>registerScreenFactory(GCMenuTypes.WATER_ELECTROLYZER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
+        MenuRegistry.registerScreenFactory(GCMenuTypes.WATER_PUMP, dev.galacticraft.mod.client.gui.screen.ingame.WaterPumpScreen::new);
+        MenuRegistry.registerScreenFactory(GCMenuTypes.MOISTURE_CONDENSER, dev.galacticraft.mod.client.gui.screen.ingame.MoistureCondenserScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.ELECTRIC_FURNACE, ElectricFurnaceScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.ELECTRIC_ARC_FURNACE, ElectricArcFurnaceScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.COMPRESSOR, CompressorScreen::new);
@@ -209,6 +212,7 @@ public class GalacticraftClient implements ClientModInitializer {
         EntityRendererRegistry.register(GCEntityTypes.GREY, GreyEntityRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.ARCH_GREY, GreyEntityRenderer::arch);
         EntityRendererRegistry.register(GCEntityTypes.FALLING_METEOR, FallingMeteorRenderer::new);
+        EntityRendererRegistry.register(GCEntityTypes.LAVA_BOMB, dev.galacticraft.mod.client.render.entity.LavaBombRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.BUBBLE, BubbleEntityRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.ROCKET, RocketEntityRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.LANDER, LanderEntityRenderer::new);
@@ -217,6 +221,9 @@ public class GalacticraftClient implements ClientModInitializer {
         EntityRendererRegistry.register(GCEntityTypes.VENUS_ENTRY_POD, dev.galacticraft.mod.client.render.entity.AutomaticLanderRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.BUGGY, BuggyRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.CLOUD_DIVER, dev.galacticraft.mod.client.render.entity.CloudDiverRenderer::new);
+        EntityRendererRegistry.register(GCEntityTypes.DUSK_SKITTER, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "dusk_skitter", 1.0F, 0.5F));
+        EntityRendererRegistry.register(GCEntityTypes.MAGMA_EEL, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "magma_eel", 1.0F, 0.0F));
+        EntityRendererRegistry.register(GCEntityTypes.CALORIS_SENTINEL, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "caloris_sentinel", 1.0F, 1.4F));
         EntityRendererRegistry.register(GCEntityTypes.CLOUD_RAY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "cloud_ray", "idle", 1.0F, 0.0F, 0.8F));
         EntityRendererRegistry.register(GCEntityTypes.STATIC_JELLY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "static_jelly", "idle", 1.0F, 0.45F, 0.4F));
         EntityRendererRegistry.register(GCEntityTypes.SALVAGE_DRONE, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "salvage_drone", "idle", 1.0F, 0.0F, 0.4F));
@@ -292,6 +299,8 @@ public class GalacticraftClient implements ClientModInitializer {
         ParticleFactoryRegistry.getInstance().register(GCParticleTypes.ACID_VAPOR_PARTICLE, AcidVaporParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(GCParticleTypes.ACID_EXHAUST, AcidExhaustParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(GCParticleTypes.SPLASH_VENUS, SplashParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(GCParticleTypes.VOLCANIC_PLUME, dev.galacticraft.mod.client.particle.VolcanicPlumeParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(GCParticleTypes.VOLCANIC_EMBER, dev.galacticraft.mod.client.particle.VolcanicEmberParticle.Provider::new);
 
         FluidRenderHandlerRegistry.INSTANCE.get(Fluids.WATER); // Workaround for classloading order bug
 
@@ -366,7 +375,7 @@ public class GalacticraftClient implements ClientModInitializer {
         BuiltinItemRendererRegistry.INSTANCE.register(GCBlocks.SHORT_RANGE_TELEPAD.asItem(), new dev.galacticraft.mod.client.render.item.ShortRangeTelepadItemRenderer()::render);
         BuiltinItemRendererRegistry.INSTANCE.register(GCItems.CARGO_ROCKET, new CargoRocketItemRenderer()::render);
         BuiltinItemRendererRegistry.INSTANCE.register(GCItems.BUGGY, new BuggyItemRenderer()::render);
-        for (var machine : dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.MACHINES) {
+        for (var machine : dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.MODELED) {
             BuiltinItemRendererRegistry.INSTANCE.register(machine.asItem(), dev.galacticraft.mod.client.render.block.entity.JupiterMachineRenderer::renderItem);
         }
         for (Item flag : GCItems.FLAGS.colorMap().values()) {

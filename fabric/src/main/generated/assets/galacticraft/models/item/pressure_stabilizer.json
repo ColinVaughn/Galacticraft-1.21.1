@@ -1,3 +1,10 @@
 {
-  "parent": "galacticraft:block/pressure_stabilizer"
+  "data": {
+    "back": "galacticraft:block/machine_side",
+    "front": "galacticraft:block/pressure_stabilizer",
+    "left": "galacticraft:block/machine_side",
+    "right": "galacticraft:block/machine_side"
+  },
+  "loader": "machinelib:machine",
+  "machinelib:type": "machine"
 }

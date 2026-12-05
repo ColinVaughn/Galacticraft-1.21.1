@@ -41,6 +41,7 @@ public final class GCRenderTypes {
     private static @Nullable ShaderInstance spaceStarShader;
     private static @Nullable ShaderInstance spaceGalaxyShader;
     private static @Nullable ShaderInstance spacePlanetShader;
+    private static @Nullable ShaderInstance skyLayerShader;
 
     private static final BiFunction<ResourceLocation, Boolean, RenderType> OBJ = Util.memoize((texture, outline) ->
             RenderType.create("galacticraft_obj", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES,
@@ -104,6 +105,8 @@ public final class GCRenderTypes {
 
     public static @Nullable ShaderInstance getSpacePlanetShader() { return spacePlanetShader; }
     public static void setSpacePlanetShader(ShaderInstance shader) { spacePlanetShader = shader; }
+    public static @Nullable ShaderInstance getSkyLayerShader() { return skyLayerShader; }
+    public static void setSkyLayerShader(ShaderInstance shader) { skyLayerShader = shader; }
 
     private GCRenderTypes() {}
 }

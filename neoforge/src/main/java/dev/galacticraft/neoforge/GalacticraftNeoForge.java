@@ -152,6 +152,15 @@ public final class GalacticraftNeoForge {
         modBus.addListener(this::registerEntityAttributes);
         modBus.addListener(this::registerSpawnPlacements);
         modBus.addListener(this::registerCapabilities);
+        if (net.neoforged.fml.ModList.get().isLoaded("create")) {
+            dev.galacticraft.neoforge.compat.create.CreateCompat.register(modBus);
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("cold_sweat")) {
+            dev.galacticraft.neoforge.compat.coldsweat.ColdSweatCompat.register();
+        }
+        if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
+            modBus.addListener(dev.galacticraft.neoforge.compat.mekanism.MekanismCompat::registerCapabilities);
+        }
         modBus.addListener(GCAttachments::register);
         modBus.addListener((RegisterEvent event) -> GCRegistry.registerAll(event));
         prepareEagerContentConstruction();
@@ -197,6 +206,11 @@ public final class GalacticraftNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onPlayerWakeUp);
         NeoForge.EVENT_BUS.addListener(this::onBlockToolModification);
         NeoForge.EVENT_BUS.addListener(this::extinguishPlacedBlock);
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+            if (dev.galacticraft.mod.content.block.special.TreasureChestBlock.refusesBreak(event.getLevel(), event.getPos(), event.getPlayer())) {
+                event.setCanceled(true);
+            }
+        });
         initializeApi();
         BuiltinObjects.register();
         BuiltInRocketRegistries.initialize();
@@ -415,6 +429,13 @@ public final class GalacticraftNeoForge {
         }, GCBlocks.ASTRO_MINER_BASE);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GCBlockEntityTypes.PARACHEST,
                 (chest, direction) -> chest.tank);
+        // Fabric's item API wraps any Container block entity on its own; NeoForge only does that for vanilla types.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GCBlockEntityTypes.PARACHEST,
+                (chest, direction) -> new net.neoforged.neoforge.items.wrapper.InvWrapper(chest));
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, blockEntity, direction) -> {
+            var base = AstroMinerBaseBlock.getMasterBlockEntity(level, pos, state);
+            return base == null ? null : new net.neoforged.neoforge.items.wrapper.InvWrapper(base.getHold());
+        }, GCBlocks.ASTRO_MINER_BASE);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GCBlockEntityTypes.GLASS_FLUID_PIPE,
                 (pipe, direction) -> direction == null || pipe.canConnect(direction) ? pipe.getInsertable() : null);
 

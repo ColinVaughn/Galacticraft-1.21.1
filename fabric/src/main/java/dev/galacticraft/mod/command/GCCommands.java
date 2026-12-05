@@ -31,6 +31,7 @@ public class GCCommands {
         CommandRegistrationEvent.EVENT.register((dispatcher, registryAccess, environment) -> {
             DimensionTpCommand.register(dispatcher);
             DustStormCommand.register(dispatcher);
+            VolcanoCommand.register(dispatcher);
             MeteorShowerCommand.register(dispatcher);
 
             if (Galacticraft.CONFIG.enableGcHouston()) {

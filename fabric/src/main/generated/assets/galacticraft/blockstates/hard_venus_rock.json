@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/hard_venus_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/hard_venus_rock"
+      },
+      {
+        "model": "galacticraft:block/hard_venus_rock",
+        "y": 180
+      }
+    ]
   }
 }

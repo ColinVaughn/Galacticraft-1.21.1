@@ -72,18 +72,60 @@ public final class DestinationArrival {
 
     public static void returnParkedCargo(ServerPlayer player) {
         var stored = GCServerPlayer.get(player);
+        long fuel = foldParkedFuelIntoRocket(stored);
+        for (ItemStack stack : stored.getRocketStacks()) {
+            if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack.copy());
+        }
+        stored.getRocketStacks().clear();
+        stored.setFuel(fuel);
+    }
+
+    public static void dropParkedCargoAtStation(ServerPlayer player, BlockPos anchor) {
+        // GC4's parachest offset from the arrival point, over the landing bay.
+        Vec3 drop = Vec3.atLowerCornerWithOffset(anchor, 1.5, 27, 1.5);
+        if (!hasFloorBelow(player.serverLevel(), BlockPos.containing(drop))) {
+            returnParkedCargo(player);
+            return;
+        }
+        var stored = GCServerPlayer.get(player);
+        long fuel = foldParkedFuelIntoRocket(stored);
+        NonNullList<ItemStack> cargo = stored.getRocketStacks();
+        if (fuel > 0 || cargo.stream().anyMatch(stack -> !stack.isEmpty())) {
+            var chest = new ParachestEntity(GCEntityTypes.PARACHEST, player.serverLevel(), cargo, parachuteColor(player), fuel);
+            chest.setPos(drop);
+            if (!player.serverLevel().addFreshEntity(chest)) throw new IllegalStateException("Could not spawn station parachest");
+        }
+        cargo.clear();
+        stored.setFuel(0);
+    }
+
+    // A scan, not a heightmap: station heightmaps read empty over the structure's floor.
+    private static boolean hasFloorBelow(ServerLevel level, BlockPos from) {
+        for (BlockPos.MutableBlockPos pos = from.mutable(); pos.getY() >= level.getMinBuildHeight(); pos.move(0, -1, 0)) {
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    // Older saves park the fuel beside the rocket.
+    private static long foldParkedFuelIntoRocket(GCServerPlayer stored) {
         long fuel = stored.getFuel();
         for (ItemStack stack : stored.getRocketStacks()) {
-            if (stack.isEmpty()) continue;
-            // Older saves park the fuel separately.
             if (fuel > 0 && stack.is(GCItems.ROCKET) && !stack.has(GCDataComponents.ROCKET_FUEL)) {
                 stack.set(GCDataComponents.ROCKET_FUEL, fuel);
                 fuel = 0;
             }
-            player.getInventory().placeItemBackInInventory(stack.copy());
         }
-        stored.getRocketStacks().clear();
-        stored.setFuel(fuel);
+        return fuel;
+    }
+
+    private static DyeColor parachuteColor(ServerPlayer player) {
+        for (int slot = 0; slot < player.galacticraft$getGearInv().getContainerSize(); slot++) {
+            if (player.galacticraft$getGearInv().getItem(slot).getItem() instanceof ParachuteItem chute) {
+                return chute.getColor() != null ? chute.getColor() : DyeColor.WHITE;
+            }
+        }
+        return DyeColor.WHITE;
     }
 
     public static Entity spawn(ServerPlayer player, Vec3 position, NonNullList<ItemStack> cargo, long fuel) {

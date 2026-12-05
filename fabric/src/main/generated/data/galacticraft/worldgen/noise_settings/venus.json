@@ -48,7 +48,11 @@
       }
     },
     "lava": 0.0,
-    "ridges": "minecraft:overworld/ridges",
+    "ridges": {
+      "type": "minecraft:add",
+      "argument1": "minecraft:overworld/ridges",
+      "argument2": "galacticraft:venus/volcano_biome_signal"
+    },
     "temperature": {
       "type": "minecraft:shifted_noise",
       "noise": "minecraft:temperature",
@@ -199,7 +203,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "galacticraft:volcanic_rock"
+                              "Name": "galacticraft:scorched_venus_rock"
                             }
                           }
                         },
@@ -208,7 +212,42 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "max_threshold": 100.0,
-                            "min_threshold": 0.4,
+                            "min_threshold": 0.45,
+                            "noise": "galacticraft:venus/surface_patches"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "galacticraft:volcanic_rock"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "galacticraft:venus_flow_basalt"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "galacticraft:venus_caldera"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "max_threshold": 100.0,
+                            "min_threshold": 0.3,
                             "noise": "galacticraft:venus/surface_patches"
                           },
                           "then_run": {
@@ -221,7 +260,7 @@
                         {
                           "type": "minecraft:block",
                           "result_state": {
-                            "Name": "galacticraft:venus_flow_basalt"
+                            "Name": "galacticraft:fresh_volcanic_rock"
                           }
                         }
                       ]
@@ -424,6 +463,7 @@
                       "type": "minecraft:biome",
                       "biome_is": [
                         "galacticraft:venus_shield_volcano",
+                        "galacticraft:venus_caldera",
                         "galacticraft:venus_lava_channels"
                       ]
                     },

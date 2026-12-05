@@ -1,0 +1,14 @@
+{
+	"match": {
+		"items": [
+			"galacticraft:glowstone_torch",
+			"galacticraft:helion_nodules",
+			"galacticraft:helium_3_vent",
+			"galacticraft:mercury_crystal_cluster",
+			"galacticraft:cavernous_vines"
+		]
+	},
+	"luminance": {
+		"type": "block_self"
+	}
+}

@@ -49,6 +49,8 @@ public class GCParticleTypes {
     public static final SimpleParticleType LANDER_FLAME_PARTICLE = simple(Particle.LANDER_FLAME);
     public static final SimpleParticleType SPARK_PARTICLE = simple(Particle.SPARK);
     public static final SimpleParticleType SPLASH_VENUS = simple(Particle.SPLASH_VENUS);
+    public static final SimpleParticleType VOLCANIC_PLUME = PARTICLES.register(Particle.VOLCANIC_PLUME, new SimpleParticleType(true));
+    public static final SimpleParticleType VOLCANIC_EMBER = PARTICLES.register(Particle.VOLCANIC_EMBER, new SimpleParticleType(true));
 
     public static final ParticleType<LaunchSmokeParticleOption> LAUNCH_SMOKE_PARTICLE = PARTICLES.register(
             Particle.LAUNCH_SMOKE, complex(type -> LaunchSmokeParticleOption.CODEC, type -> LaunchSmokeParticleOption.STREAM_CODEC));

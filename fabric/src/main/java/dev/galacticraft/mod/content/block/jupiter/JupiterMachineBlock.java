@@ -36,17 +36,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiFunction;
 
-/**
- * A Jupiter MachineLib machine. The whole machine is drawn by its animated Blockbench model
- * ({@code JupiterMachineRenderer}) instead of MachineLib's cube, so the idle clip plays while it runs.
- */
 public class JupiterMachineBlock extends MachineBlock {
     private static final MapCodec<JupiterMachineBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Kind.CODEC.fieldOf("kind").forGetter(block -> block.kind), propertiesCodec()).apply(instance, (kind, properties) -> new JupiterMachineBlock(properties, kind)));
@@ -69,11 +64,6 @@ public class JupiterMachineBlock extends MachineBlock {
     @Override
     public @Nullable MachineBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return this.kind.factory.apply(pos, state);
-    }
-
-    @Override
-    public @NotNull RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override

@@ -49,11 +49,11 @@ public final class JupiterBlocks {
             .lightLevel(s -> s.getValue(StormheartPedestalBlock.PHASE) == StormheartPedestalBlock.Phase.IDLE ? 6 : 13)));
     public static final Block SURVEY_BEACON = machine("survey_beacon", "Survey Beacon", JupiterMachineBlock.Kind.SURVEY_BEACON, 6);
     public static final Block VEHICLE_DOCK = machine("vehicle_dock", "Vehicle Dock", JupiterMachineBlock.Kind.VEHICLE_DOCK, 3);
-    /** Installations drawn and animated entirely by their Blockbench models. */
     public static final List<Block> MACHINES = List.of(ATMOSPHERIC_COLLECTOR, CONDENSATE_SEPARATOR, LIGHTNING_GROUNDER, PRESSURE_STABILIZER,
             STORM_CAPACITOR, STORM_RELAY, STORMHEART_PEDESTAL, SURVEY_BEACON, VEHICLE_DOCK);
+    public static final List<Block> MODELED = List.of(STORM_RELAY, STORMHEART_PEDESTAL);
     private static Block machine(String id, String name, JupiterMachineBlock.Kind kind, int light) {
-        return add(id, name, new JupiterMachineBlock(metal(4).noOcclusion().lightLevel(s -> light), kind));
+        return add(id, name, new JupiterMachineBlock(metal(4).lightLevel(s -> light), kind));
     }
     private static Block stairs(String id, String name, Block base) {
         Block block = add(id, name, new StairBlock(base.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(base)));

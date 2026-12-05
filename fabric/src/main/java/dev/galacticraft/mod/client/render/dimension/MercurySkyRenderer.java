@@ -139,7 +139,7 @@ public class MercurySkyRenderer {
         }
 
         BufferBuilder buffer;
-        if (!ShaderPackCompat.isActive() && !SurfaceCelestialRenderer.available()) {
+        if (!ShaderPackCompat.ownsSkyDraws() && !SurfaceCelestialRenderer.available()) {
             float[] afloat = new float[4];
             poseStack.pushPose();
             poseStack.mulPose(Axis.YN.rotationDegrees(90.0F));
@@ -221,7 +221,7 @@ public class MercurySkyRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(-level.getTimeOfDay(partialTicks) * 360.0F));
         Matrix4f last2 = poseStack.last().pose();
         if (!SurfaceCelestialRenderer.render(context)) {
-            if (!ShaderPackCompat.isActive()) {
+            if (!ShaderPackCompat.ownsSkyDraws()) {
                 // Sun disk.
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
                 // Blanking quad hides stars behind the disk.

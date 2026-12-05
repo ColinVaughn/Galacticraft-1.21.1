@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/moon_rocky_regolith"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/moon_rocky_regolith"
+      },
+      {
+        "model": "galacticraft:block/moon_rocky_regolith",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/moon_rocky_regolith",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/moon_rocky_regolith",
+        "y": 270
+      }
+    ]
   }
 }

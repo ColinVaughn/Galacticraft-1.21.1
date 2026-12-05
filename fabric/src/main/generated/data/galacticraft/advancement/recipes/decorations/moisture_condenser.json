@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_oxygen_fan": {
+      "conditions": {
+        "items": [
+          {
+            "items": "galacticraft:oxygen_fan"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "galacticraft:moisture_condenser"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_oxygen_fan"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galacticraft:moisture_condenser"
+    ]
+  }
+}

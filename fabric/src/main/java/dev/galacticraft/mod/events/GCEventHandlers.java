@@ -23,6 +23,7 @@
 
 package dev.galacticraft.mod.events;
 
+import dev.galacticraft.impl.universe.position.config.SatelliteConfig;
 import dev.galacticraft.api.universe.celestialbody.CelestialBodyTags;
 import dev.galacticraft.api.event.CelestialEvents;
 import dev.galacticraft.api.registry.ExtinguishableBlockRegistry;
@@ -89,7 +90,10 @@ public class GCEventHandlers {
             ServerLevel destination = server.getLevel(landable.world(body.config()));
             ((CelestialTeleporter) landable.teleporter(body.config()).value()).onEnterAtmosphere(destination, player, body, fromBody);
             // Skipped if the teleporter refused the trip and left the player where they were.
-            if (player.level() == destination) DestinationArrival.returnParkedCargo(player);
+            if (player.level() == destination) {
+                if (body.config() instanceof SatelliteConfig station) DestinationArrival.dropParkedCargoAtStation(player, station.getStationPos());
+                else DestinationArrival.returnParkedCargo(player);
+            }
             CelestialEvents.AFTER_TRAVEL.invoker().afterTravel(player, body, fromBody);
         } else {
             player.connection.disconnect(Component.translatable(Translations.DimensionTp.INVALID_PACKET));
@@ -119,6 +123,9 @@ public class GCEventHandlers {
         level.galacticraft$getSealerManager().tick();
         MarsDustStormManager.tick(level);
         MercurySolarFlareManager.tick(level);
+        dev.galacticraft.mod.world.dimension.mercury.MercurySunManager.tick(level);
+        dev.galacticraft.mod.world.dimension.mercury.MercuryFauna.tick(level);
+        dev.galacticraft.mod.world.dimension.volcano.VenusVolcanoManager.tick(level);
         MeteorShowerManager.tick(level);
     }
 

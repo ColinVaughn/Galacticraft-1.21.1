@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "galacticraft:advanced_wafer"
+    },
+    "F": {
+      "item": "galacticraft:glass_fluid_pipe"
+    },
+    "T": {
+      "item": "galacticraft:medium_oxygen_tank"
+    },
+    "V": {
+      "item": "galacticraft:oxygen_vent"
+    },
+    "W": {
+      "item": "galacticraft:fluid_manipulator"
+    },
+    "X": {
+      "item": "galacticraft:compressed_bronze"
+    }
+  },
+  "pattern": [
+    "TVT",
+    "FWF",
+    "XAX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "galacticraft:water_electrolyzer"
+  }
+}

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/lightning_grounder"
+    "active=false": {
+      "model": "galacticraft:machine/lightning_grounder"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/lightning_grounder_active"
     }
   }
 }

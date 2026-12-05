@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mercury_scarp_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mercury_scarp_rock"
+      },
+      {
+        "model": "galacticraft:block/mercury_scarp_rock",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/mercury_scarp_rock",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/mercury_scarp_rock",
+        "y": 270
+      }
+    ]
   }
 }

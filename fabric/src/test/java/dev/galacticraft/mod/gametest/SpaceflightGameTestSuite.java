@@ -385,6 +385,63 @@ public class SpaceflightGameTestSuite implements GalacticraftGameTest {
         });
     }
 
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 600)
+    public void marsBalloonsLandTheirRiderUnhurt(GameTestHelper test) { riderLandsUnhurt(test, GCEntityTypes.LANDING_BALLOONS); }
+
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 600)
+    public void venusEntryPodLandsItsRiderUnhurt(GameTestHelper test) { riderLandsUnhurt(test, GCEntityTypes.VENUS_ENTRY_POD); }
+
+    @GameTest(template = EMPTY_STRUCTURE, skyAccess = true, timeoutTicks = 600)
+    public void asteroidEntryPodLandsItsRiderUnhurt(GameTestHelper test) { riderLandsUnhurt(test, GCEntityTypes.ENTRY_POD); }
+
+    private void riderLandsUnhurt(GameTestHelper test, net.minecraft.world.entity.EntityType<AutomaticLanderEntity> type) {
+        var level = test.getLevel();
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++)
+            test.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+        var ground = test.absolutePos(new net.minecraft.core.BlockPos(3, 0, 3));
+        ServerPlayer rider = makeSurvivalServerPlayer(test);
+        rider.moveTo(ground.getX() + .5, ground.getY() + 1, ground.getZ() + .5, 0, 0);
+        // Spawn protection (60 ticks) only wears off in an entity-ticking chunk. Never unforced.
+        level.setChunkForced(ground.getX() >> 4, ground.getZ() >> 4, true);
+        var lander = type.create(level);
+        var name = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        float[] deepestFall = {0};
+        int[] ticks = {0};
+        test.onEachTick(() -> {
+            if (++ticks[0] < 65) return;
+            if (ticks[0] == 65) {
+                lander.setPos(Vec3.atBottomCenterOf(ground.above(21)));
+                lander.startDescent();
+                level.addFreshEntity(lander);
+                rider.startRiding(lander, true);
+                return;
+            }
+            deepestFall[0] = Math.max(deepestFall[0], lander.fallDistance);
+            float health = rider.getHealth();
+            if (health < rider.getMaxHealth()) {
+                leave(test, lander, rider);
+                test.fail(name + " passed " + (rider.getMaxHealth() - health) + " damage to its rider after a "
+                        + deepestFall[0] + "-block fall" + (rider.isDeadOrDying() ? ", killing it" : ""));
+            }
+            boolean settled = lander.onGround() && deepestFall[0] > 10
+                    && (type != GCEntityTypes.LANDING_BALLOONS || lander.bounces() == 14);
+            if (!settled) return;
+            boolean seated = rider.getVehicle() == lander;
+            rider.causeFallDamage(deepestFall[0], 1.0F, rider.damageSources().fall());
+            boolean controlHurt = rider.getHealth() < rider.getMaxHealth();
+            leave(test, lander, rider);
+            if (!seated) test.fail(name + " threw its rider off before it settled");
+            else if (!controlHurt) test.fail("control: a " + deepestFall[0] + "-block fall did not hurt the rider, so the test proves nothing");
+            else test.succeed();
+        });
+    }
+
+    private static void leave(GameTestHelper test, net.minecraft.world.entity.Entity vehicle, ServerPlayer player) {
+        player.stopRiding();
+        vehicle.discard();
+        test.getLevel().getServer().getPlayerList().remove(player);
+    }
+
     private static void require(boolean condition, String message) {
         if (!condition) throw new IllegalStateException(message);
     }

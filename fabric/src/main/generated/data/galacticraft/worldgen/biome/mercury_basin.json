@@ -30,7 +30,9 @@
     [
       "galacticraft:mercury_lava_lake"
     ],
-    [],
+    [
+      "galacticraft:mercury_hollow"
+    ],
     [],
     [],
     [],

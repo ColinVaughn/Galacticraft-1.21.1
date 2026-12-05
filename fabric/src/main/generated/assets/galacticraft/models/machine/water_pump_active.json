@@ -1,0 +1,11 @@
+{
+  "data": {
+    "back": "galacticraft:block/machine_side",
+    "bottom": "galacticraft:block/water_pump_bottom",
+    "front": "galacticraft:block/water_pump_active",
+    "left": "galacticraft:block/machine_side",
+    "right": "galacticraft:block/machine_side"
+  },
+  "loader": "machinelib:machine",
+  "machinelib:type": "machine"
+}

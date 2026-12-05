@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "galacticraft:machine/water_pump"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/water_pump_active"
+    }
+  }
+}

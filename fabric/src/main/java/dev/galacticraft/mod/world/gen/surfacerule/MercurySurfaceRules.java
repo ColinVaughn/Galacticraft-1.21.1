@@ -40,6 +40,36 @@ public class MercurySurfaceRules {
     private static final SurfaceRules.RuleSource PLAINS_ROCK = block(GCBlocks.MERCURY_PLAINS_ROCK);
     private static final SurfaceRules.RuleSource IMPACT_BRECCIA = block(GCBlocks.MERCURY_IMPACT_BRECCIA);
     private static final SurfaceRules.RuleSource DARK_REGOLITH = block(GCBlocks.MERCURY_DARK_REGOLITH);
+    private static final SurfaceRules.RuleSource POLAR_ICE = block(GCBlocks.POLAR_ICE);
+
+    /*
+     * The landform biomes sit wherever the landform density put the ground, often far below the preliminary surface
+     * (a cold-trap floor is ~60 blocks down), so they are painted by biome rather than behind abovePreliminarySurface.
+     * The y floor keeps caves far below from picking up crater ice.
+     */
+    private static final SurfaceRules.RuleSource LANDFORM_SURFACE = SurfaceRules.sequence(
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Mercury.MERCURY_COLD_TRAP), SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(SurfaceRules.steep(), SCARP_ROCK),
+                            SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.MERCURY_SURFACE_PATCHES, -0.35, 100.0), POLAR_ICE),
+                            DARK_REGOLITH)),
+                    SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(SurfaceRules.steep(), SCARP_ROCK),
+                            SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.MERCURY_SURFACE_DETAIL, -0.2, 100.0), POLAR_ICE),
+                            DARK_REGOLITH)))),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Mercury.MERCURY_CALORIS_BASIN), SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(SurfaceRules.steep(), SCARP_ROCK),
+                            SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.MERCURY_SURFACE_PATCHES, 0.45, 100.0), DARK_REGOLITH),
+                            PLAINS_ROCK)),
+                    SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SUB_SURFACE_ROCK))),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(GCBiomes.Mercury.MERCURY_CHAOTIC_TERRAIN), SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(SurfaceRules.steep(), SCARP_ROCK),
+                            SurfaceRules.ifTrue(SurfaceRules.noiseCondition(GCNoiseData.MERCURY_SURFACE_DETAIL, 0.1, 100.0), ROCKY_REGOLITH),
+                            IMPACT_BRECCIA)),
+                    SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, IMPACT_BRECCIA)))
+    );
 
     // Impact-fragmented highlands, volcanic plains, and dark excavated material in patches.
     private static final SurfaceRules.RuleSource SURFACE_MATERIAL = SurfaceRules.sequence(
@@ -77,6 +107,7 @@ public class MercurySurfaceRules {
     public static @NotNull SurfaceRules.RuleSource createDefaultRule() {
         return SurfaceRules.sequence(
                 SurfaceRules.ifTrue(SurfaceRules.verticalGradient("bedrock_floor", VerticalAnchor.bottom(), VerticalAnchor.aboveBottom(5)), BEDROCK),
+                SurfaceRules.ifTrue(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(20), 0), LANDFORM_SURFACE),
                 SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), SURFACE_GENERATION)
         );
     }

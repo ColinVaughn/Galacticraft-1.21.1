@@ -1,0 +1,5 @@
+{
+  "type": "galacticraft:venus_volcanoes",
+  "mode": "carve",
+  "seed_noise": "galacticraft:venus/volcano_seed"
+}

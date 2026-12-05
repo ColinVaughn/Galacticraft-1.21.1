@@ -147,6 +147,9 @@ public final class GCNeoForgeClient {
         modBus.addListener(GCNeoForgeClient::registerScreens);
         modBus.addListener(GCNeoForgeClient::registerRenderers);
         modBus.addListener(GCNeoForgeClient::addRenderLayers);
+        if (ModList.get().isLoaded("create")) {
+            dev.galacticraft.neoforge.compat.create.CreateCompatClient.register(modBus);
+        }
         if (ModList.get().isLoaded("geckolib")) {
             // Before any renderer is built: GeckoLib collects layers as each one is constructed.
             dev.galacticraft.neoforge.compat.GeckoLibNeoForgeCompat.register();
@@ -188,7 +191,7 @@ public final class GCNeoForgeClient {
         };
         event.registerItem(extension, GCItems.ROCKET, GCItems.ASTRO_MINER, GCItems.CARGO_ROCKET, GCItems.BUGGY, GCBlocks.PARACHEST.asItem());
         event.registerItem(extension, GCBlocks.SHORT_RANGE_TELEPAD.asItem());
-        event.registerItem(extension, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.MACHINES.stream().map(net.minecraft.world.level.block.Block::asItem).toArray(net.minecraft.world.item.Item[]::new));
+        event.registerItem(extension, dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.MODELED.stream().map(net.minecraft.world.level.block.Block::asItem).toArray(net.minecraft.world.item.Item[]::new));
         event.registerItem(extension, dev.galacticraft.mod.content.item.RocketModuleItem.all().toArray(net.minecraft.world.item.Item[]::new));
         event.registerItem(extension, GCItems.FLAGS.colorMap().values().toArray(net.minecraft.world.item.Item[]::new));
     }
@@ -321,6 +324,7 @@ public final class GCNeoForgeClient {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), dev.galacticraft.mod.Constant.id("space_star"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR), GCRenderTypes::setSpaceStarShader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), dev.galacticraft.mod.Constant.id("space_galaxy"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION), GCRenderTypes::setSpaceGalaxyShader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), dev.galacticraft.mod.Constant.id("space_planet"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR), GCRenderTypes::setSpacePlanetShader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), dev.galacticraft.mod.Constant.id("sky_layer"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION), GCRenderTypes::setSkyLayerShader);
         } catch (java.io.IOException exception) {
             throw new IllegalStateException("Failed to load Galacticraft core shaders", exception);
         }
@@ -350,6 +354,8 @@ public final class GCNeoForgeClient {
         LanderOverlay.clientTick();
         ClientDustStorms.clientTick();
         ClientSolarFlares.clientTick();
+        dev.galacticraft.mod.client.render.dimension.volcano.ClientVolcanoes.clientTick();
+        dev.galacticraft.mod.client.telescope.TelescopeView.clientTick();
         ClientMeteorShowers.clientTick();
         SensorGlassesOverlay.clientTick(Minecraft.getInstance());
         var level = Minecraft.getInstance().level;
@@ -364,6 +370,7 @@ public final class GCNeoForgeClient {
         dev.galacticraft.mod.client.gui.overlay.JupiterPressureOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
         DustStormOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
         SolarFlareOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
+        dev.galacticraft.mod.client.gui.overlay.TelescopeOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
         SensorGlassesOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
         RocketOverlay.onHudRender(event.getGuiGraphics(), event.getPartialTick());
         GCKeyBinds.renderBurrowerMode(event.getGuiGraphics(), event.getPartialTick());
@@ -393,6 +400,9 @@ public final class GCNeoForgeClient {
         event.register(GCMenuTypes.REFINERY, RefineryScreen::new);
         event.<GasProcessingMenu<GasLiquefierBlockEntity>, GasProcessingScreen<GasLiquefierBlockEntity>>register(GCMenuTypes.GAS_LIQUEFIER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
         event.<GasProcessingMenu<MethaneSynthesizerBlockEntity>, GasProcessingScreen<MethaneSynthesizerBlockEntity>>register(GCMenuTypes.METHANE_SYNTHESIZER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
+        event.<GasProcessingMenu<dev.galacticraft.mod.content.block.entity.machine.WaterElectrolyzerBlockEntity>, GasProcessingScreen<dev.galacticraft.mod.content.block.entity.machine.WaterElectrolyzerBlockEntity>>register(GCMenuTypes.WATER_ELECTROLYZER, (menu, inventory, title) -> new GasProcessingScreen<>(menu, inventory, title));
+        event.register(GCMenuTypes.WATER_PUMP, dev.galacticraft.mod.client.gui.screen.ingame.WaterPumpScreen::new);
+        event.register(GCMenuTypes.MOISTURE_CONDENSER, dev.galacticraft.mod.client.gui.screen.ingame.MoistureCondenserScreen::new);
         event.register(GCMenuTypes.ELECTRIC_FURNACE, ElectricFurnaceScreen::new);
         event.register(GCMenuTypes.ELECTRIC_ARC_FURNACE, ElectricArcFurnaceScreen::new);
         event.register(GCMenuTypes.COMPRESSOR, CompressorScreen::new);
@@ -456,6 +466,7 @@ public final class GCNeoForgeClient {
         event.registerEntityRenderer(GCEntityTypes.GREY, GreyEntityRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.ARCH_GREY, GreyEntityRenderer::arch);
         event.registerEntityRenderer(GCEntityTypes.FALLING_METEOR, FallingMeteorRenderer::new);
+        event.registerEntityRenderer(GCEntityTypes.LAVA_BOMB, dev.galacticraft.mod.client.render.entity.LavaBombRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.BUBBLE, BubbleEntityRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.ROCKET, RocketEntityRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.LANDER, LanderEntityRenderer::new);
@@ -464,6 +475,9 @@ public final class GCNeoForgeClient {
         event.registerEntityRenderer(GCEntityTypes.VENUS_ENTRY_POD, dev.galacticraft.mod.client.render.entity.AutomaticLanderRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.BUGGY, BuggyRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.CLOUD_DIVER, dev.galacticraft.mod.client.render.entity.CloudDiverRenderer::new);
+        event.registerEntityRenderer(GCEntityTypes.DUSK_SKITTER, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "dusk_skitter", 1.0F, 0.5F));
+        event.registerEntityRenderer(GCEntityTypes.MAGMA_EEL, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "magma_eel", 1.0F, 0.0F));
+        event.registerEntityRenderer(GCEntityTypes.CALORIS_SENTINEL, context -> new dev.galacticraft.mod.client.render.entity.MercuryCreatureRenderer<>(context, "caloris_sentinel", 1.0F, 1.4F));
         event.registerEntityRenderer(GCEntityTypes.CLOUD_RAY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "cloud_ray", "idle", 1.0F, 0.0F, 0.8F));
         event.registerEntityRenderer(GCEntityTypes.STATIC_JELLY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "static_jelly", "idle", 1.0F, 0.45F, 0.4F));
         event.registerEntityRenderer(GCEntityTypes.SALVAGE_DRONE, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "salvage_drone", "idle", 1.0F, 0.0F, 0.4F));
@@ -491,10 +505,8 @@ public final class GCNeoForgeClient {
         event.registerBlockEntityRenderer(GCBlockEntityTypes.ROCKET_WORKBENCH, RocketWorkbenchBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(GCBlockEntityTypes.ASTRO_MINER_BASE, AstroMinerBaseBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(GCBlockEntityTypes.RADAR, RadarBlockEntityRenderer::new);
-        for (var type : GCBlockEntityTypes.JUPITER_MACHINES) {
-            @SuppressWarnings("unchecked") var machine = (net.minecraft.world.level.block.entity.BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>) type;
-            if (type != GCBlockEntityTypes.VEHICLE_DOCK) event.registerBlockEntityRenderer(machine, dev.galacticraft.mod.client.render.block.entity.JupiterMachineRenderer::new);
-        }
+        event.registerBlockEntityRenderer(GCBlockEntityTypes.STORM_RELAY, dev.galacticraft.mod.client.render.block.entity.JupiterMachineRenderer::new);
+        event.registerBlockEntityRenderer(GCBlockEntityTypes.STORMHEART_PEDESTAL, dev.galacticraft.mod.client.render.block.entity.JupiterMachineRenderer::new);
         event.registerBlockEntityRenderer(GCBlockEntityTypes.VEHICLE_DOCK, dev.galacticraft.mod.client.render.block.entity.VehicleDockRenderer::new);
         event.registerBlockEntityRenderer(GCBlockEntityTypes.CANNON, CannonBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(GCBlockEntityTypes.FLAG, FlagBlockEntityRenderer::new);
@@ -537,6 +549,8 @@ public final class GCNeoForgeClient {
         event.registerSpriteSet(GCParticleTypes.ACID_VAPOR_PARTICLE, AcidVaporParticle.Provider::new);
         event.registerSpriteSet(GCParticleTypes.ACID_EXHAUST, AcidExhaustParticle.Provider::new);
         event.registerSpriteSet(GCParticleTypes.SPLASH_VENUS, SplashParticle.Provider::new);
+        event.registerSpriteSet(GCParticleTypes.VOLCANIC_PLUME, dev.galacticraft.mod.client.particle.VolcanicPlumeParticle.Provider::new);
+        event.registerSpriteSet(GCParticleTypes.VOLCANIC_EMBER, dev.galacticraft.mod.client.particle.VolcanicEmberParticle.Provider::new);
     }
 
     private GCNeoForgeClient() {}

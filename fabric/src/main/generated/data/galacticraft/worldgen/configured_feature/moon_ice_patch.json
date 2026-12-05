@@ -11,7 +11,7 @@
       "fallback": {
         "type": "minecraft:simple_state_provider",
         "state": {
-          "Name": "minecraft:packed_ice"
+          "Name": "galacticraft:moon_icy_regolith"
         }
       },
       "rules": []
@@ -28,8 +28,7 @@
         "galacticraft:moon_anorthosite",
         "galacticraft:moon_impact_breccia",
         "galacticraft:dense_ice",
-        "minecraft:packed_ice",
-        "minecraft:ice"
+        "galacticraft:moon_icy_regolith"
       ]
     }
   }

@@ -1,0 +1,541 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "galacticraft:block/surge_arrestor_base_side",
+    "base": "galacticraft:block/surge_arrestor_base",
+    "side": "galacticraft:block/surge_arrestor_base_side",
+    "rod": "galacticraft:block/surge_arrestor_rod"
+  },
+  "elements": [
+    {
+      "name": "base_plate",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "south": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#base"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#base",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "collar",
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        4.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            13,
+            9,
+            14.5
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            3,
+            13,
+            9,
+            14.5
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            3,
+            13,
+            9,
+            14.5
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            3,
+            13,
+            9,
+            14.5
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "name": "rod",
+      "from": [
+        7,
+        4.5,
+        7
+      ],
+      "to": [
+        9,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            2,
+            11.5
+          ],
+          "texture": "#rod"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            4,
+            11.5
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            4,
+            11.5
+          ],
+          "texture": "#rod"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            2,
+            11.5
+          ],
+          "texture": "#rod"
+        },
+        "up": {
+          "uv": [
+            0,
+            6,
+            2,
+            8
+          ],
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "name": "rod_tip",
+      "from": [
+        7.5,
+        14,
+        7.5
+      ],
+      "to": [
+        8.5,
+        15.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            1.5
+          ],
+          "texture": "#rod"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            3,
+            1.5
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            3,
+            1.5
+          ],
+          "texture": "#rod"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1.5
+          ],
+          "texture": "#rod"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "name": "lower_insulator",
+      "from": [
+        5,
+        6.5,
+        5
+      ],
+      "to": [
+        11,
+        7.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            7,
+            12,
+            8
+          ],
+          "texture": "#rod"
+        },
+        "east": {
+          "uv": [
+            6,
+            7,
+            12,
+            8
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            6,
+            7,
+            12,
+            8
+          ],
+          "texture": "#rod"
+        },
+        "west": {
+          "uv": [
+            6,
+            7,
+            12,
+            8
+          ],
+          "texture": "#rod"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            12,
+            6
+          ],
+          "texture": "#rod"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            12,
+            6
+          ],
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "name": "upper_insulator",
+      "from": [
+        5.5,
+        10,
+        5.5
+      ],
+      "to": [
+        10.5,
+        11,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            8,
+            11,
+            9
+          ],
+          "texture": "#rod"
+        },
+        "east": {
+          "uv": [
+            6,
+            8,
+            11,
+            9
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            6,
+            8,
+            11,
+            9
+          ],
+          "texture": "#rod"
+        },
+        "west": {
+          "uv": [
+            6,
+            8,
+            11,
+            9
+          ],
+          "texture": "#rod"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            0.5,
+            11.5,
+            5.5
+          ],
+          "texture": "#rod"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            0.5,
+            11.5,
+            5.5
+          ],
+          "texture": "#rod"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}

@@ -69,6 +69,9 @@ public class GCBlockEntityTypes {
     public static final BlockEntityType<ElectricArcFurnaceBlockEntity> ELECTRIC_ARC_FURNACE = register(Constant.Block.ELECTRIC_ARC_FURNACE, ElectricArcFurnaceBlockEntity::new, GCBlocks.ELECTRIC_ARC_FURNACE);
     public static final BlockEntityType<GasLiquefierBlockEntity> GAS_LIQUEFIER = register(Constant.Block.GAS_LIQUEFIER, GasLiquefierBlockEntity::new, GCBlocks.GAS_LIQUEFIER);
     public static final BlockEntityType<MethaneSynthesizerBlockEntity> METHANE_SYNTHESIZER = register(Constant.Block.METHANE_SYNTHESIZIER, MethaneSynthesizerBlockEntity::new, GCBlocks.METHANE_SYNTHESIZER);
+    public static final BlockEntityType<WaterElectrolyzerBlockEntity> WATER_ELECTROLYZER = register(Constant.Block.WATER_ELECTROLYZER, WaterElectrolyzerBlockEntity::new, GCBlocks.WATER_ELECTROLYZER);
+    public static final BlockEntityType<WaterPumpBlockEntity> WATER_PUMP = register(Constant.Block.WATER_PUMP, WaterPumpBlockEntity::new, GCBlocks.WATER_PUMP);
+    public static final BlockEntityType<MoistureCondenserBlockEntity> MOISTURE_CONDENSER = register(Constant.Block.MOISTURE_CONDENSER, MoistureCondenserBlockEntity::new, GCBlocks.MOISTURE_CONDENSER);
     public static final BlockEntityType<RefineryBlockEntity> REFINERY = register(Constant.Block.REFINERY, RefineryBlockEntity::new, GCBlocks.REFINERY);
     public static final BlockEntityType<FoodCannerBlockEntity> FOOD_CANNER = register(Constant.Block.FOOD_CANNER, FoodCannerBlockEntity::new, GCBlocks.FOOD_CANNER);
 
@@ -124,7 +127,6 @@ public class GCBlockEntityTypes {
     public static final BlockEntityType<PressureStabilizerBlockEntity> PRESSURE_STABILIZER = register("pressure_stabilizer", PressureStabilizerBlockEntity::new, JupiterBlocks.PRESSURE_STABILIZER);
     public static final BlockEntityType<StormRelayBlockEntity> STORM_RELAY = register("storm_relay", StormRelayBlockEntity::new, JupiterBlocks.STORM_RELAY);
     public static final BlockEntityType<StormheartPedestalBlockEntity> STORMHEART_PEDESTAL = register("stormheart_pedestal", StormheartPedestalBlockEntity::new, JupiterBlocks.STORMHEART_PEDESTAL);
-    /** Every Jupiter block entity drawn by {@code JupiterMachineRenderer}. */
     public static final java.util.List<BlockEntityType<?>> JUPITER_MACHINES = java.util.List.of(ATMOSPHERIC_COLLECTOR, CONDENSATE_SEPARATOR, VEHICLE_DOCK,
             SURVEY_BEACON, STORM_CAPACITOR, LIGHTNING_GROUNDER, PRESSURE_STABILIZER, STORM_RELAY, STORMHEART_PEDESTAL);
 

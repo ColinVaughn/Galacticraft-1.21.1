@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/pressure_stabilizer"
+    "active=false": {
+      "model": "galacticraft:machine/pressure_stabilizer"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/pressure_stabilizer_active"
     }
   }
 }

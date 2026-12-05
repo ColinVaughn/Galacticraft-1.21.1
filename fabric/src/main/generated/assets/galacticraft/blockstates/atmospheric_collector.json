@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/atmospheric_collector"
+    "active=false": {
+      "model": "galacticraft:machine/atmospheric_collector"
+    },
+    "active=true": {
+      "model": "galacticraft:machine/atmospheric_collector_active"
     }
   }
 }

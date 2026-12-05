@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "galacticraft:block/moon_rocky_regolith",
+    "side": "galacticraft:block/moon_icy_regolith_side",
+    "top": "galacticraft:block/moon_icy_regolith_top"
+  }
+}

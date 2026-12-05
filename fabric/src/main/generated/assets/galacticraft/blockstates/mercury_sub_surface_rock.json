@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/mercury_sub_surface_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/mercury_sub_surface_rock"
+      },
+      {
+        "model": "galacticraft:block/mercury_sub_surface_rock",
+        "y": 180
+      }
+    ]
   }
 }

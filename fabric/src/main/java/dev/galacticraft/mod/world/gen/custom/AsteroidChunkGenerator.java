@@ -22,6 +22,7 @@
 
 package dev.galacticraft.mod.world.gen.custom;
 
+import dev.galacticraft.mod.compat.CompatBlocks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -197,6 +198,8 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
         this.coreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.METEORIC_IRON_BLOCK, 2, 0.13));
         //Diamond ore - has no config to disable
         this.coreHandler.addBlock(new SpecialAsteroidBlock(Blocks.DIAMOND_ORE, 1, 0.1));
+        Block skyStone = CompatBlocks.skyStone();
+        if (skyStone != null) this.coreHandler.addBlock(new SpecialAsteroidBlock(skyStone, 2, 0.15));
 
         this.shellHandler = new SpecialAsteroidBlockHandler();
         this.shellHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.ASTEROID_ROCK, 1, 0.15));
@@ -215,6 +218,7 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
         this.metallicCoreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.ILMENITE_ORE, 4, 0.18));
         this.metallicCoreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.RAW_METEORIC_IRON_BLOCK, 2, 0.13));
         this.metallicCoreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.ASTEROID_SILICON_ORE, 1, 0.15));
+        if (skyStone != null) this.metallicCoreHandler.addBlock(new SpecialAsteroidBlock(skyStone, 2, 0.13));
 
         this.frozenCoreHandler = new SpecialAsteroidBlockHandler();
         this.frozenCoreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.DENSE_ICE, 8, 0.35));

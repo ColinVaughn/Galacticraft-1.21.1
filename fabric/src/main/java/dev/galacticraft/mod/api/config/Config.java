@@ -149,6 +149,18 @@ public interface Config {
 
     float dustStormSolarPenalty();
 
+    boolean volcanoEruptionsEnabled();
+
+    boolean telescopeRequiredForTravel();
+
+    /** Multiplies the dormant gap between Venus eruptions (0.25 = four times as often). */
+    float volcanoIntervalScale();
+
+    /** Also gated by the mobGriefing rule. */
+    boolean volcanoBlockDamage();
+
+    boolean volcanoCameraShake();
+
     boolean solarFlaresEnabled();
 
     int solarFlareMeanInterval();

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=x": { "model": "galacticraft:block/kinetic_generator", "x": 90, "y": 90 },
+    "axis=y": { "model": "galacticraft:block/kinetic_generator" },
+    "axis=z": { "model": "galacticraft:block/kinetic_generator", "x": 90 }
+  }
+}

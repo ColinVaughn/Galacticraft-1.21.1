@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/volcanic_rock"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/volcanic_rock"
+      },
+      {
+        "model": "galacticraft:block/volcanic_rock",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/volcanic_rock",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/volcanic_rock",
+        "y": 270
+      }
+    ]
   }
 }

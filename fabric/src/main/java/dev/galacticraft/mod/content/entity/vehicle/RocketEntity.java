@@ -1342,6 +1342,7 @@ public class RocketEntity extends AdvancedVehicle implements Rocket, IgnoreShift
             crew.closeContainer();
         }
         crew.galacticraft$openCelestialScreen(this.getRocketData());
+        dev.galacticraft.mod.content.TelescopeTravelGate.sync(crew);
         NetworkManager.sendToPlayer(crew, new OpenCelestialScreenPayload(this.getRocketData(), this.level().galacticraft$getCelestialBody()));
     }
 
@@ -1360,6 +1361,7 @@ public class RocketEntity extends AdvancedVehicle implements Rocket, IgnoreShift
         RocketData d = this.getRocketData();
 
         serverPlayer.galacticraft$openCelestialScreen(d);
+        dev.galacticraft.mod.content.TelescopeTravelGate.sync(serverPlayer);
         NetworkManager.sendToPlayer(serverPlayer, new OpenCelestialScreenPayload(this.getRocketData(), this.level().galacticraft$getCelestialBody()));
 
         remove(RemovalReason.UNLOADED_WITH_PLAYER);

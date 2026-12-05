@@ -119,6 +119,7 @@ public final class MercurySolarFlareManager {
         BlockPos eyePos = player.blockPosition().relative(Direction.UP, (int) Math.floor(player.getEyeHeight(player.getPose())));
         // A sealed, breathable space (base or sealer bubble) keeps the flare out entirely.
         if (level.isBreathable(eyePos)) return;
+        if (!level.canSeeSky(eyePos) || level.getBiome(eyePos).is(dev.galacticraft.mod.world.biome.GCBiomes.Mercury.MERCURY_COLD_TRAP)) return;
 
         boolean glasses = player.getItemBySlot(EquipmentSlot.HEAD).is(GCItemTags.SENSOR_GLASSES);
 

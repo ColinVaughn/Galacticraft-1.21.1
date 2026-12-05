@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_polar_ice": {
+      "conditions": {
+        "items": [
+          {
+            "items": "galacticraft:polar_ice"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "galacticraft:heat_sink"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_polar_ice"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galacticraft:heat_sink"
+    ]
+  }
+}

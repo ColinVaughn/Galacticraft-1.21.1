@@ -1,3 +1,11 @@
 {
-  "parent": "galacticraft:block/survey_beacon"
+  "data": {
+    "back": "galacticraft:block/machine_side",
+    "front": "galacticraft:block/survey_beacon",
+    "left": "galacticraft:block/machine_side",
+    "right": "galacticraft:block/machine_side",
+    "top": "galacticraft:block/survey_beacon_top"
+  },
+  "loader": "machinelib:machine",
+  "machinelib:type": "machine"
 }

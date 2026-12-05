@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "galacticraft:block/pumice"
-    }
+    "": [
+      {
+        "model": "galacticraft:block/pumice"
+      },
+      {
+        "model": "galacticraft:block/pumice",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/pumice",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/pumice",
+        "y": 270
+      }
+    ]
   }
 }

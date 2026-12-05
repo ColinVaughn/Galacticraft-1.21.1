@@ -7,6 +7,7 @@ import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.content.GCFluids;
 import dev.galacticraft.mod.content.block.entity.machine.GasLiquefierBlockEntity;
 import dev.galacticraft.mod.content.block.entity.machine.GasProcessingBlockEntity;
+import dev.galacticraft.mod.content.block.entity.machine.WaterElectrolyzerBlockEntity;
 import dev.galacticraft.mod.screen.GasProcessingMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -20,15 +21,24 @@ import java.util.ArrayList;
 public class GasProcessingScreen<M extends GasProcessingBlockEntity> extends MachineScreen<M, GasProcessingMenu<M>> {
     private static final ResourceLocation GASES = Constant.id("textures/gui/gases_methane_oxygen_nitrogen.png");
     private final ResourceLocation background;
+    private static final int ELECTROLYZER_STRIP_V = 48;
     private final boolean synthesizer;
+    private final boolean electrolyzer;
     private Button toggle;
 
     public GasProcessingScreen(GasProcessingMenu<M> menu, Inventory inventory, Component title) {
-        super(menu, title, Constant.id("textures/gui/" + (menu.be instanceof GasLiquefierBlockEntity ? "gas_liquefier" : "methane_synthesizer") + ".png"));
-        synthesizer = !(menu.be instanceof GasLiquefierBlockEntity);
-        background = Constant.id("textures/gui/" + (synthesizer ? "methane_synthesizer" : "gas_liquefier") + ".png");
+        super(menu, title, texture(menu.be));
+        synthesizer = !(menu.be instanceof GasLiquefierBlockEntity) && !(menu.be instanceof WaterElectrolyzerBlockEntity);
+        electrolyzer = menu.be instanceof WaterElectrolyzerBlockEntity;
+        background = texture(menu.be);
         imageHeight = 168;
         capacitorHeight = 0;
+    }
+
+    private static ResourceLocation texture(GasProcessingBlockEntity machine) {
+        String name = machine instanceof GasLiquefierBlockEntity ? "gas_liquefier"
+                : machine instanceof WaterElectrolyzerBlockEntity ? "water_electrolyzer" : "methane_synthesizer";
+        return Constant.id("textures/gui/" + name + ".png");
     }
 
     @Override
@@ -51,7 +61,10 @@ public class GasProcessingScreen<M extends GasProcessingBlockEntity> extends Mac
         for (var tank : menu.tanks) {
             Fluid fluid = tank.getFluid();
             int amount = (int) (tank.getAmount() * tank.getHeight() / tank.getCapacity());
-            if (amount > 0) {
+            if (amount > 0 && electrolyzer) {
+                graphics.blit(background, leftPos + tank.getX(), topPos + tank.getY() + tank.getHeight() - amount,
+                        176 + tank.getIndex() * 17, ELECTROLYZER_STRIP_V + 38 - amount, 16, amount);
+            } else if (amount > 0) {
                 int column = synthesizer ? (tank.getIndex() == 0 ? 1 : 2) : gasColumn(fluid);
                 ResourceLocation texture = fluid == GCFluids.FUEL ? background : GASES;
                 int u = fluid == GCFluids.FUEL ? 192 : 1 + column * 17;
@@ -90,7 +103,14 @@ public class GasProcessingScreen<M extends GasProcessingBlockEntity> extends Mac
     protected void drawTitle(GuiGraphics graphics) {
         // GC4 places the machine title between the input and output slots.
         graphics.drawString(font, title, synthesizer ? 50 : 28, 5, 0x404040, false);
-        graphics.drawString(font, menu.state.getStatusText(menu.redstoneMode), synthesizer ? 72 : 56, 58, 0x404040, false);
+        // Between the charge slot and the first output tank.
+        int left = synthesizer ? 72 : 53, right = synthesizer ? 152 : 131;
+        var lines = font.split(menu.state.getStatusText(menu.redstoneMode), right - left);
+        int y = 59 - lines.size() * font.lineHeight / 2;
+        for (var line : lines) {
+            graphics.drawString(font, line, (left + right - font.width(line)) / 2, y, 0x404040, false);
+            y += font.lineHeight;
+        }
         graphics.drawString(font, Component.translatable("container.inventory"), 8, 75, 0x404040, false);
     }
 }

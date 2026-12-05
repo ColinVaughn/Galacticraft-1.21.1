@@ -46,6 +46,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.client.render.dimension.OverworldRenderer;
 import dev.galacticraft.mod.client.render.ShaderPackCompat;
+import dev.galacticraft.mod.client.render.ShaderPackSkyLayer;
 import dev.galacticraft.mod.content.entity.vehicle.RocketEntity;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -128,8 +129,11 @@ public class LevelRendererMixin implements SpaceflightTerrainAccess {
     private void galacticraft$skipCoveredSky(LevelRenderer renderer, Matrix4f view, Matrix4f projection,
             float delta, Camera camera, boolean fog, Runnable fogCallback, Operation<Void> original) {
         if (!SpaceflightTransition.coversWorld()) {
-            original.call(renderer, view, projection, delta, camera, fog, fogCallback);
-            if (!fog) dev.galacticraft.mod.client.render.dimension.PlanetSurfaceRenderer.render(level, view, camera, delta);
+            ShaderPackSkyLayer.frame(() -> {
+                original.call(renderer, view, projection, delta, camera, fog, fogCallback);
+                if (!fog) dev.galacticraft.mod.client.render.dimension.PlanetSurfaceRenderer.render(level, view, camera, delta);
+                if (!fog) dev.galacticraft.mod.client.render.dimension.SurfaceCelestialRenderer.renderEarthPlanets(level, view, camera, delta);
+            });
         }
     }
 
@@ -197,14 +201,18 @@ public class LevelRendererMixin implements SpaceflightTerrainAccess {
     @Inject(method = "renderSky", at = @At("HEAD"), cancellable = true)
     public void gc$renderSky(Matrix4f matrix4f, Matrix4f projectionMatrix, float tickDelta, Camera camera, boolean thickFog, Runnable fogCallback, CallbackInfo ci) {
         Player player = Minecraft.getInstance().player;
-        if (player != null && !ShaderPackCompat.isActive() && player.getVehicle() instanceof RocketEntity && player.getVehicle().getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT && player.level().dimension() == Level.OVERWORLD) {
-            this.worldRenderer.renderOverworldSky(player, matrix4f, projectionMatrix, tickDelta, camera, thickFog, fogCallback);
+        if (player != null && player.getVehicle() instanceof RocketEntity && player.getVehicle().getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT && player.level().dimension() == Level.OVERWORLD) {
+            ShaderPackSkyLayer.sky(() -> this.worldRenderer.renderOverworldSky(player, matrix4f, projectionMatrix, tickDelta, camera, thickFog, fogCallback));
             ci.cancel();
         }
     }
 
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
     public void gc$preventCloudRendering(PoseStack matrices, Matrix4f matrix4f, Matrix4f matrix4f2, float tickDelta, double cameraX, double cameraY, double cameraZ, CallbackInfo ci) {
+        if (dev.galacticraft.mod.client.telescope.TelescopeView.isActive()) {
+            ci.cancel();
+            return;
+        }
         Player player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof RocketEntity && player.getVehicle().getY() > Constant.CLOUD_HEIGHT) {
             // Have clouds slowly fade out

@@ -34,8 +34,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfi
 public class GCFeatures {
     public static final Feature<NoneFeatureConfiguration> VAPOR_SPOUT = new VaporSpoutFeature();
     public static final Feature<BlockStateConfiguration> MARS_BOULDER = new PlanetBoulderFeature(GCBlockTags.MARS_CARVER_REPLACEABLES);
+    public static final Feature<BlockStateConfiguration> MARS_ICE_SPIRE = new IceSpireFeature(GCBlockTags.MARS_CARVER_REPLACEABLES);
     public static final Feature<BlockStateConfiguration> MOON_BOULDER = new PlanetBoulderFeature(GCBlockTags.MOON_CRATER_CARVER_REPLACEABLES);
-    public static final Feature<NoneFeatureConfiguration> VOLCANO = new VolcanoFeature(NoneFeatureConfiguration.CODEC);
+    public static final Feature<NoneFeatureConfiguration> VOLCANO_DETAIL = new VolcanoDetailFeature(NoneFeatureConfiguration.CODEC);
+    public static final Feature<NoneFeatureConfiguration> MERCURY_HOLLOW = new MercuryHollowFeature(NoneFeatureConfiguration.CODEC);
+    public static final Feature<NoneFeatureConfiguration> CALORIS_VAULT = new CalorisVaultFeature(NoneFeatureConfiguration.CODEC);
     public static final Feature<NoneFeatureConfiguration> OLIVINE_SPIRE = new OlivineSpireFeature(NoneFeatureConfiguration.CODEC);
     public static final Feature<NoneFeatureConfiguration> CHEESE_TREE = new CheeseTreeFeature(NoneFeatureConfiguration.CODEC);
     public static final Feature<NoneFeatureConfiguration> LUNAR_CAVE_LANDMARK = new LunarCaveLandmarkFeature(NoneFeatureConfiguration.CODEC);
@@ -66,8 +69,11 @@ public class GCFeatures {
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("moon_burrower_den"), MOON_BURROWER_DEN);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("moon_cave_decorations"), MOON_CAVE_DECORATIONS);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("mars_boulder"), MARS_BOULDER);
+        Registry.register(BuiltInRegistries.FEATURE, Constant.id("mars_ice_spire"), MARS_ICE_SPIRE);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("moon_boulder"), MOON_BOULDER);
-        Registry.register(BuiltInRegistries.FEATURE, Constant.id("volcano"), VOLCANO);
+        Registry.register(BuiltInRegistries.FEATURE, Constant.id("volcano_detail"), VOLCANO_DETAIL);
+        Registry.register(BuiltInRegistries.FEATURE, Constant.id("mercury_hollow"), MERCURY_HOLLOW);
+        Registry.register(BuiltInRegistries.FEATURE, Constant.id("caloris_vault"), CALORIS_VAULT);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("olivine_spire"), OLIVINE_SPIRE);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("cheese_tree"), CHEESE_TREE);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("lunar_cave_landmark"), LUNAR_CAVE_LANDMARK);
