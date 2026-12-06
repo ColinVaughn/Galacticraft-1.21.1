@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.4.23 - 2026-12-05
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Fixes
+
+- Machines open again on servers that also run Item Blacklist, or another mod that looks up a block's item on the server. Before, clicking a machine did nothing.
+
 ## 5.4.22 - 2026-12-05
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
