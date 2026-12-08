@@ -87,7 +87,7 @@ class JupiterCloudShaderTest {
                 march(march, source, clouds, viewProjection, 250);
                 assertTrue(maxAlpha(clouds.read()) < 0.00001F, "Empty atmosphere became opaque cloud");
                 copy(copy, source, result);
-                combine(composite, source, clouds, result);
+                combine(composite, source, clouds, result, viewProjection);
                 assertArrayEquals(color, result.read(), 0.00001F, "Empty volume must preserve scene color");
 
                 for (int z = 0; z < 256; z++) for (int y = 220; y < 228; y++) for (int x = 0; x < 256; x++) {
@@ -117,7 +117,7 @@ class JupiterCloudShaderTest {
                 assertArrayEquals(bank, clouds.read(), 0.002F, "Detail wind jumps at its time wrap");
                 glUniform1f(glGetUniformLocation(march, "CloudTime"), 0);
                 copy(copy, source, result);
-                combine(composite, source, clouds, result);
+                combine(composite, source, clouds, result, viewProjection);
                 assertFalse(Arrays.equals(color, result.read()), "Clouds did not composite into the scene");
 
                 for (int z = 120; z <= 136; z++) for (int y = 220; y < 228; y++) for (int x = 120; x <= 136; x++) {
@@ -128,8 +128,7 @@ class JupiterCloudShaderTest {
                 float[] excavated = clouds.read();
                 assertTrue(excavated[(8 * 24 + 12) * 4 + 3] < 0.01F, "Mined passage remains a ghost cloud");
 
-                Vector4f foreground = new Vector4f(0, -5, 0, 1).mul(viewProjection);
-                float foregroundDepth = foreground.z / foreground.w * 0.5F + 0.5F;
+                float foregroundDepth = depthBelow(viewProjection, 5);
                 for (int y = 0; y < 64; y++) for (int x = 64; x < 96; x++) {
                     int p = y * 96 + x;
                     depths[p] = foregroundDepth;
@@ -138,7 +137,7 @@ class JupiterCloudShaderTest {
                 source.write(color, depths);
                 march(march, source, clouds, viewProjection, 250);
                 copy(copy, source, result);
-                combine(composite, source, clouds, result);
+                combine(composite, source, clouds, result, viewProjection);
                 float[] actual = result.read();
                 for (int y = 0; y < 64; y++) for (int x = 68; x < 96; x++) {
                     int p = (y * 96 + x) * 4;
@@ -149,6 +148,43 @@ class JupiterCloudShaderTest {
                 glReadPixels(0, 0, 96, 64, GL_DEPTH_COMPONENT, GL_FLOAT, actualDepth);
                 assertArrayEquals(depths, actualDepth, 0.000001F, "Cloud composite damaged scene depth");
                 for (float value : actual) assertTrue(Float.isFinite(value));
+
+                // Thin cluster detail that falls between the quarter-resolution samples (pixels 2 mod 4).
+                for (int z = 120; z <= 136; z++) for (int y = 220; y < 228; y++) for (int x = 120; x <= 136; x++) {
+                    voxels.put(JupiterCloudRenderer.atlasY(y, z) * JupiterCloudRenderer.ATLAS_WIDTH + JupiterCloudRenderer.atlasX(x, z), (byte) 255);
+                }
+                upload(volume, voxels);
+                // Linear, as in JupiterCloudRenderer.
+                glActiveTexture(GL_TEXTURE7); glBindTexture(GL_TEXTURE_2D, clouds.color);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                float buried = depthBelow(viewProjection, 26), clear = depthBelow(viewProjection, 12);
+                Arrays.fill(depths, 1);
+                for (int p = 0; p < depths.length; p++) {
+                    color[p * 4] = 0.10F; color[p * 4 + 1] = 0.16F; color[p * 4 + 2] = 0.24F;
+                }
+                for (int y = 8; y < 20; y += 4) for (int x = 8; x < 88; x += 4) {
+                    depths[y * 96 + x] = x < 48 ? buried : clear;
+                    color[(y * 96 + x) * 4] = 0.95F;
+                }
+                for (int y = 32; y < 40; y++) for (int x = 40; x < 48; x++) {
+                    if (x == 45 && y == 37) continue;
+                    depths[y * 96 + x] = clear;
+                    color[(y * 96 + x) * 4] = 0.30F;
+                }
+                source.write(color, depths);
+                march(march, source, clouds, viewProjection, 250);
+                copy(copy, source, result);
+                combine(composite, source, clouds, result, viewProjection);
+                actual = result.read();
+                int open = (46 * 96 + 45) * 4;
+                assertEquals(actual[open], actual[(37 * 96 + 45) * 4], 0.05F, "Gap in a cluster left a hole in the cloud");
+                assertEquals(actual[open], actual[(36 * 96 + 48) * 4], 0.05F, "Cloud beside a cluster thinned into a box outline");
+                for (int y = 8; y < 20; y += 4) for (int x = 8; x < 88; x += 4) {
+                    int p = (y * 96 + x) * 4;
+                    if (x < 48) assertEquals(actual[p + 4], actual[p], 0.05F, "Crystal buried in cloud shows through at " + x + "," + y);
+                    else assertEquals(color[p], actual[p], 0.00001F, "Crystal above the cloud was fogged at " + x + "," + y);
+                }
 
                 if ("1".equals(System.getenv("GC_SHADER_BENCHMARK"))) {
                     for (int[] size : new int[][]{{1920, 1080}, {2560, 1440}}) {
@@ -168,7 +204,7 @@ class JupiterCloudShaderTest {
                             float cameraY = grazing ? 229 : 250;
                             if (w == 1920 && !grazing) {
                                 ShaderBenchmark.measure("jupiter-phase-ray-1080", () -> { }, () -> march(march, full, low, vp, cameraY));
-                                ShaderBenchmark.measure("jupiter-phase-composite-1080", () -> { }, () -> combine(composite, scene, low, output));
+                                ShaderBenchmark.measure("jupiter-phase-composite-1080", () -> { }, () -> combine(composite, scene, low, output, vp));
                             }
                             ShaderBenchmark.measure("jupiter-cached-noise-quarter-" + (grazing ? "horizon-" : "above-") + w + "x" + h,
                                     () -> copy(copy, full, output), () -> {
@@ -177,7 +213,7 @@ class JupiterCloudShaderTest {
                                         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, scene.framebuffer);
                                         glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
                                         march(march, full, low, vp, cameraY);
-                                        combine(composite, scene, low, output);
+                                        combine(composite, scene, low, output, vp);
                                     });
                         }
                         full.close(); scene.close(); low.close(); output.close();
@@ -191,6 +227,11 @@ class JupiterCloudShaderTest {
         } finally {
             glfwDestroyWindow(window); glfwTerminate(); GL.setCapabilities(null);
         }
+    }
+
+    private static float depthBelow(Matrix4f viewProjection, float distance) {
+        Vector4f point = new Vector4f(0, -distance, 0, 1).mul(viewProjection);
+        return point.z / point.w * 0.5F + 0.5F;
     }
 
     private static float maxAlpha(float[] rgba) {
@@ -249,11 +290,13 @@ class JupiterCloudShaderTest {
         glUniform3f(glGetUniformLocation(program, "BoundsMin"), -112, 218 - y, -112);
         glUniform3f(glGetUniformLocation(program, "BoundsMax"), 112, 230 - y, 112);
         glUniform3f(glGetUniformLocation(program, "SunDirection"), 0, 0.8F, 0.6F);
+        glUniform2f(glGetUniformLocation(program, "OutSize"), output.width, output.height);
         output.draw();
     }
 
-    private static void combine(int program, Target scene, Target clouds, Target output) {
+    private static void combine(int program, Target scene, Target clouds, Target output, Matrix4f viewProjection) {
         glUseProgram(program);
+        glUniformMatrix4fv(glGetUniformLocation(program, "InverseViewProjection"), false, new Matrix4f(viewProjection).invert().get(new float[16]));
         sampler(program, "DepthSampler", 1, scene.depth);
         sampler(program, "CloudSampler", 3, clouds.color);
         sampler(program, "CloudDepthSampler", 4, clouds.depth);

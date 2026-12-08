@@ -188,7 +188,8 @@ public final class JupiterCloudRenderer {
             var shader = passes.getFirst().getEffect();
             shader.setSampler("VolumeSampler", texture::getId);
             shader.setSampler("NoiseSampler", noiseTexture::getId);
-            shader.safeGetUniform("InverseViewProjection").set(new Matrix4f(projection).mul(view).invert());
+            var inverseViewProjection = new Matrix4f(projection).mul(view).invert();
+            shader.safeGetUniform("InverseViewProjection").set(inverseViewProjection);
             var position = camera.getPosition();
             shader.safeGetUniform("CameraOffset").set(wrapped(position.x), (float) position.y, wrapped(position.z));
             shader.safeGetUniform("BandOffset").set(JupiterDimensionEffects.bandOffset(position.z));
@@ -213,6 +214,7 @@ public final class JupiterCloudRenderer {
             int screenWidth = minecraft.getMainRenderTarget().width, screenHeight = minecraft.getMainRenderTarget().height;
             composite.safeGetUniform("ProjMat").set(new Matrix4f().setOrtho(0, screenWidth, 0, screenHeight, 0.1F, 1000));
             composite.safeGetUniform("OutSize").set((float) screenWidth, (float) screenHeight);
+            composite.safeGetUniform("InverseViewProjection").set(inverseViewProjection);
             composite.apply();
             minecraft.getMainRenderTarget().bindWrite(true);
             RenderSystem.enableBlend();

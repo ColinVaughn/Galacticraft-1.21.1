@@ -10,6 +10,7 @@ uniform vec3 BoundsMax;
 uniform vec3 SunDirection;
 uniform float CloudTime;
 uniform float BandOffset;
+uniform vec2 OutSize;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -41,11 +42,16 @@ float volume(vec3 p) {
 }
 
 void main() {
-    float depth = texture(DepthSampler, texCoord).r;
-    gl_FragDepth = depth;
+    // jupiter_composite re-reads this texel to match samples against full-resolution depth.
+    vec2 fullSize = vec2(textureSize(DepthSampler, 0));
+    ivec2 texel = ivec2((floor(gl_FragCoord.xy) + 0.5) * fullSize / OutSize);
+    float depth = texelFetch(DepthSampler, texel, 0).r;
+    vec2 uv = (vec2(texel) + 0.5) / fullSize;
+    // Depth output is the cloud's opacity-weighted distance / 128, or 1 for no cloud.
+    gl_FragDepth = 1.0;
     fragColor = vec4(0.0);
     if (BoundsMin.y > BoundsMax.y) return;
-    vec4 clip = InverseViewProjection * vec4(texCoord * 2.0 - 1.0, depth * 2.0 - 1.0, 1);
+    vec4 clip = InverseViewProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1);
     vec3 relative = clip.xyz / (abs(clip.w) < 1e-7 ? 1e-7 : clip.w);
     vec3 ray = normalize(relative);
     float opaqueDistance = depth >= 0.9999999 ? 1e6 : length(relative);
@@ -60,6 +66,7 @@ void main() {
     float t = near + jitter * 0.7;
     float transmittance = 1.0;
     vec3 radiance = vec3(0.0);
+    float cloudDistance = 0.0;
     float daylight = smoothstep(-0.25, 0.4, SunDirection.y);
     vec3 lightColor = mix(vec3(0.22, 0.23, 0.26), vec3(1.0, 0.97, 0.92), daylight);
     vec3 shadowColor = mix(vec3(0.08, 0.07, 0.08), vec3(0.38, 0.31, 0.27), daylight);
@@ -89,12 +96,15 @@ void main() {
             vec3 color = albedo * mix(shadowColor, lightColor, light);
             float rim = pow(max(dot(ray, normalize(SunDirection)), 0.0), 6.0) * (1.0 - core) * daylight;
             color += albedo * lightColor * rim * 0.25;
-            float opacity = 1.0 - exp(-density * min(stepSize, far - t) * 1.1);
+            float span = min(stepSize, far - t);
+            float opacity = 1.0 - exp(-density * span * 1.1);
             radiance += transmittance * opacity * color;
+            cloudDistance += transmittance * opacity * (t + span * 0.5);
             transmittance *= 1.0 - opacity;
         }
         t += stepSize;
     }
     float fade = 1.0 - smoothstep(96.0, 112.0, near);
     fragColor = vec4(radiance * fade, (1.0 - transmittance) * fade);
+    if (transmittance < 0.9999) gl_FragDepth = clamp(cloudDistance / (1.0 - transmittance) / 128.0, 0.0, 1.0);
 }
