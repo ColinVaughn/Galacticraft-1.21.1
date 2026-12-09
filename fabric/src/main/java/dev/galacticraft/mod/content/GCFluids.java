@@ -86,7 +86,7 @@ public class GCFluids {
                 false
         ));
         FluidVariantAttributes.register(LIQUID_OXYGEN, new GCFluidAttribute(
-                Component.translatable("block.galacticraft.oxygen")
+                Component.translatable("fluid.galacticraft.liquid_oxygen")
                         .setStyle(Constant.Text.AQUA_STYLE),
                 500,
                 true

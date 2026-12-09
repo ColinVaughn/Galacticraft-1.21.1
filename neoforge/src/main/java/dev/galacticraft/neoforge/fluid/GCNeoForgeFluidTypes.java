@@ -52,7 +52,7 @@ public final class GCNeoForgeFluidTypes {
             .density(1800)
             .viscosity(1000));
     private static final FluidType LIQUID_OXYGEN = new FluidType(FluidType.Properties.create()
-            .descriptionId("block.galacticraft.oxygen")
+            .descriptionId("fluid.galacticraft.liquid_oxygen")
             .density(1141)
             .temperature(90)
             .viscosity(500));

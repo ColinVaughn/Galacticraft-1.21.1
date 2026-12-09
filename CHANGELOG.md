@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.4.24 - 2026-12-09
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Fixes
+
+- The Chinese translation is complete again. Jupiter, Helium-3, the Moon caves and burrowers, the telescope, launch controller, radar, cannon, colored wires, the flag editor and other recent additions were showing in English.
+- The Russian translation now covers the telescope, the water machines, the newer Mercury and Venus content and the Jade tooltips.
+- Liquid Oxygen shows its name instead of `block.galacticraft.oxygen`.
+- Jupiter's clouds no longer sparkle where crystal clusters sit inside them, and no longer show box outlines when seen from below.
+
 ## 5.4.23 - 2026-12-05
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

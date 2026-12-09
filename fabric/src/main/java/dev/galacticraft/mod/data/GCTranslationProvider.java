@@ -551,6 +551,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.block(GCBlocks.REFINERY, "Refinery");
         this.block(GCBlocks.GAS_LIQUEFIER, "Gas Liquefier");
         this.block(GCBlocks.METHANE_SYNTHESIZER, "Methane Synthesizer");
+        this.add("fluid.galacticraft.liquid_oxygen", "Liquid Oxygen");
         this.add("fluid.galacticraft.liquid_nitrogen", "Liquid Nitrogen");
         this.add("fluid.galacticraft.liquid_argon", "Liquid Argon");
         this.add("fluid.galacticraft.argon", "Argon");
