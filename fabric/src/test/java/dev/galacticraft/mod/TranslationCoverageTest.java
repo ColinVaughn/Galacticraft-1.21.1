@@ -53,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TranslationCoverageTest {
     private static final String EN_US = "fabric/src/main/generated/assets/galacticraft/lang/en_us.json";
     private static final String TRANSLATIONS = "fabric/src/main/resources/assets/galacticraft/lang";
+    private static final String SOUNDS = "fabric/src/main/resources/assets/galacticraft/sounds.json";
     /** The pattern {@code TranslatableContents} uses; only {@code %s} and {@code %%} are accepted there. */
     private static final Pattern FORMAT = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
@@ -85,6 +86,20 @@ class TranslationCoverageTest {
             }
         }
         assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    @Test
+    void everySoundSubtitleHasEnglish() throws IOException {
+        Path root = repositoryRoot();
+        Map<String, String> english = read(root.resolve(EN_US));
+        Set<String> missing = new TreeSet<>();
+        try (Reader reader = Files.newBufferedReader(root.resolve(SOUNDS), StandardCharsets.UTF_8)) {
+            for (Map.Entry<String, JsonElement> sound : JsonParser.parseReader(reader).getAsJsonObject().entrySet()) {
+                JsonElement subtitle = sound.getValue().getAsJsonObject().get("subtitle");
+                if (subtitle != null && !english.containsKey(subtitle.getAsString())) missing.add(subtitle.getAsString());
+            }
+        }
+        assertTrue(missing.isEmpty(), "sounds.json subtitles with no en_us entry: " + missing);
     }
 
     /** Translations may reorder arguments with {@code %1$s}, but must use the same ones as English. */

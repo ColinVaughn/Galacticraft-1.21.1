@@ -187,6 +187,7 @@ public interface Translations {
         String MACHINE_WHIR = "subtitles.galacticraft.machine.whir";
         String METEOR_THROW = "subtitles.galacticraft.entity.meteor_chunk.throw";
         String OXYGEN_FAN = "subtitles.galacticraft.machine.oxygen.fan";
+        String GAS_RELEASE = "subtitles.galacticraft.machine.oxygen.gas_release";
         String PARACHUTE = "subtitles.galacticraft.player.parachute";
         String ROCKET_IGNITE = "subtitles.galacticraft.entity.rocket.ignite";
         String SKELETON_BOSS_DEATH = "subtitles.galacticraft.entity.skeleton_boss.death";
@@ -639,6 +640,7 @@ public interface Translations {
         String MILLIBUCKETS = "ui.galacticraft.machine.millibuckets";
         String MAX_OXYGEN = "ui.galacticraft.machine.max_oxygen";
         String MACHINE_STATUS = "ui.galacticraft.machine.status";
+        String SEALER_RECHECK = "ui.galacticraft.machine.sealer_recheck";
         String MACHINE_ONLINE = "ui.galacticraft.machine.online";
         String MACHINE_OFFLINE = "ui.galacticraft.machine.offline";
         String MACHINE_NO_POWER = "ui.galacticraft.machine.no_power";

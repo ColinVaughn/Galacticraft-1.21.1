@@ -43,6 +43,8 @@ import dev.galacticraft.mod.machine.GCMachineStatuses;
 import dev.galacticraft.mod.screen.OxygenSealerMenu;
 import dev.galacticraft.mod.util.FluidUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.Inventory;
@@ -66,6 +68,7 @@ public class OxygenSealerBlockEntity extends MachineBlockEntity {
      * Whether this sealer is in a position to hold a space: powered, gassed, its vent clear and not
      * switched off. One flag rather than one per reason, so that no path out of the tick can leave a
      * stale answer behind - a sealer that is not running must not go on holding a room.
+     * Saved, so a reloaded or non-ticking sealer keeps its room.
      */
     private boolean canSeal = false;
 
@@ -76,7 +79,7 @@ public class OxygenSealerBlockEntity extends MachineBlockEntity {
                             .capacity(1)
                             .filter(ResourceFilters.CAN_EXTRACT_ENERGY)
                             .icon(Pair.of(InventoryMenu.BLOCK_ATLAS, Constant.SlotSprite.ENERGY)),
-                    ItemResourceSlot.builder(TransferType.PROCESSING) // todo: drop for decompressor?
+                    ItemResourceSlot.builder(TransferType.PROCESSING)
                             .pos(31, 62)
                             .capacity(1)
                             .filter(ResourceFilters.canExtractFluid(Gases.OXYGEN))
@@ -162,6 +165,23 @@ public class OxygenSealerBlockEntity extends MachineBlockEntity {
         super.setRemoved();
         if (this.level != null && !this.level.isClientSide) {
             this.level.galacticraft$getSealerManager().removeSealer(this);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
+        super.saveAdditional(tag, lookup);
+        tag.putBoolean(Constant.Nbt.CAN_SEAL, this.canSeal);
+        tag.putBoolean(Constant.Nbt.SEALED, this.isSealed);
+    }
+
+    @Override
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
+        super.loadAdditional(tag, lookup);
+        // Only trust these during chunk load, not from item data or /data.
+        if (this.level == null) {
+            this.canSeal = tag.getBoolean(Constant.Nbt.CAN_SEAL);
+            this.isSealed = tag.getBoolean(Constant.Nbt.SEALED);
         }
     }
 

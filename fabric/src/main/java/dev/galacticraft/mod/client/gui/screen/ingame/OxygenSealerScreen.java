@@ -48,12 +48,9 @@ public class OxygenSealerScreen extends MachineScreen<OxygenSealerBlockEntity, O
 
         MachineStatus status = this.menu.state.getStatus();
         graphics.drawString(this.font, Component.translatable(Translations.Ui.MACHINE_STATUS, status != null ? status.getText() : Component.empty()), this.leftPos + 50, this.topPos + 30, ChatFormatting.DARK_GRAY.getColor(), false);
-        if (status != null) {
-            if (!status.equals(GCMachineStatuses.BLOCKED)) {
-                int sealCheckTime = this.menu.sealTickTime;
-                //TODO: make this a bar that goes down over time to match gc4's sealer screen?
-                graphics.drawString(this.font, Component.literal("Sealer Recheck: ").append(String.valueOf(sealCheckTime)), this.leftPos + 50, this.topPos + 50, ChatFormatting.YELLOW.getColor(), false);
-            }
+        if (GCMachineStatuses.AREA_TOO_LARGE.equals(status)) {
+            //TODO: make this a bar that goes down over time to match gc4's sealer screen?
+            graphics.drawString(this.font, Component.translatable(Translations.Ui.SEALER_RECHECK, this.menu.sealTickTime), this.leftPos + 50, this.topPos + 50, ChatFormatting.YELLOW.getColor(), false);
         }
     }
 }

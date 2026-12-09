@@ -285,10 +285,12 @@ fun jarJarContents(dependency: String, name: String): ConfigurableFileCollection
     return files(out.listFiles().orEmpty().filter { it.extension == "jar" })
 }
 
+val compatRun = project.properties.keys.any { it.endsWith("Runtime") || it == "compatServerTest" || it == "compatClientTest" }
+
 dependencies {
     minecraft("com.mojang:minecraft:${rootProject.property("minecraft.version")}")
     mappings(loom.officialMojangMappings())
-    "neoForge"("net.neoforged:neoforge:${rootProject.property("neoforge.version")}")
+    "neoForge"("net.neoforged:neoforge:${rootProject.property(if (compatRun) "neoforge.compat.version" else "neoforge.version")}")
     // Shared API sources retain Fabric's compile-time-only side annotations.
     // This is an annotation artifact, not a runtime mod dependency.
     compileOnly("net.fabricmc:fabric-loader:${rootProject.property("loader.version")}")

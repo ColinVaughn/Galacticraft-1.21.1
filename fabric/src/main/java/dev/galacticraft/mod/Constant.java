@@ -1457,6 +1457,8 @@ public interface Constant {
         String MAX_SIZE = "MaxSize";
         String BUBBLE_SIZE = "BubbleSize";
         String APPLIED_BUBBLE_RADIUS_SQUARED = "AppliedBubbleRadiusSquared";
+        String CAN_SEAL = "CanSeal";
+        String SEALED = "Sealed";
         String USE_COUNT = "UseCountArray";
         String TREES_DISABLED = "TreesDisabled";
         String GRASS_DISABLED = "GrassDisabled";

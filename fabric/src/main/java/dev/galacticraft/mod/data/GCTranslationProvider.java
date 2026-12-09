@@ -1345,6 +1345,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Subtitles.MACHINE_WHIR, "Machine whirs");
         this.add(Subtitles.METEOR_THROW, "Meteor Chunk flies");
         this.add(Subtitles.OXYGEN_FAN, "Oxygen Fan hums");
+        this.add(Subtitles.GAS_RELEASE, "Gas hisses out");
         this.add(Subtitles.PARACHUTE, "Parachute opens");
         this.add(Subtitles.ROCKET_IGNITE, "Rocket ignites");
         this.add(Subtitles.SKELETON_BOSS_DEATH, "Evolved Skeleton Boss dies");
@@ -1769,6 +1770,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Ui.MILLIBUCKETS, "mB");
         this.add(Ui.MAX_OXYGEN, "Maximum Oxygen: %s");
         this.add(Ui.MACHINE_STATUS, "Status: %s");
+        this.add(Ui.SEALER_RECHECK, "Sealer Recheck: %s");
         this.add(Ui.MACHINE_ONLINE, "ONLINE");
         this.add(Ui.MACHINE_OFFLINE, "OFFLINE");
         this.add(Ui.MACHINE_NO_POWER, "NO POWER");

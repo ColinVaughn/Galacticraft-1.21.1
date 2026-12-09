@@ -1,5 +1,26 @@
 # Changelog
 
+## 5.4.25 - 2026-12-09
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Changes
+
+- The NeoForge build now runs on NeoForge 21.1.173 or newer. 5.4.24 required 21.1.268.
+
+### Fixes
+
+- Fixed a server crash (`ConcurrentModificationException` in `SealerManager`) when an oxygen sealer near the edge of the loaded area checked its room.
+- Sealed rooms keep their air and their torches stay lit when players leave and the chunk unloads. Before, unloading took the room's air out and put its torches out for good.
+- A sealer in a chunk that is loaded but not ticking keeps holding its room, including after a restart.
+- Oxygen sealers no longer load chunks while checking their rooms.
+- A sealer whose block entity is replaced in place, for example by a world editor, keeps sealing.
+- Placing or breaking blocks no longer rechecks every room in the dimension while no sealer is running.
+- Sensor glasses get a leak trace only when it changes, instead of on every room check.
+- The sealer's recheck countdown only shows while the sealer has no room to hold, and it can now be translated.
+- The oxygen gas release sound has a subtitle.
+- Sealers no longer log a line each time one is added or removed.
+
 ## 5.4.24 - 2026-12-09
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

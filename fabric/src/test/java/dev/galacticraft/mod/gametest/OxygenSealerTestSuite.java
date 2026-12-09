@@ -33,17 +33,22 @@ import dev.galacticraft.mod.content.block.entity.machine.OxygenSealerBlockEntity
 import dev.galacticraft.mod.content.block.machine.ResourceStorageBlock;
 import dev.galacticraft.mod.machine.SealerManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
+import java.lang.reflect.Field;
+import java.util.Comparator;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -82,6 +87,9 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
     private static final String LIGHT_A_TORCH_BATCH = "galacticraft:oxygen_sealer_light_a_torch";
     private static final String LAY_A_BLOCK_BATCH = "galacticraft:oxygen_sealer_lay_a_block";
     private static final String PUT_OUT_BATCH = "galacticraft:oxygen_sealer_put_out";
+    private static final String UNLOADED_NEIGHBOR_BATCH = "galacticraft:oxygen_sealer_unloaded_neighbor";
+    private static final TicketType<ChunkPos> BORDER_TICKET = TicketType.create("galacticraft_sealer_border", Comparator.comparingLong(ChunkPos::toLong));
+    private static final TicketType<ChunkPos> TICKING_TICKET = TicketType.create("galacticraft_sealer_ticking", Comparator.comparingLong(ChunkPos::toLong));
     private static boolean levelWasBreathable = true;
 
     /** A hollow stone shell spanning this cube, so the interior is the positions from 1 to 3. */
@@ -236,6 +244,194 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
     @AfterBatch(batch = PUT_OUT_BATCH)
     public void putTheAirBackAfterPuttingATorchOut(ServerLevel level) {
         restoreAir(level);
+    }
+
+    @BeforeBatch(batch = UNLOADED_NEIGHBOR_BATCH)
+    public void emptyTheAirBeforeReachingAnUnloadedNeighbor(ServerLevel level) {
+        vacuum(level);
+    }
+
+    @AfterBatch(batch = UNLOADED_NEIGHBOR_BATCH)
+    public void putTheAirBackAfterReachingAnUnloadedNeighbor(ServerLevel level) {
+        restoreAir(level);
+    }
+
+    /** Loading a chunk mid-fill registered its sealers mid-pass and crashed with a ConcurrentModificationException. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = UNLOADED_NEIGHBOR_BATCH, timeoutTicks = 600)
+    public void aSealerFloodingTowardAnUnloadedChunkLeavesItUnloaded(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        ChunkPos border = farChunk(context, 256);
+        ChunkPos beyond = new ChunkPos(border.x + 1, border.z);
+        int y = context.absolutePos(BlockPos.ZERO).getY() + 16;
+        BlockPos farSealerPos = new BlockPos(beyond.getMiddleBlockX(), y, beyond.getMiddleBlockZ());
+        // Off the last column, or placing it loads the next chunk.
+        BlockPos edgeSealerPos = new BlockPos(border.getMaxBlockX() - 2, y, border.getMiddleBlockZ());
+
+        level.setBlock(farSealerPos, GCBlocks.OXYGEN_SEALER.defaultBlockState(), Block.UPDATE_ALL);
+        OxygenSealerBlockEntity farSealer = (OxygenSealerBlockEntity) level.getBlockEntity(farSealerPos);
+        context.assertTrue(farSealer != null, "the far sealer was never placed, so this proves nothing");
+
+        // Demotion keeps block entities; the crash needs a chunk read back from disk.
+        await(context, 400, farSealer::isRemoved, "the far sealer's chunk never unloaded, so this proves nothing", () -> {
+            level.getChunkSource().addRegionTicket(BORDER_TICKET, border, 0, border);
+            try {
+                level.setBlock(edgeSealerPos, GCBlocks.OXYGEN_SEALER.defaultBlockState(), Block.UPDATE_ALL);
+                OxygenSealerBlockEntity edgeSealer = (OxygenSealerBlockEntity) level.getBlockEntity(edgeSealerPos);
+                setRunning(edgeSealer, true);
+                context.assertTrue(level.getChunkSource().getChunkNow(beyond.x, beyond.z) == null,
+                        "the far sealer's chunk was already loaded, so this proves nothing");
+
+                level.galacticraft$getSealerManager().updateSealedBlocks();
+                check(context, () -> {
+                    if (level.getChunkSource().getChunkNow(beyond.x, beyond.z) != null) {
+                        return "the seal pass loaded a chunk its flood only ran up against";
+                    }
+                    if (edgeSealer.isSealed()) return "a sealer in the open counted as sealed because the open ran into an unloaded chunk";
+                    return null;
+                });
+            } finally {
+                level.getChunkSource().removeRegionTicket(BORDER_TICKET, border, 0, border);
+            }
+        });
+    }
+
+    /** An unload used to count as a break, which reloaded the chunk to unseal it and put its torches out. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = UNLOADED_NEIGHBOR_BATCH, timeoutTicks = 900)
+    public void aSealedRoomKeepsItsAirAndTorchThroughAnUnload(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        ChunkPos home = farChunk(context, 300);
+        BlockPos corner = new BlockPos(home.getMinBlockX() + 5, context.absolutePos(BlockPos.ZERO).getY() + 16, home.getMinBlockZ() + 5);
+        BlockPos torch = corner.offset(TORCH);
+        BlockPos interior = corner.offset(INTERIOR);
+        level.getChunkSource().addRegionTicket(TICKING_TICKET, home, 1, home);
+        buildRoomAt(level, corner);
+        placeLitTorchAt(context, torch);
+        OxygenSealerBlockEntity sealer = placeFuelledSealerAt(level, corner.offset(FIRST_SEALER));
+
+        await(context, () -> sealer.isSealed() && level.isBreathable(torch), "the sealer never sealed the room around the torch", () -> {
+            level.getChunkSource().removeRegionTicket(TICKING_TICKET, home, 1, home);
+            await(context, 400, sealer::isRemoved, "the room's chunk never unloaded, so this proves nothing", () -> runAt(context, SETTLE_TICKS, () -> {
+                level.getChunkSource().addRegionTicket(BORDER_TICKET, home, 0, home);
+                await(context, () -> level.getChunkSource().getChunkNow(home.x, home.z) != null, "the room's chunk never loaded again", () ->
+                        runAt(context, SETTLE_TICKS, () -> {
+                            try {
+                                check(context, () -> {
+                                    if (!level.getBlockState(torch).is(Blocks.TORCH)) return "the torch in a sealed room went out when its chunk unloaded";
+                                    if (!level.isBreathable(interior)) return "a sealed room lost its air over an unload";
+                                    if (!(level.getBlockEntity(corner.offset(FIRST_SEALER)) instanceof OxygenSealerBlockEntity reloaded)) {
+                                        return "the sealer did not come back with its chunk, so this proves nothing";
+                                    }
+                                    if (!reloaded.isSealed()) return "a sealer read back into a ring that does not tick stopped holding its room";
+                                    return null;
+                                });
+                            } finally {
+                                level.getChunkSource().removeRegionTicket(BORDER_TICKET, home, 0, home);
+                            }
+                        }));
+            }));
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = UNLOADED_NEIGHBOR_BATCH, timeoutTicks = 600)
+    public void aRoomRunningIntoAChunkThatIsNotLoadedKeepsItsAir(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        ChunkPos west = farChunk(context, 340);
+        ChunkPos east = new ChunkPos(west.x + 1, west.z);
+        BlockPos corner = new BlockPos(west.getMaxBlockX() - 2, context.absolutePos(BlockPos.ZERO).getY() + 16, west.getMiddleBlockZ());
+        BlockPos torch = corner.offset(TORCH);
+        BlockPos interior = corner.offset(INTERIOR);
+        context.assertTrue(SectionPos.blockToSectionCoord(torch.getX()) == east.x, "the torch is not across the chunk edge, so this proves nothing");
+        level.getChunkSource().addRegionTicket(TICKING_TICKET, west, 1, west);
+        buildRoomAt(level, corner);
+        placeLitTorchAt(context, torch);
+        OxygenSealerBlockEntity sealer = placeFuelledSealerAt(level, corner.offset(FIRST_SEALER));
+
+        await(context, () -> sealer.isSealed() && level.isBreathable(torch), "the sealer never sealed the room across the chunk edge", () -> {
+            level.getChunkSource().addRegionTicket(BORDER_TICKET, west, 0, west);
+            level.getChunkSource().removeRegionTicket(TICKING_TICKET, west, 1, west);
+            await(context, () -> level.getChunkSource().getChunkNow(east.x, east.z) == null, "the east chunk stayed fully loaded, so this proves nothing", () -> {
+                level.galacticraft$getSealerManager().updateSealedBlocks();
+                String failure = null;
+                if (level.getChunkSource().getChunkNow(east.x, east.z) != null) failure = "the seal pass loaded the chunk its room runs into";
+                else if (!sealer.isSealed()) failure = "the sealer gave up its room because part of it was not loaded";
+                else if (!level.isBreathable(interior)) failure = "the room lost its air because part of it was not loaded";
+                if (failure != null) {
+                    level.getChunkSource().removeRegionTicket(BORDER_TICKET, west, 0, west);
+                    context.fail(failure);
+                    return;
+                }
+                level.getChunkSource().addRegionTicket(TICKING_TICKET, west, 1, west);
+                await(context, () -> level.getChunkSource().getChunkNow(east.x, east.z) != null, "the east chunk never loaded again", () -> {
+                    try {
+                        check(context, () -> {
+                            if (!level.getBlockState(torch).is(Blocks.TORCH)) return "the torch across the chunk edge went out";
+                            if (!level.isBreathable(torch)) return "the room lost its air across the chunk edge";
+                            return null;
+                        });
+                    } finally {
+                        level.getChunkSource().removeRegionTicket(TICKING_TICKET, west, 1, west);
+                        level.getChunkSource().removeRegionTicket(BORDER_TICKET, west, 0, west);
+                    }
+                });
+            });
+        });
+    }
+
+    private static ChunkPos farChunk(GameTestHelper context, int chunksSouth) {
+        BlockPos origin = context.absolutePos(BlockPos.ZERO);
+        return new ChunkPos(SectionPos.blockToSectionCoord(origin.getX()), SectionPos.blockToSectionCoord(origin.getZ()) + chunksSouth);
+    }
+
+    /** The replacement registers before the old one is removed, so removal must not unregister it. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 300)
+    public void aSealerBlockEntityReplacedInPlaceGoesOnSealing(GameTestHelper context) {
+        buildRoom(context);
+        OxygenSealerBlockEntity original = placeFuelledSealer(context, FIRST_SEALER);
+
+        await(context, original::isSealed, "the sealer never sealed the room to begin with", () -> {
+            OxygenSealerBlockEntity replacement = new OxygenSealerBlockEntity(context.absolutePos(FIRST_SEALER), context.getBlockState(FIRST_SEALER));
+            fuel(replacement);
+            context.getLevel().setBlockEntity(replacement);
+            context.assertTrue(original.isRemoved(), "the old block entity was not replaced, so this proves nothing");
+            await(context, () -> replacement.isSealed() && breathable(context, INTERIOR),
+                    "a sealer block entity replaced in place never held the room again", context::succeed);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 200)
+    public void blockChangesAreIgnoredWhileNoSealerIsRunning(GameTestHelper context) {
+        buildRoom(context);
+        context.setBlock(FIRST_SEALER, GCBlocks.OXYGEN_SEALER);
+        OxygenSealerBlockEntity sealer = context.getBlockEntity(FIRST_SEALER);
+        // Its own manager, so other plots' running sealers don't interfere.
+        SealerManager manager = new SealerManager(context.getLevel());
+        manager.addSealer(sealer);
+        BlockPos inside = context.absolutePos(INTERIOR);
+        BlockState air = Blocks.AIR.defaultBlockState();
+        BlockState stone = Blocks.STONE.defaultBlockState();
+
+        setRunning(sealer, true);
+        manager.updateSealedBlocks();
+        manager.onBlockChanged(inside, air, stone);
+        if (!manager.isRecomputeQueued()) {
+            context.fail("a block laid in a running sealer's room queued no recompute, so this proves nothing");
+            return;
+        }
+        setRunning(sealer, false);
+        manager.updateSealedBlocks();
+        manager.onBlockChanged(inside, air, stone);
+        context.assertFalse(manager.isRecomputeQueued(), "with no sealer running, a block changing queued a flood fill of every room");
+        context.succeed();
+    }
+
+    private static void setRunning(OxygenSealerBlockEntity sealer, boolean running) {
+        try {
+            Field canSeal = OxygenSealerBlockEntity.class.getDeclaredField("canSeal");
+            canSeal.setAccessible(true);
+            canSeal.setBoolean(sealer, running);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void vacuum(ServerLevel level) {
@@ -549,24 +745,36 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
 
     /** Builds a hollow stone shell with a breathable-once-sealed interior of 1..3 on every axis. */
     private static void buildRoom(GameTestHelper context) {
+        buildRoomAt(context.getLevel(), context.absolutePos(BlockPos.ZERO));
+    }
+
+    private static void buildRoomAt(ServerLevel level, BlockPos corner) {
         for (int x = 0; x < ROOM_SIZE; x++) {
             for (int y = 0; y < ROOM_SIZE; y++) {
                 for (int z = 0; z < ROOM_SIZE; z++) {
                     boolean shell = x == 0 || y == 0 || z == 0
                             || x == ROOM_SIZE - 1 || y == ROOM_SIZE - 1 || z == ROOM_SIZE - 1;
-                    context.setBlock(new BlockPos(x, y, z), shell ? Blocks.STONE : Blocks.AIR);
+                    level.setBlock(corner.offset(x, y, z), (shell ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
         }
     }
 
     private static OxygenSealerBlockEntity placeFuelledSealer(GameTestHelper context, BlockPos pos) {
-        context.setBlock(pos, GCBlocks.OXYGEN_SEALER);
-        OxygenSealerBlockEntity sealer = context.getBlockEntity(pos);
+        return placeFuelledSealerAt(context.getLevel(), context.absolutePos(pos));
+    }
+
+    private static OxygenSealerBlockEntity placeFuelledSealerAt(ServerLevel level, BlockPos pos) {
+        level.setBlock(pos, GCBlocks.OXYGEN_SEALER.defaultBlockState(), Block.UPDATE_ALL);
+        OxygenSealerBlockEntity sealer = (OxygenSealerBlockEntity) level.getBlockEntity(pos);
+        fuel(sealer);
+        return sealer;
+    }
+
+    private static void fuel(OxygenSealerBlockEntity sealer) {
         sealer.energyStorage().setEnergy(sealer.energyStorage().getCapacity());
         sealer.fluidStorage().slot(OxygenSealerBlockEntity.OXYGEN_TANK)
                 .set(Gases.OXYGEN, OxygenSealerBlockEntity.MAX_OXYGEN);
-        return sealer;
     }
 
     /** Placed without power, so it never grows a bubble of its own and the test applies one by hand. */
@@ -593,14 +801,18 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
      * goes straight out, so its air is switched back on for the moment the torch is placed.
      */
     private static void placeLitTorch(GameTestHelper context, BlockPos pos) {
+        placeLitTorchAt(context, context.absolutePos(pos));
+    }
+
+    private static void placeLitTorchAt(GameTestHelper context, BlockPos absolute) {
         ServerLevel level = context.getLevel();
         level.setDefaultBreathable(true);
         try {
-            context.setBlock(pos, Blocks.TORCH);
+            level.setBlock(absolute, Blocks.TORCH.defaultBlockState(), Block.UPDATE_ALL);
         } finally {
             level.setDefaultBreathable(false);
         }
-        context.assertTrue(context.getBlockState(pos).is(Blocks.TORCH), "the torch went out as it was placed, so this proves nothing");
+        context.assertTrue(level.getBlockState(absolute).is(Blocks.TORCH), "the torch went out as it was placed, so this proves nothing");
     }
 
     /**
