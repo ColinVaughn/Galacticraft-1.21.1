@@ -31,6 +31,8 @@ import net.minecraft.world.level.block.Block;
 public class GCBlockTags {
     public static final TagKey<Block> SEALABLE = galacticraftTag("sealable");
     public static final TagKey<Block> UNSEALABLE = galacticraftTag("unsealable");
+    /** Wall- or pane-style blocks that seal sideways once two of their sides reach full height. */
+    public static final TagKey<Block> SEALABLE_PARTITIONS = galacticraftTag("sealable_partitions");
     /** Walls strong enough to hold a Pressure Stabilizer habitat against the Jovian deep atmosphere. */
     public static final TagKey<Block> PRESSURE_RATED = galacticraftTag("pressure_rated");
 

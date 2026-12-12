@@ -41,6 +41,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -114,9 +115,12 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(GCBlocks.CRYOGENIC_CHAMBER_PART)
                 // Glass panes fill their block cell but aren't face-sturdy, so the sealer
                 // flood fill leaks through them unless they're explicitly marked sealable.
-                .add(GCBlocks.OLIVINE_GLASS_PANE)
-                .add(GCBlocks.MOON_GLASS_PANE)
-                .forceAddTag(ConventionalBlockTags.GLASS_PANES);
+                // Listed by name too: a required #c:glass_panes that another mod breaks would drop this whole tag.
+                .add(BuiltInRegistries.BLOCK.stream()
+                        .filter(block -> block instanceof IronBarsBlock && block != Blocks.IRON_BARS)
+                        .toArray(Block[]::new))
+                .addOptionalTag(ConventionalBlockTags.GLASS_PANES);
+        this.tag(GCBlockTags.SEALABLE_PARTITIONS).addTag(BlockTags.WALLS);
         this.tag(GCBlockTags.PRESSURE_RATED).add(
                 dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.REINFORCED_AEROSTAT_HULL,
                 dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.PRESSURE_GLASS,

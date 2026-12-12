@@ -36,7 +36,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -379,11 +384,8 @@ public class SealerManager {
     }
 
     private boolean isFullySealedBlock(BlockState state, BlockPos pos) {
-        if (state.is(GCBlockTags.UNSEALABLE)) return false;
-        if (state.is(GCBlockTags.SEALABLE)) return true;
-
         for (Direction direction : Direction.values()) {
-            if (!state.isFaceSturdy(this.level, pos, direction)) {
+            if (!this.isSealedFace(state, pos, direction)) {
                 return false;
             }
         }
@@ -396,7 +398,31 @@ public class SealerManager {
 
     private boolean isSealedFace(BlockState state, BlockPos pos, Direction direction) {
         if (state.is(GCBlockTags.UNSEALABLE)) return false;
-        return state.is(GCBlockTags.SEALABLE) || state.isFaceSturdy(this.level, pos, direction);
+        if (state.is(GCBlockTags.SEALABLE)) return true;
+        if (direction.getAxis().isHorizontal() && spansItsBlock(state)) return true;
+        return state.isFaceSturdy(this.level, pos, direction);
+    }
+
+    /** The fill treats a block as one node, so the sides seal whole; top and bottom stay open for a wall in a ceiling hole. */
+    private static boolean spansItsBlock(BlockState state) {
+        if (!state.is(GCBlockTags.SEALABLE_PARTITIONS)) return false;
+        int fullHeightSides = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (reachesFullHeight(state, side)) fullHeightSides++;
+        }
+        return fullHeightSides >= 2;
+    }
+
+    private static boolean reachesFullHeight(BlockState state, Direction side) {
+        BooleanProperty connected = PipeBlock.PROPERTY_BY_DIRECTION.get(side);
+        if (state.hasProperty(connected)) return state.getValue(connected);
+        EnumProperty<WallSide> wallSide = switch (side) {
+            case NORTH -> WallBlock.NORTH_WALL;
+            case SOUTH -> WallBlock.SOUTH_WALL;
+            case WEST -> WallBlock.WEST_WALL;
+            default -> WallBlock.EAST_WALL;
+        };
+        return state.hasProperty(wallSide) && state.getValue(wallSide) == WallSide.TALL;
     }
 
     public void addSealer(OxygenSealerBlockEntity sealer) {

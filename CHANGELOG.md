@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.4.26 - 2026-12-11
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Fixes
+
+- Full-height walls now seal rooms.
+- Glass panes keep sealing when another mod breaks the `c:glass_panes` tag.
+
 ## 5.4.25 - 2026-12-09
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
