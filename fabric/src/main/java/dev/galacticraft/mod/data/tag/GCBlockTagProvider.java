@@ -50,6 +50,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
@@ -108,6 +109,11 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL).add(GCBlocks.BURROWER_EXCAVATED_TAILINGS);
         this.tag(GCBlockTags.MOON_BASALT_ORE_REPLACEABLES).add(GCBlocks.VESICULAR_LUNAR_BASALT);
 
+        // Required entries, so another mod's pane in the datagen run must not end up here.
+        Block[] glassPanes = BuiltInRegistries.BLOCK.stream()
+                .filter(block -> block instanceof IronBarsBlock && block != Blocks.IRON_BARS)
+                .filter(block -> Set.of("minecraft", Constant.MOD_ID).contains(BuiltInRegistries.BLOCK.getKey(block).getNamespace()))
+                .toArray(Block[]::new);
         this.tag(GCBlockTags.SEALABLE)
                 .add(GCBlocks.AIR_LOCK_SEAL)
                 .add(GCBlocks.ROCKET_WORKBENCH)
@@ -116,11 +122,12 @@ public class GCBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 // Glass panes fill their block cell but aren't face-sturdy, so the sealer
                 // flood fill leaks through them unless they're explicitly marked sealable.
                 // Listed by name too: a required #c:glass_panes that another mod breaks would drop this whole tag.
-                .add(BuiltInRegistries.BLOCK.stream()
-                        .filter(block -> block instanceof IronBarsBlock && block != Blocks.IRON_BARS)
-                        .toArray(Block[]::new))
+                .add(glassPanes)
                 .addOptionalTag(ConventionalBlockTags.GLASS_PANES);
-        this.tag(GCBlockTags.SEALABLE_PARTITIONS).addTag(BlockTags.WALLS);
+        this.tag(GCBlockTags.SEALABLE_PARTITIONS)
+                .addTag(BlockTags.WALLS)
+                .add(glassPanes)
+                .addOptionalTag(ConventionalBlockTags.GLASS_PANES);
         this.tag(GCBlockTags.PRESSURE_RATED).add(
                 dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.REINFORCED_AEROSTAT_HULL,
                 dev.galacticraft.mod.content.block.jupiter.JupiterBlocks.PRESSURE_GLASS,

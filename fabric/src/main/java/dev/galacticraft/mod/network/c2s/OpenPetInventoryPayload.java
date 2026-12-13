@@ -45,11 +45,13 @@ public record OpenPetInventoryPayload(int petId) implements C2SPayload {
 
     @Override
     public void handle(NetworkManager.@NotNull PacketContext context) {
-        ServerPlayer serverPlayer = (ServerPlayer) ((net.minecraft.server.level.ServerPlayer) context.getPlayer());
+        ServerPlayer serverPlayer = (ServerPlayer) context.getPlayer();
+        if (!(serverPlayer.level().getEntity(this.petId) instanceof TamableAnimal animal) || !GCPetInventoryMenu.canOpen(serverPlayer, animal)) {
+            return;
+        }
         MenuRegistry.openExtendedMenu(serverPlayer, new SimpleMenuProvider(
-                (syncId, inventory, player) -> new GCPetInventoryMenu(syncId, inventory, player,
-                        (TamableAnimal) player.level().getEntity(petId)), Component.empty()),
-                buf -> buf.writeInt(petId));
+                (syncId, inventory, player) -> new GCPetInventoryMenu(syncId, inventory, player, animal), Component.empty()),
+                buf -> buf.writeInt(this.petId));
     }
 
     @Override

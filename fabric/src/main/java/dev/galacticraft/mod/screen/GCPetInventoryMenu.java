@@ -26,9 +26,12 @@ import com.mojang.datafixers.util.Pair;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.content.GCAccessorySlots;
 import dev.galacticraft.mod.screen.slot.AccessorySlot;
+import dev.galacticraft.mod.tag.GCEntityTypeTags;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,18 +49,19 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
 
     public final Player player;
 
-    public final TamableAnimal animal;
+    /** Null only on a client that cannot see the pet; the screen then closes itself. */
+    public final @Nullable TamableAnimal animal;
 
     private final Container armorContainer = new ContainerSingleItem(){
 
         @Override
         public ItemStack getTheItem() {
-            return GCPetInventoryMenu.this.animal.getBodyArmorItem();
+            return GCPetInventoryMenu.this.animal == null ? ItemStack.EMPTY : GCPetInventoryMenu.this.animal.getBodyArmorItem();
         }
 
         @Override
         public void setTheItem(ItemStack itemStack) {
-            GCPetInventoryMenu.this.animal.setBodyArmorItem(itemStack);
+            if (GCPetInventoryMenu.this.animal != null) GCPetInventoryMenu.this.animal.setBodyArmorItem(itemStack);
         }
 
         @Override
@@ -73,23 +77,25 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
     public final @Nullable Slot wolfArmorSlot;
 
     protected GCPetInventoryMenu(int syncId, Inventory playerInventory, int petId) {
-        this(syncId, playerInventory, playerInventory.player, (TamableAnimal) playerInventory.player.level().getEntity(petId));
+        this(syncId, playerInventory, playerInventory.player,
+                playerInventory.player.level().getEntity(petId) instanceof TamableAnimal pet ? pet : null);
     }
 
-    public GCPetInventoryMenu(int syncId, Inventory playerInventory, Player player, TamableAnimal animal) {
+    public GCPetInventoryMenu(int syncId, Inventory playerInventory, Player player, @Nullable TamableAnimal animal) {
         super(GCMenuTypes.PET_INV_GC, syncId);
 
         this.player = player;
         this.animal = animal;
-        this.inventory = animal.galacticraft$getGearInv();
+        this.inventory = animal != null ? animal.galacticraft$getGearInv() : new SimpleContainer(4);
+        LivingEntity owner = animal != null ? animal : player;
 
         // Galacticraft inv
         for (int i = 0; i < 3; ++i) {
-            this.addSlot(new AccessorySlot(inventory, animal, i, 80, (i + 1) * 18, GCAccessorySlots.SLOT_TAGS.get(i), GCAccessorySlots.SLOT_SPRITES.get(i)));
+            this.addSlot(new AccessorySlot(inventory, owner, i, 80, (i + 1) * 18, GCAccessorySlots.SLOT_TAGS.get(i), GCAccessorySlots.SLOT_SPRITES.get(i)));
         }
 
         int i = GCAccessorySlots.THERMAL_ARMOR_SLOT_START + 1;
-        this.addSlot(new AccessorySlot(inventory, animal, 3, 8, 18, GCAccessorySlots.SLOT_TAGS.get(i), GCAccessorySlots.SLOT_SPRITES.get(i)));
+        this.addSlot(new AccessorySlot(inventory, owner, 3, 8, 18, GCAccessorySlots.SLOT_TAGS.get(i), GCAccessorySlots.SLOT_SPRITES.get(i)));
 
         // Player main inv
         for (int slotY = 0; slotY < 3; ++slotY) {
@@ -103,8 +109,8 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, slotY, 8 + slotY * 18, 142));
         }
 
-        // Wolf armor
-        if (animal instanceof Wolf wolf) {
+        // Without the pet, keep the slot anyway: the server may send one more slot than a non-wolf has.
+        if (animal == null || animal instanceof Wolf) {
             this.wolfArmorSlot = this.addSlot(new Slot(this.armorContainer, 0, 8, 36) {
                 private final Pair<ResourceLocation, ResourceLocation> background = Pair.of(InventoryMenu.BLOCK_ATLAS, Constant.SlotSprite.WOLF_ARMOR);
 
@@ -115,7 +121,7 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
 
                 @Override
                 public boolean isActive() {
-                    return wolf.canUseSlot(EquipmentSlot.BODY);
+                    return animal instanceof Wolf wolf && wolf.canUseSlot(EquipmentSlot.BODY);
                 }
 
                 @Override
@@ -128,9 +134,14 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
         }
     }
 
+    public static boolean canOpen(Player player, TamableAnimal animal) {
+        return animal.isAlive() && animal.isTame() && animal.isOwnedBy(player)
+                && animal.getType().is(GCEntityTypeTags.HAS_PET_INVENTORY) && player.canInteractWithEntity(animal, 4.0);
+    }
+
     @Override
     public boolean stillValid(Player player) {
-        return player.getUUID().equals(this.player.getUUID()) && player.canInteractWithEntity(this.animal, 4.0);
+        return this.animal != null && player.getUUID().equals(this.player.getUUID()) && player.canInteractWithEntity(this.animal, 4.0);
     }
 
     @Override

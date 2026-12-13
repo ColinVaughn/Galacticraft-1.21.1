@@ -25,6 +25,7 @@ package dev.galacticraft.mod.machine;
 import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.content.block.entity.machine.OxygenSealerBlockEntity;
+import dev.galacticraft.mod.machine.SealGeometry.Cell;
 import dev.galacticraft.mod.network.s2c.SensorGlassesLeakPayload;
 import dev.galacticraft.mod.tag.GCBlockTags;
 import dev.galacticraft.mod.tag.GCItemTags;
@@ -36,12 +37,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -56,9 +52,11 @@ public class SealerManager {
 
         private final List<OxygenSealerBlockEntity> sealers = new ArrayList<>();
         private final Set<BlockPos> blocksToSeal = new HashSet<>();
-        private final Deque<BlockPos> floodFillQueue = new ArrayDeque<>();
-        private final Map<BlockPos, BlockPos> routeParents = new HashMap<>();
-        private BlockPos leakEnd;
+        /** Pockets of split blocks; they hold no air, but connect the room like any block. */
+        private final Set<Cell> pocketsToSeal = new HashSet<>();
+        private final Deque<Cell> floodFillQueue = new ArrayDeque<>();
+        private final Map<Cell, Cell> routeParents = new HashMap<>();
+        private Cell leakEnd;
         /**
          * Whether the fill is enclosed within the volume budget. Joining a known enclosed space can
          * leave queued positions, so queue emptiness does not determine this.
@@ -68,9 +66,17 @@ public class SealerManager {
 
         public SpaceToSeal(OxygenSealerBlockEntity sealer) {
             sealers.add(sealer);
-            BlockPos start = sealer.getBlockPos().offset(0, 1, 0);
+            Cell start = new Cell(sealer.getBlockPos().above(), SealGeometry.WHOLE);
             floodFillQueue.add(start);
             routeParents.put(start, null);
+        }
+
+        private boolean holds(Cell cell) {
+            return cell.region() == SealGeometry.WHOLE ? blocksToSeal.contains(cell.pos()) : pocketsToSeal.contains(cell);
+        }
+
+        private int volume() {
+            return blocksToSeal.size() + pocketsToSeal.size();
         }
 
         public boolean willSealSucceed() {
@@ -84,9 +90,9 @@ public class SealerManager {
         public List<BlockPos> leakTrace() {
             if (this.leakEnd == null) return List.of();
             LinkedList<BlockPos> trace = new LinkedList<>();
-            BlockPos cursor = this.leakEnd;
+            Cell cursor = this.leakEnd;
             while (cursor != null) {
-                trace.addFirst(cursor);
+                if (trace.isEmpty() || !trace.getFirst().equals(cursor.pos())) trace.addFirst(cursor.pos());
                 cursor = this.routeParents.get(cursor);
             }
             // Legacy only followed 90 parent links. Keep the packet and particle count bounded the same way.
@@ -228,49 +234,55 @@ public class SealerManager {
         // running out leaves the space genuinely open.
         boolean withinBudget = true;
         while (!spaceToSeal.floodFillQueue.isEmpty()) {
-            BlockPos pos = spaceToSeal.floodFillQueue.pollFirst();
-            if (spaceToSeal.blocksToSeal.contains(pos)) continue;
+            Cell cell = spaceToSeal.floodFillQueue.pollFirst();
+            if (spaceToSeal.holds(cell)) continue;
+            BlockPos pos = cell.pos();
             nextObservedBlocks.add(pos);
             BlockState blockState = this.loadedBlockState(pos);
             if (blockState == null) {
                 spaceToSeal.reachesUnloaded = true;
                 continue;
             }
-            if (this.isFullySealedBlock(blockState, pos)) continue;
+            if (cell.region() == SealGeometry.WHOLE) {
+                int[] regions = SealGeometry.regions(blockState);
+                if (regions != null) {
+                    // Only the start, above the sealer, arrives whole at a split block; the sealer top opens into every pocket.
+                    for (int region : regions) this.enqueue(spaceToSeal, new Cell(pos, region), spaceToSeal.routeParents.get(cell));
+                    continue;
+                }
+                if (this.isFullySealedBlock(blockState, pos)) continue;
+                spaceToSeal.blocksToSeal.add(pos);
+            } else {
+                spaceToSeal.pocketsToSeal.add(cell);
+            }
 
-            spaceToSeal.blocksToSeal.add(pos);
-            this.enqueueUnsealedNeighbors(spaceToSeal, pos, blockState, nextObservedBlocks);
+            for (Direction direction : Direction.values()) nextObservedBlocks.add(pos.relative(direction));
+            SealGeometry.neighbors(this.level, this::loadedBlockState, cell, blockState, next -> {
+                if (next == null) {
+                    spaceToSeal.reachesUnloaded = true;
+                } else {
+                    this.enqueue(spaceToSeal, next, cell);
+                }
+            });
 
             // If we just combined with a space that was already filled,
             // we must be in the same space, so we don't need to continue flood fill
-            if (this.mergeIntersectingSpace(spaceToSeal, pos, spacesToSeal)) break;
+            if (this.mergeIntersectingSpace(spaceToSeal, cell, spacesToSeal)) break;
 
             // If the space has become too large to fill, stop performing flood fill
-            if (spaceToSeal.blocksToSeal.size() > spaceToSeal.sealers.size() * MAX_SEALER_VOLUME) {
+            if (spaceToSeal.volume() > spaceToSeal.sealers.size() * MAX_SEALER_VOLUME) {
                 withinBudget = false;
-                spaceToSeal.leakEnd = pos;
+                spaceToSeal.leakEnd = cell;
                 break;
             }
         }
         spaceToSeal.enclosed = withinBudget;
     }
 
-    private void enqueueUnsealedNeighbors(SpaceToSeal spaceToSeal, BlockPos pos, BlockState blockState, Set<BlockPos> nextObservedBlocks) {
-        for (Direction direction : Direction.values()) {
-            BlockPos adjacent = pos.relative(direction);
-            nextObservedBlocks.add(adjacent);
-            BlockState adjacentState = this.loadedBlockState(adjacent);
-            if (adjacentState == null) {
-                if (!this.isSealedFace(blockState, pos, direction)) spaceToSeal.reachesUnloaded = true;
-                continue;
-            }
-            if (!this.isSealedBetween(pos, blockState, adjacent, adjacentState, direction)) {
-                if (!spaceToSeal.routeParents.containsKey(adjacent)) {
-                    spaceToSeal.routeParents.put(adjacent, pos);
-                    spaceToSeal.floodFillQueue.add(adjacent);
-                }
-            }
-        }
+    private void enqueue(SpaceToSeal spaceToSeal, Cell next, @Nullable Cell parent) {
+        if (spaceToSeal.routeParents.containsKey(next)) return;
+        spaceToSeal.routeParents.put(next, parent);
+        spaceToSeal.floodFillQueue.add(next);
     }
 
     /** The fill must never load chunks. */
@@ -281,15 +293,16 @@ public class SealerManager {
         return chunk == null ? null : chunk.getBlockState(pos);
     }
 
-    private boolean mergeIntersectingSpace(SpaceToSeal spaceToSeal, BlockPos pos, Set<SpaceToSeal> spacesToSeal) {
+    private boolean mergeIntersectingSpace(SpaceToSeal spaceToSeal, Cell cell, Set<SpaceToSeal> spacesToSeal) {
         for (Iterator<SpaceToSeal> iterator = spacesToSeal.iterator(); iterator.hasNext();) {
             SpaceToSeal otherSpace = iterator.next();
             if (spaceToSeal == otherSpace) continue;
-            if (!otherSpace.blocksToSeal.contains(pos)) continue;
+            if (!otherSpace.holds(cell)) continue;
             // We have encountered a block that another sealer is trying to seal,
             // so both sealers must be within the same space, so we combine them.
             spaceToSeal.sealers.addAll(otherSpace.sealers);
             spaceToSeal.blocksToSeal.addAll(otherSpace.blocksToSeal);
+            spaceToSeal.pocketsToSeal.addAll(otherSpace.pocketsToSeal);
             spaceToSeal.floodFillQueue.addAll(otherSpace.floodFillQueue);
             otherSpace.routeParents.forEach((routePos, parent) -> {
                 if (!spaceToSeal.routeParents.containsKey(routePos)) {
@@ -360,8 +373,9 @@ public class SealerManager {
      */
     private boolean sealsTheSame(BlockPos pos, BlockState oldState, BlockState newState) {
         if (oldState.getBlock() != newState.getBlock()) return false;
+        if (!Arrays.equals(SealGeometry.regions(oldState), SealGeometry.regions(newState))) return false;
         for (Direction direction : Direction.values()) {
-            if (this.isSealedFace(oldState, pos, direction) != this.isSealedFace(newState, pos, direction)) {
+            if (SealGeometry.isSealedFace(this.level, oldState, pos, direction) != SealGeometry.isSealedFace(this.level, newState, pos, direction)) {
                 return false;
             }
         }
@@ -384,45 +398,15 @@ public class SealerManager {
     }
 
     private boolean isFullySealedBlock(BlockState state, BlockPos pos) {
+        if (state.is(GCBlockTags.UNSEALABLE)) return false;
+        if (state.is(GCBlockTags.SEALABLE)) return true;
+
         for (Direction direction : Direction.values()) {
-            if (!this.isSealedFace(state, pos, direction)) {
+            if (!state.isFaceSturdy(this.level, pos, direction)) {
                 return false;
             }
         }
         return true;
-    }
-
-    private boolean isSealedBetween(BlockPos pos, BlockState state, BlockPos adjacent, BlockState adjacentState, Direction direction) {
-        return this.isSealedFace(state, pos, direction) || this.isSealedFace(adjacentState, adjacent, direction.getOpposite());
-    }
-
-    private boolean isSealedFace(BlockState state, BlockPos pos, Direction direction) {
-        if (state.is(GCBlockTags.UNSEALABLE)) return false;
-        if (state.is(GCBlockTags.SEALABLE)) return true;
-        if (direction.getAxis().isHorizontal() && spansItsBlock(state)) return true;
-        return state.isFaceSturdy(this.level, pos, direction);
-    }
-
-    /** The fill treats a block as one node, so the sides seal whole; top and bottom stay open for a wall in a ceiling hole. */
-    private static boolean spansItsBlock(BlockState state) {
-        if (!state.is(GCBlockTags.SEALABLE_PARTITIONS)) return false;
-        int fullHeightSides = 0;
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (reachesFullHeight(state, side)) fullHeightSides++;
-        }
-        return fullHeightSides >= 2;
-    }
-
-    private static boolean reachesFullHeight(BlockState state, Direction side) {
-        BooleanProperty connected = PipeBlock.PROPERTY_BY_DIRECTION.get(side);
-        if (state.hasProperty(connected)) return state.getValue(connected);
-        EnumProperty<WallSide> wallSide = switch (side) {
-            case NORTH -> WallBlock.NORTH_WALL;
-            case SOUTH -> WallBlock.SOUTH_WALL;
-            case WEST -> WallBlock.WEST_WALL;
-            default -> WallBlock.EAST_WALL;
-        };
-        return state.hasProperty(wallSide) && state.getValue(wallSide) == WallSide.TALL;
     }
 
     public void addSealer(OxygenSealerBlockEntity sealer) {

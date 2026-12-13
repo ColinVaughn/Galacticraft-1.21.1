@@ -304,6 +304,8 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
             int eyeY = entity.getBlockY() + (int) Math.floor(entity.getEyeHeight(entity.getPose()));
             this.galacticraft$cachedEyePositionBreathable =
                     entity.level().isBreathable(entity.getBlockX(), eyeY, entity.getBlockZ())
+                    || dev.galacticraft.mod.machine.SealGeometry.isBreathableInside(entity.level(),
+                    new net.minecraft.core.BlockPos(entity.getBlockX(), eyeY, entity.getBlockZ()), entity.getX(), entity.getZ())
                     || dev.galacticraft.mod.compat.sable.SableCompat.breathableAboard(entity.level(),
                     new net.minecraft.world.phys.Vec3(entity.getX(), eyeY + 0.5, entity.getZ()));
             this.galacticraft$breathabilityCacheTick = this.tickCount;

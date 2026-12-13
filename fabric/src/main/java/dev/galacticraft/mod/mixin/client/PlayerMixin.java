@@ -23,13 +23,10 @@
 package dev.galacticraft.mod.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import dev.galacticraft.mod.accessor.PetInventoryOpener;
 import dev.galacticraft.mod.misc.cape.CapeMode;
 import dev.galacticraft.mod.misc.cape.CapesClientState;
-import dev.galacticraft.mod.network.c2s.OpenPetInventoryPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
@@ -39,12 +36,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Player.class)
 @Environment(EnvType.CLIENT)
-public abstract class PlayerMixin implements PetInventoryOpener {
-    @Override
-    public void galacticraft$sendOpenPetInventory(int petId) {
-        NetworkManager.sendToServer(new OpenPetInventoryPayload(petId));
-    }
-
+public abstract class PlayerMixin {
     @ModifyReturnValue(method = "isModelPartShown", at = @At("RETURN"))
     private boolean gc$forceCapeWhenActive(boolean original, PlayerModelPart part) {
         if (part != PlayerModelPart.CAPE) return original;

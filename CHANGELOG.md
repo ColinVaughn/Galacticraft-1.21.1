@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.4.27 - 2026-12-13
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Fixes
+
+- With your head in a glass pane or wall, you breathe on the sealed room's side and not on the outside.
+- A gap under a full-height wall now unseals the room.
+- Opening a pet's inventory on a LAN world no longer kicks everyone (#27). Another player's sneak-click opened the pet's menu on the host's game instead, and the host was disconnected when it could not see the pet. In singleplayer the menu also opened twice per click.
+- The server only opens a pet inventory for the pet's owner, within reach.
+
 ## 5.4.26 - 2026-12-11
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

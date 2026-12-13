@@ -28,9 +28,10 @@ import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.Galacticraft;
-import dev.galacticraft.mod.accessor.PetInventoryOpener;
+import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.mod.content.GCAccessorySlots;
 import dev.galacticraft.mod.content.item.CannedFoodItem;
+import dev.galacticraft.mod.network.c2s.OpenPetInventoryPayload;
 import dev.galacticraft.mod.tag.GCEntityTypeTags;
 import dev.galacticraft.mod.util.Translations;
 import net.minecraft.core.BlockPos;
@@ -94,7 +95,8 @@ public class GCInteractionEventHandlers {
         if (entity instanceof TamableAnimal animal && animal.isTame() && animal.isOwnedBy(player) && animal.getType().is(GCEntityTypeTags.HAS_PET_INVENTORY)) {
             ItemStack itemStack = player.getItemInHand(hand);
             if (player.isSecondaryUseActive() || player.isSpectator()) {
-                ((PetInventoryOpener) player).galacticraft$sendOpenPetInventory(animal.getId());
+                // On an integrated server a send from the server side goes out through the host's connection (#27).
+                if (level.isClientSide()) NetworkManager.sendToServer(new OpenPetInventoryPayload(animal.getId()));
                 return InteractionResult.SUCCESS_NO_ITEM_USED;
             } else if (itemStack.getItem() instanceof Accessory) {
                 return equipAccessory(player, level, hand, animal, itemStack);

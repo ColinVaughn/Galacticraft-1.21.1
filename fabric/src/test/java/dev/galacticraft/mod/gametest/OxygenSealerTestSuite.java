@@ -25,6 +25,7 @@ package dev.galacticraft.mod.gametest;
 import dev.galacticraft.api.gas.Gases;
 import dev.galacticraft.impl.internal.accessor.ChunkOxygenAccessor;
 import dev.galacticraft.impl.internal.accessor.ChunkOxygenSyncer;
+import dev.galacticraft.impl.internal.accessor.LivingEntityOxygenAccessor;
 import dev.galacticraft.machinelib.api.block.MachineBlock;
 import dev.galacticraft.machinelib.api.machine.configuration.RedstoneMode;
 import dev.galacticraft.mod.content.GCBlocks;
@@ -33,6 +34,7 @@ import dev.galacticraft.mod.content.block.entity.machine.OxygenSealerBlockEntity
 import dev.galacticraft.mod.content.block.machine.ResourceStorageBlock;
 import dev.galacticraft.mod.machine.SealerManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
@@ -40,6 +42,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -48,6 +51,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Field;
 import java.util.Comparator;
@@ -119,6 +123,8 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
     /** Interior, in the corner {@link #SECOND_SEALER} takes when a test has a second sealer. */
     private static final BlockPos STORAGE_MODULE = SECOND_SEALER;
     private static final BlockPos VENT_WINDOW = new BlockPos(3, ROOM_SIZE, 2);
+    /** The duct is west of {@link #VENT_WINDOW}, so the room side is its western half. */
+    private static final double ROOM_SIDE = 0.25;
     /** A floor corner no other fixture uses, for a torch standing in the room. */
     private static final BlockPos TORCH = new BlockPos(3, 1, 1);
     /** Long enough for the machines to tick their resource flags and the sealer manager to run. */
@@ -528,9 +534,6 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
         });
     }
 
-    /**
-     * Checks that placing a torch in a sealed room does not briefly unseal it and extinguish the torch.
-     */
     @GameTest(template = EMPTY_STRUCTURE, batch = WINDOW_BATCH, timeoutTicks = 200)
     public void aGlassPaneWindowHoldsTheRoom(GameTestHelper context) {
         buildRoom(context);
@@ -539,6 +542,7 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
 
         await(context, () -> sealer.isSealed() && breathable(context, INTERIOR),
                 "a glass pane between two walls never held the room", () -> {
+            assertHeadRoom(context);
             context.setBlock(VENT_WINDOW, Blocks.AIR);
 
             runAt(context, SETTLE_TICKS, () -> check(context, () -> {
@@ -546,6 +550,24 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
                 return null;
             }));
         });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = WINDOW_BATCH, timeoutTicks = 200)
+    public void aPaneBehindABlockInTheRoomGetsNoAir(GameTestHelper context) {
+        buildRoom(context);
+        buildVent(context, Blocks.GLASS_PANE.defaultBlockState());
+        BlockPos duct = CEILING.above();
+        context.setBlock(duct, Blocks.IRON_TRAPDOOR.defaultBlockState()
+                .setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, Direction.WEST));
+        context.assertTrue(context.getBlockState(duct).isFaceSturdy(context.getLevel(), context.absolutePos(duct), Direction.EAST),
+                "the trapdoor does not close off the window side, so this proves nothing");
+        OxygenSealerBlockEntity sealer = placeFuelledSealer(context, FIRST_SEALER);
+
+        await(context, () -> sealer.isSealed() && breathable(context, duct),
+                "the room never sealed around the trapdoor", () -> check(context, () -> {
+            if (headBreathes(context, ROOM_SIDE)) return "a pane cut off from the room by a solid face got air";
+            return null;
+        }));
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = WINDOW_BATCH, timeoutTicks = 200)
@@ -559,6 +581,7 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
 
         await(context, () -> sealer.isSealed() && breathable(context, INTERIOR),
                 "a full-height wall between two walls never held the room", () -> {
+            assertHeadRoom(context);
             context.setBlock(VENT_WINDOW.above(), Blocks.AIR);
             context.assertTrue(context.getBlockState(VENT_WINDOW).getValue(WallBlock.NORTH_WALL) == WallSide.LOW,
                     "clearing the block above did not lower the wall, so this proves nothing");
@@ -570,6 +593,27 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
         });
     }
 
+    @GameTest(template = EMPTY_STRUCTURE, batch = WINDOW_BATCH, timeoutTicks = 200)
+    public void aGapUnderAWallLetsTheAirOut(GameTestHelper context) {
+        buildRoom(context);
+        buildVent(context, Blocks.DEEPSLATE_TILE_WALL.defaultBlockState());
+        OxygenSealerBlockEntity sealer = placeFuelledSealer(context, FIRST_SEALER);
+
+        await(context, () -> sealer.isSealed() && breathable(context, INTERIOR),
+                "a full-height wall between two walls never held the room", () -> {
+            // Opens into the room, and runs under both sides of the wall.
+            context.setBlock(VENT_WINDOW.below(), Blocks.AIR);
+
+            runAt(context, SETTLE_TICKS, () -> check(context, () -> {
+                if (sealer.isSealed()) return "air got under the wall and out, yet the room stayed sealed";
+                return null;
+            }));
+        });
+    }
+
+    /**
+     * Checks that placing a torch in a sealed room does not briefly unseal it and extinguish the torch.
+     */
     @GameTest(template = EMPTY_STRUCTURE, batch = LIGHT_A_TORCH_BATCH, timeoutTicks = 200)
     public void aTorchLitInsideASealedRoomStaysLit(GameTestHelper context) {
         buildRoom(context);
@@ -826,6 +870,19 @@ public final class OxygenSealerTestSuite implements GalacticraftGameTest {
         ServerLevel level = context.getLevel();
         BlockPos absolute = context.absolutePos(VENT_WINDOW);
         level.setBlock(absolute, Block.updateFromNeighbourShapes(window, level, absolute), Block.UPDATE_ALL);
+    }
+
+    private static void assertHeadRoom(GameTestHelper context) {
+        context.assertTrue(headBreathes(context, ROOM_SIDE), "a head in the window on the room side has no air");
+        context.assertFalse(headBreathes(context, 1 - ROOM_SIDE), "a head in the window from outside breathes");
+        context.assertFalse(breathable(context, VENT_WINDOW.east()), "air got out past the window");
+    }
+
+    /** Whether a mob whose head is in {@link #VENT_WINDOW}, at {@code x} across it from the west, can breathe. */
+    private static boolean headBreathes(GameTestHelper context, double x) {
+        Vec3 feet = Vec3.atLowerCornerOf(context.absolutePos(VENT_WINDOW.below())).add(x, 0, 0.5);
+        ArmorStand stand = new ArmorStand(context.getLevel(), feet.x, feet.y, feet.z);
+        return ((LivingEntityOxygenAccessor) stand).galacticraft$isEyePositionBreathable();
     }
 
     private static OxygenSealerBlockEntity placeFuelledSealer(GameTestHelper context, BlockPos pos) {

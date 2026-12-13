@@ -43,7 +43,7 @@ public class GCPetInventoryScreen extends AbstractContainerScreen<GCPetInventory
     private static final int NORMAL_SLOT_SIZE = 18;
 
     public GCPetInventoryScreen(GCPetInventoryMenu handler, Inventory inv, Component title) {
-        super(handler, inv, handler.animal.getDisplayName());
+        super(handler, inv, handler.animal != null ? handler.animal.getDisplayName() : title);
     }
 
     @Override
@@ -57,6 +57,12 @@ public class GCPetInventoryScreen extends AbstractContainerScreen<GCPetInventory
             }
         }
         super.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (this.menu.animal == null || this.menu.animal.isRemoved()) this.onClose();
     }
 
     @Override
@@ -85,7 +91,7 @@ public class GCPetInventoryScreen extends AbstractContainerScreen<GCPetInventory
             }
         }
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, this.leftPos + 26, this.topPos + 18, this.leftPos + 78, this.topPos + 70, 30, 0.0625F, mouseX, mouseY, this.menu.animal);
+        if (this.menu.animal != null) InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, this.leftPos + 26, this.topPos + 18, this.leftPos + 78, this.topPos + 70, 30, 0.0625F, mouseX, mouseY, this.menu.animal);
     }
 
     private long[] oxygenStorage() {

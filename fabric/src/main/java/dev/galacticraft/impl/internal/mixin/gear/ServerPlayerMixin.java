@@ -24,6 +24,7 @@
 package dev.galacticraft.impl.internal.mixin.gear;
 
 import dev.galacticraft.api.accessor.GearInventoryProvider;
+import dev.galacticraft.impl.internal.accessor.LivingEntityOxygenAccessor;
 import dev.galacticraft.impl.internal.gear.OxygenTankExtractor;
 import dev.galacticraft.impl.internal.inventory.MappedInventory;
 import dev.galacticraft.impl.network.s2c.GearInvPayload;
@@ -32,7 +33,6 @@ import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.Galacticraft;
 import dev.galacticraft.mod.content.GCAccessorySlots;
 import dev.galacticraft.mod.world.inventory.GearInventory;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -92,7 +92,7 @@ public abstract class ServerPlayerMixin extends Player implements GearInventoryP
         CompoundTag leftParrot = this.getShoulderEntityLeft();
         CompoundTag rightParrot = this.getShoulderEntityRight();
         if ((!leftParrot.isEmpty() || !rightParrot.isEmpty())
-                && !this.level().isBreathable(this.blockPosition().relative(Direction.UP, (int) Math.floor(this.getEyeHeight(this.getPose()))))) {
+                && !((LivingEntityOxygenAccessor) this).galacticraft$isEyePositionBreathable()) {
             long rate = Galacticraft.CONFIG.parrotOxygenConsumptionRate();
             if (!leftParrot.isEmpty()) {
                 SimpleContainer inv = new GearInventory();
