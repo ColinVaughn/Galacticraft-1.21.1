@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "galacticraft:block/creeper_egg"
+      },
+      {
+        "model": "galacticraft:block/creeper_egg",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:block/creeper_egg",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:block/creeper_egg",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -292,15 +292,7 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
             case STANDARD -> this.coreHandler.getBlock(rand, size);
         };
 
-        SpecialAsteroidBlock shell = null;
-        if (profile != AsteroidProfile.STANDARD || rand.nextInt(AsteroidChunkGenerator.ASTEROID_SHELL_CHANCE) == 0) {
-            shell = switch (profile) {
-                case CARBONACEOUS -> this.carbonaceousShell;
-                case METALLIC -> this.metallicShell;
-                case FROZEN -> this.frozenShell;
-                case STANDARD -> this.shellHandler.getBlock(rand, size);
-            };
-        }
+        SpecialAsteroidBlock shell = this.pickShell(rand, size, profile);
 
         //Add to the list of asteroids for external use
         this.addAsteroid(asteroidX, asteroidY, asteroidZ, size, core.index);
@@ -397,28 +389,36 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
 
                     if (distance <= 1) {
                         int index = indexBase | y;
-                        if (distance <= core.thickness) {
-                            if (rand.nextBoolean()) {
-                                primer.setBlockState(new BlockPos(x, y, z), asteroidCore, false);
-//                              blockArray[index] = core.block;
-//                              metaArray[index] = core.meta;
-                            } else {
-                                primer.setBlockState(new BlockPos(x, y, z), asteroidRock0, false);
-//                              blockArray[index] = this.ASTEROID_STONE;
-//                              metaArray[index] = this.ASTEROID_STONE_META_0;
-                            }
-                        } else if (shell != null && distance >= shellThickness) {
-                            primer.setBlockState(new BlockPos(x, y, z), asteroidShell, false);
-//                            blockArray[index] = shell.block;
-//                            metaArray[index] = shell.meta;
-                        } else {
-                            primer.setBlockState(new BlockPos(x, y, z), asteroidRock1, false);
-//                            blockArray[index] = this.ASTEROID_STONE;
-//                            metaArray[index] = this.ASTEROID_STONE_META_1;
-                        }
+                        primer.setBlockState(new BlockPos(x, y, z), pickAsteroidBlock(rand, distance, core, shell, shellThickness,
+                                asteroidCore, asteroidRock0, asteroidShell, asteroidRock1), false);
                     }
                 }
             }
+        }
+    }
+
+    private SpecialAsteroidBlock pickShell(Random rand, int size, AsteroidProfile profile) {
+        SpecialAsteroidBlock shell = null;
+        if (profile != AsteroidProfile.STANDARD || rand.nextInt(AsteroidChunkGenerator.ASTEROID_SHELL_CHANCE) == 0) {
+            shell = switch (profile) {
+                case CARBONACEOUS -> this.carbonaceousShell;
+                case METALLIC -> this.metallicShell;
+                case FROZEN -> this.frozenShell;
+                case STANDARD -> this.shellHandler.getBlock(rand, size);
+            };
+        }
+        return shell;
+    }
+
+    private static BlockState pickAsteroidBlock(Random rand, float distance, SpecialAsteroidBlock core, SpecialAsteroidBlock shell,
+                                                double shellThickness, BlockState asteroidCore, BlockState asteroidRock0,
+                                                BlockState asteroidShell, BlockState asteroidRock1) {
+        if (distance <= core.thickness) {
+            return rand.nextBoolean() ? asteroidCore : asteroidRock0;
+        } else if (shell != null && distance >= shellThickness) {
+            return asteroidShell;
+        } else {
+            return asteroidRock1;
         }
     }
 
@@ -809,7 +809,7 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
                 for (int asteroidX = minX; asteroidX < maxX; asteroidX += 2) {
                     for (int asteroidZ = minZ; asteroidZ < maxZ; asteroidZ += 2) {
                         if (this.shouldGenerateLargeAsteroid(asteroidX, asteroidZ)) {
-                            random.setSeed(asteroidX + asteroidZ * 3067);
+                            random.setSeed(asteroidX + asteroidZ * 3067L);
                             int asteroidY = random.nextInt(rangeY) + AsteroidChunkGenerator.MIN_ASTEROID_Y;
                             int size = random.nextInt(rangeSize) + AsteroidChunkGenerator.MIN_ASTEROID_RADIUS;
                             this.fillAsteroidColumn(blockX, blockZ, minY, maxY, states, asteroidX, asteroidY, asteroidZ, size);
@@ -1107,31 +1107,40 @@ public class AsteroidChunkGenerator extends ChunkGenerator {
         int originChunkZ = z0 >> 4;
 
         for (int radius = 0; radius <= 32; radius++) {
-            for (int offset = -radius; offset <= radius; offset++) {
-                BlockVec3 asteroid = getLargeAsteroidInChunk(originChunkX + offset, originChunkZ - radius);
-                if (asteroid != null) {
-                    return asteroid;
-                }
+            BlockVec3 asteroid = this.getLargeAsteroidInRing(originChunkX, originChunkZ, radius);
+            if (asteroid != null) {
+                return asteroid;
+            }
+        }
 
-                if (radius > 0) {
-                    asteroid = getLargeAsteroidInChunk(originChunkX + offset, originChunkZ + radius);
-                    if (asteroid != null) {
-                        return asteroid;
-                    }
-                }
+        return null;
+    }
+
+    private BlockVec3 getLargeAsteroidInRing(int originChunkX, int originChunkZ, int radius) {
+        for (int offset = -radius; offset <= radius; offset++) {
+            BlockVec3 asteroid = getLargeAsteroidInChunk(originChunkX + offset, originChunkZ - radius);
+            if (asteroid != null) {
+                return asteroid;
             }
 
-            for (int offset = -radius + 1; offset < radius; offset++) {
-                BlockVec3 asteroid = getLargeAsteroidInChunk(originChunkX - radius, originChunkZ + offset);
+            if (radius > 0) {
+                asteroid = getLargeAsteroidInChunk(originChunkX + offset, originChunkZ + radius);
                 if (asteroid != null) {
                     return asteroid;
                 }
+            }
+        }
 
-                if (radius > 0) {
-                    asteroid = getLargeAsteroidInChunk(originChunkX + radius, originChunkZ + offset);
-                    if (asteroid != null) {
-                        return asteroid;
-                    }
+        for (int offset = -radius + 1; offset < radius; offset++) {
+            BlockVec3 asteroid = getLargeAsteroidInChunk(originChunkX - radius, originChunkZ + offset);
+            if (asteroid != null) {
+                return asteroid;
+            }
+
+            if (radius > 0) {
+                asteroid = getLargeAsteroidInChunk(originChunkX + radius, originChunkZ + offset);
+                if (asteroid != null) {
+                    return asteroid;
                 }
             }
         }

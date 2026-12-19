@@ -268,6 +268,13 @@ public class GCBlockLootTableProvider extends FabricBlockLootTableProvider {
         this.dropSelf(GCBlocks.HEAT_SINK);
         this.dropSelf(GCBlocks.SURGE_ARRESTOR);
         this.dropSelf(GCBlocks.TELESCOPE);
+        this.dropSelf(GCBlocks.RED_SLIMELING_EGG);
+        this.dropSelf(GCBlocks.BLUE_SLIMELING_EGG);
+        this.dropSelf(GCBlocks.YELLOW_SLIMELING_EGG);
+        this.add(GCBlocks.CREEPER_EGG, LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .add(LootItem.lootTableItem(GCBlocks.CREEPER_EGG))
+                .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(GCItems.STICKY_DESH_PICKAXE)))));
         this.dropSelf(GCBlocks.CALORIS_VAULT_BRICKS);
         this.dropSelf(GCBlocks.CHISELED_CALORIS_VAULT_BRICKS);
         this.dropSelf(GCBlocks.CALORIS_VAULT_LAMP);

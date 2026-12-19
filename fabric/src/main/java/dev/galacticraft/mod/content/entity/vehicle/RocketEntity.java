@@ -1671,16 +1671,7 @@ public class RocketEntity extends AdvancedVehicle implements Rocket, IgnoreShift
         if (isInSpaceflight() && stage == LaunchStage.LAUNCHED) {
             this.spaceInputTick = tickCount;
             if (!level().isClientSide()) {
-                // Double-tap boost toggles the lock; braking releases it.
-                if (risingEdge) {
-                    if (tickCount - this.lastBoostTap <= BOOST_LOCK_TAP_TICKS) {
-                        this.entityData.set(BOOST_LOCKED, !isBoostLocked());
-                        this.lastBoostTap = -100;
-                    } else {
-                        this.lastBoostTap = tickCount;
-                    }
-                }
-                if (shiftKeyDown) this.entityData.set(BOOST_LOCKED, false);
+                updateBoostLock(risingEdge, shiftKeyDown);
             }
             this.spaceBoost = jumping || isBoostLocked();
             this.spaceBrake = shiftKeyDown;
@@ -1709,6 +1700,19 @@ public class RocketEntity extends AdvancedVehicle implements Rocket, IgnoreShift
         if (stage.ordinal() >= LaunchStage.LAUNCHED.ordinal() && this.canManeuver()) {
             steerFromInput(up, down, left, right, jumping, shiftKeyDown, invertControls);
         }
+    }
+
+    private void updateBoostLock(boolean risingEdge, boolean shiftKeyDown) {
+        // Double-tap boost toggles the lock; braking releases it.
+        if (risingEdge) {
+            if (tickCount - this.lastBoostTap <= BOOST_LOCK_TAP_TICKS) {
+                this.entityData.set(BOOST_LOCKED, !isBoostLocked());
+                this.lastBoostTap = -100;
+            } else {
+                this.lastBoostTap = tickCount;
+            }
+        }
+        if (shiftKeyDown) this.entityData.set(BOOST_LOCKED, false);
     }
 
     /** Whether the fitted fins let the pilot steer during powered flight. */

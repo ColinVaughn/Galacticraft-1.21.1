@@ -51,6 +51,7 @@ import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
 
 public class GCPlacedFeatures {
     public static final ResourceKey<PlacedFeature> OIL_LAKE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("oil_lake"));
@@ -64,6 +65,8 @@ public class GCPlacedFeatures {
     public static final ResourceKey<PlacedFeature> MARS_ICE_BOULDER = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mars_ice_boulder"));
     public static final ResourceKey<PlacedFeature> MARS_FROZEN_BRINE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mars_frozen_brine"));
     public static final ResourceKey<PlacedFeature> MARS_FROZEN_LAKE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mars_frozen_lake"));
+    public static final ResourceKey<PlacedFeature> MARS_SLIMELING_EGG = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mars_slimeling_egg"));
+    public static final ResourceKey<PlacedFeature> MARS_SLUDGE_POOL = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("mars_sludge_pool"));
 
     public static final ResourceKey<PlacedFeature> VENUS_VOLCANIC_BOULDER = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcanic_boulder"));
     public static final ResourceKey<PlacedFeature> VENUS_VOLCANIC_BOULDER_SPARSE = ResourceKey.create(Registries.PLACED_FEATURE, Constant.id("venus_volcanic_boulder_sparse"));
@@ -145,6 +148,17 @@ public class GCPlacedFeatures {
         context.register(MOON_BURROWER_DEN, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.MOON_BURROWER_DEN), List.of(
                 RarityFilter.onAverageOnceEvery(24), InSquarePlacement.spread(), BiomeFilter.biome())));
         context.register(MARS_BOULDER, surfaceScatter(configuredFeatureLookup, GCConfiguredFeature.MARS_BOULDER, 5));
+        // Legacy placed an egg in roughly one chunk in thirty.
+        context.register(MARS_SLIMELING_EGG, surfaceScatter(configuredFeatureLookup, GCConfiguredFeature.MARS_SLIMELING_EGG, 32));
+        context.register(MARS_SLUDGE_POOL, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.MARS_SLUDGE_POOL), List.of(
+                RarityFilter.onAverageOnceEvery(6),
+                InSquarePlacement.spread(),
+                HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(8), VerticalAnchor.absolute(48)),
+                EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.allOf(BlockPredicate.not(BlockPredicate.ONLY_IN_AIR_PREDICATE),
+                        BlockPredicate.insideWorld(new BlockPos(0, -5, 0))), 32),
+                SurfaceRelativeThresholdFilter.of(Heightmap.Types.OCEAN_FLOOR_WG, Integer.MIN_VALUE, -8),
+                BiomeFilter.biome()
+        )));
         context.register(MARS_BOULDER_SPARSE, surfaceScatter(configuredFeatureLookup, GCConfiguredFeature.MARS_BOULDER, 14));
         context.register(MARS_HEMATITE_DEPOSIT, surfaceScatter(configuredFeatureLookup, GCConfiguredFeature.MARS_HEMATITE_DEPOSIT, 10));
         context.register(MARS_ICE_SPIKE, new PlacedFeature(configuredFeatureLookup.getOrThrow(GCConfiguredFeature.MARS_ICE_SPIKE), List.of(

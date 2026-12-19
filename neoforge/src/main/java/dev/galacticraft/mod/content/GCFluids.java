@@ -23,6 +23,7 @@
 package dev.galacticraft.mod.content;
 
 import dev.galacticraft.mod.Constant;
+import dev.galacticraft.mod.content.fluid.BacterialSludgeFluid;
 import dev.galacticraft.mod.content.fluid.CrudeOilFluid;
 import dev.galacticraft.mod.content.fluid.FuelFluid;
 import dev.galacticraft.mod.content.fluid.Helium3Fluid;
@@ -43,6 +44,8 @@ public final class GCFluids {
     public static final FlowingFluid FLOWING_FUEL = new FuelFluid.Flowing();
     public static final FlowingFluid SULFURIC_ACID = new SulfuricAcidFluid.Still();
     public static final FlowingFluid FLOWING_SULFURIC_ACID = new SulfuricAcidFluid.Flowing();
+    public static final FlowingFluid BACTERIAL_SLUDGE = new BacterialSludgeFluid.Still();
+    public static final FlowingFluid FLOWING_BACTERIAL_SLUDGE = new BacterialSludgeFluid.Flowing();
     public static final Fluid LIQUID_OXYGEN = new OxygenFluid();
     public static final Fluid LIQUID_NITROGEN = new OxygenFluid();
     public static final Fluid LIQUID_ARGON = new OxygenFluid();
@@ -61,6 +64,8 @@ public final class GCFluids {
         register(Constant.Fluid.FUEL_FLOWING, FLOWING_FUEL);
         register(Constant.Fluid.SULFURIC_ACID_STILL, SULFURIC_ACID);
         register(Constant.Fluid.SULFURIC_ACID_FLOWING, FLOWING_SULFURIC_ACID);
+        register(Constant.Fluid.BACTERIAL_SLUDGE_STILL, BACTERIAL_SLUDGE);
+        register(Constant.Fluid.BACTERIAL_SLUDGE_FLOWING, FLOWING_BACTERIAL_SLUDGE);
         register(Constant.Fluid.LIQUID_OXYGEN, LIQUID_OXYGEN);
         register("liquid_nitrogen", LIQUID_NITROGEN);
         register("liquid_argon", LIQUID_ARGON);

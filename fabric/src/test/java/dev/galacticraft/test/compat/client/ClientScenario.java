@@ -24,6 +24,7 @@
 package dev.galacticraft.test.compat.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -38,5 +39,10 @@ public interface ClientScenario {
 
     default ResourceKey<WorldPreset> preset() {
         return WorldPresets.FLAT;
+    }
+
+    /** Scenarios pause while a screen is open unless this returns true for it. */
+    default boolean ticksOver(Screen screen) {
+        return false;
     }
 }

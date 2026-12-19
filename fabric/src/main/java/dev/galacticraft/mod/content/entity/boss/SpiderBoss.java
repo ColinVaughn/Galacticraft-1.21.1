@@ -231,80 +231,100 @@ public class SpiderBoss extends AbstractBossEntity {
         LivingEntity target = this.getTarget();
 
         if (state == POUNCE_WINDUP) {
-            this.getNavigation().stop();
-            if (target == null || !target.isAlive()) {
-                this.entityData.set(ATTACK_STATE, 0);
-                this.entityData.set(ATTACK_TICKS, 0);
-                return;
-            }
-            this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            if (ticks % 4 == 0) {
-                server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5D, this.getZ(), 12, 1.2D, 0.2D, 1.2D, 0.02D);
-            }
-            if (ticks >= 20) {
-                Vec3 direction = target.position().subtract(this.position());
-                Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z).normalize();
-                double speed = Math.min(0.8D, Math.max(0.35D, direction.horizontalDistance() / 14.0D));
-                this.setDeltaMovement(horizontal.scale(speed).add(0.0D, 0.62D, 0.0D));
-                this.hasImpulse = true;
-                this.entityData.set(ATTACK_STATE, POUNCE_AIR);
-                this.entityData.set(ATTACK_TICKS, 0);
-                this.playSound(SoundEvents.SPIDER_STEP, 1.5F, 0.55F);
-            }
+            this.tickPounceWindup(server, target, ticks);
         } else if (state == POUNCE_AIR) {
-            if (ticks > 5 && this.onGround()) {
-                this.slam(server);
-                this.entityData.set(ATTACK_STATE, POUNCE_RECOVER);
-                this.entityData.set(ATTACK_TICKS, 0);
-            } else if (ticks > 40) {
-                this.entityData.set(ATTACK_STATE, 0);
-                this.entityData.set(ATTACK_TICKS, 0);
-            }
+            this.tickPounceAir(server, ticks);
         } else if (state == VENOM_WINDUP) {
-            this.getNavigation().stop();
-            if (ticks % 4 == 0) {
-                server.sendParticles(ParticleTypes.WITCH, this.venomTarget.x, this.venomTarget.y + 0.1D, this.venomTarget.z,
-                        16, 1.5D, 0.05D, 1.5D, 0.01D);
-                server.sendParticles(ParticleTypes.WITCH, this.getX(), this.getY() + 1.5D, this.getZ(),
-                        8, 0.8D, 0.5D, 0.8D, 0.01D);
-            }
-            if (ticks >= 30) {
-                this.releaseVenom(server);
-                this.entityData.set(ATTACK_STATE, VENOM_RECOVER);
-                this.entityData.set(ATTACK_TICKS, 0);
-            }
+            this.tickVenomWindup(server, ticks);
         } else if (state == NEST_BUILD || state == NEST_HEAL) {
-            this.getNavigation().stop();
-            this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
-            if (ticks % 3 == 0) {
-                this.spawnNestSilk(server, state == NEST_BUILD ? 10 : 5);
-            }
-            if (state == NEST_BUILD && ticks >= 40) {
-                this.entityData.set(ATTACK_STATE, NEST_HEAL);
-                this.entityData.set(ATTACK_TICKS, 0);
-                this.playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 1.65F);
-            } else if (state == NEST_HEAL) {
-                if (ticks % 10 == 0) {
-                    this.heal(3.0F);
-                    server.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.2D, this.getZ(),
-                            4, 0.8D, 0.3D, 0.8D, 0.0D);
-                }
-                if (ticks >= 60) {
-                    this.nestCompleted = true;
-                    this.endSpecial();
-                }
-            }
+            this.tickNest(server, state, ticks);
         } else if (state == EGG_WINDUP) {
-            this.getNavigation().stop();
-            if (ticks >= 30) {
-                SpiderEggEntity egg = new SpiderEggEntity(GCEntityTypes.SPIDER_EGG, server);
-                Vec3 behind = this.getLookAngle().scale(-1.2D);
-                egg.setPos(this.getX() + behind.x, this.getY() + 0.1D, this.getZ() + behind.z);
-                server.addFreshEntity(egg);
-                this.playSound(SoundEvents.SLIME_SQUISH, 1.4F, 0.6F);
+            this.tickEggWindup(server, ticks);
+        } else if (ticks >= 12) {
+            this.endSpecial();
+        }
+    }
+
+    private void tickPounceWindup(ServerLevel server, LivingEntity target, int ticks) {
+        this.getNavigation().stop();
+        if (target == null || !target.isAlive()) {
+            this.entityData.set(ATTACK_STATE, 0);
+            this.entityData.set(ATTACK_TICKS, 0);
+            return;
+        }
+        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (ticks % 4 == 0) {
+            server.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5D, this.getZ(), 12, 1.2D, 0.2D, 1.2D, 0.02D);
+        }
+        if (ticks >= 20) {
+            Vec3 direction = target.position().subtract(this.position());
+            Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z).normalize();
+            double speed = Math.min(0.8D, Math.max(0.35D, direction.horizontalDistance() / 14.0D));
+            this.setDeltaMovement(horizontal.scale(speed).add(0.0D, 0.62D, 0.0D));
+            this.hasImpulse = true;
+            this.entityData.set(ATTACK_STATE, POUNCE_AIR);
+            this.entityData.set(ATTACK_TICKS, 0);
+            this.playSound(SoundEvents.SPIDER_STEP, 1.5F, 0.55F);
+        }
+    }
+
+    private void tickPounceAir(ServerLevel server, int ticks) {
+        if (ticks > 5 && this.onGround()) {
+            this.slam(server);
+            this.entityData.set(ATTACK_STATE, POUNCE_RECOVER);
+            this.entityData.set(ATTACK_TICKS, 0);
+        } else if (ticks > 40) {
+            this.entityData.set(ATTACK_STATE, 0);
+            this.entityData.set(ATTACK_TICKS, 0);
+        }
+    }
+
+    private void tickVenomWindup(ServerLevel server, int ticks) {
+        this.getNavigation().stop();
+        if (ticks % 4 == 0) {
+            server.sendParticles(ParticleTypes.WITCH, this.venomTarget.x, this.venomTarget.y + 0.1D, this.venomTarget.z,
+                    16, 1.5D, 0.05D, 1.5D, 0.01D);
+            server.sendParticles(ParticleTypes.WITCH, this.getX(), this.getY() + 1.5D, this.getZ(),
+                    8, 0.8D, 0.5D, 0.8D, 0.01D);
+        }
+        if (ticks >= 30) {
+            this.releaseVenom(server);
+            this.entityData.set(ATTACK_STATE, VENOM_RECOVER);
+            this.entityData.set(ATTACK_TICKS, 0);
+        }
+    }
+
+    private void tickNest(ServerLevel server, int state, int ticks) {
+        this.getNavigation().stop();
+        this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
+        if (ticks % 3 == 0) {
+            this.spawnNestSilk(server, state == NEST_BUILD ? 10 : 5);
+        }
+        if (state == NEST_BUILD && ticks >= 40) {
+            this.entityData.set(ATTACK_STATE, NEST_HEAL);
+            this.entityData.set(ATTACK_TICKS, 0);
+            this.playSound(SoundEvents.SPIDER_AMBIENT, 1.2F, 1.65F);
+        } else if (state == NEST_HEAL) {
+            if (ticks % 10 == 0) {
+                this.heal(3.0F);
+                server.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.2D, this.getZ(),
+                        4, 0.8D, 0.3D, 0.8D, 0.0D);
+            }
+            if (ticks >= 60) {
+                this.nestCompleted = true;
                 this.endSpecial();
             }
-        } else if (ticks >= 12) {
+        }
+    }
+
+    private void tickEggWindup(ServerLevel server, int ticks) {
+        this.getNavigation().stop();
+        if (ticks >= 30) {
+            SpiderEggEntity egg = new SpiderEggEntity(GCEntityTypes.SPIDER_EGG, server);
+            Vec3 behind = this.getLookAngle().scale(-1.2D);
+            egg.setPos(this.getX() + behind.x, this.getY() + 0.1D, this.getZ() + behind.z);
+            server.addFreshEntity(egg);
+            this.playSound(SoundEvents.SLIME_SQUISH, 1.4F, 0.6F);
             this.endSpecial();
         }
     }

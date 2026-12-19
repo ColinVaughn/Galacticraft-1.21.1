@@ -53,29 +53,39 @@ public class Corridor extends SizedPiece {
         for (int x = 0; x < this.boundingBox.getXSpan(); x++) {
             for (int y = 0; y < this.boundingBox.getYSpan(); y++) {
                 for (int z = 0; z < this.boundingBox.getZSpan(); z++) {
-                    if ((this.getDirection().getAxis() == Direction.Axis.Z && (x == 0 || x == this.boundingBox.getXSpan() - 1)) || y == 0 || y == this.boundingBox.getYSpan() - 1
-                            || (this.getDirection().getAxis() == Direction.Axis.X && (z == 0 || z == this.boundingBox.getZSpan() - 1))) {
-                        this.placeBlock(worldIn, this.configuration.getBrickBlock(), x, y, z, this.boundingBox);
-                    } else {
-                        if (y == this.boundingBox.getYSpan() - 2) {
-                            if (this.getDirection().getAxis() == Direction.Axis.Z && (z + 1) % 4 == 0 && (x == 1 || x == this.boundingBox.getXSpan() - 2)) {
-                                this.placeBlock(worldIn,
-                                        GCBlocks.UNLIT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, x == 1 ? Direction.WEST.getOpposite() : Direction.EAST.getOpposite()), x, y, z,
-                                        this.boundingBox);
-                                continue;
-                            } else if (this.getDirection().getAxis() == Direction.Axis.X && (x + 1) % 4 == 0 && (z == 1 || z == this.boundingBox.getZSpan() - 2)) {
-                                this.placeBlock(worldIn,
-                                        GCBlocks.UNLIT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, z == 1 ? Direction.SOUTH.getOpposite() : Direction.NORTH.getOpposite()), x, y, z,
-                                        this.boundingBox);
-                                continue;
-                            }
-                        }
-
-                        this.placeBlock(worldIn, Blocks.AIR.defaultBlockState(), x, y, z, this.boundingBox);
-                    }
+                    this.placeCorridorBlock(worldIn, x, y, z);
                 }
             }
         }
+    }
+
+    private void placeCorridorBlock(WorldGenLevel worldIn, int x, int y, int z) {
+        if ((this.getDirection().getAxis() == Direction.Axis.Z && (x == 0 || x == this.boundingBox.getXSpan() - 1)) || y == 0 || y == this.boundingBox.getYSpan() - 1
+                || (this.getDirection().getAxis() == Direction.Axis.X && (z == 0 || z == this.boundingBox.getZSpan() - 1))) {
+            this.placeBlock(worldIn, this.configuration.getBrickBlock(), x, y, z, this.boundingBox);
+            return;
+        }
+
+        if (y == this.boundingBox.getYSpan() - 2 && this.placeWallTorch(worldIn, x, y, z)) {
+            return;
+        }
+
+        this.placeBlock(worldIn, Blocks.AIR.defaultBlockState(), x, y, z, this.boundingBox);
+    }
+
+    private boolean placeWallTorch(WorldGenLevel worldIn, int x, int y, int z) {
+        if (this.getDirection().getAxis() == Direction.Axis.Z && (z + 1) % 4 == 0 && (x == 1 || x == this.boundingBox.getXSpan() - 2)) {
+            this.placeBlock(worldIn,
+                    GCBlocks.UNLIT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, x == 1 ? Direction.WEST.getOpposite() : Direction.EAST.getOpposite()), x, y, z,
+                    this.boundingBox);
+            return true;
+        } else if (this.getDirection().getAxis() == Direction.Axis.X && (x + 1) % 4 == 0 && (z == 1 || z == this.boundingBox.getZSpan() - 2)) {
+            this.placeBlock(worldIn,
+                    GCBlocks.UNLIT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, z == 1 ? Direction.SOUTH.getOpposite() : Direction.NORTH.getOpposite()), x, y, z,
+                    this.boundingBox);
+            return true;
+        }
+        return false;
     }
 
     private <T extends SizedPiece> T getRoom(StructurePieceType type, DungeonStart startPiece, RandomSource rand) {
@@ -115,39 +125,43 @@ public class Corridor extends SizedPiece {
                     return null;
                 }
             } else {
-                BoundingBox extension = getExtension(this.getDirection(), rand.nextInt(4) + 6, rand.nextInt(4) + 6);
-
-                if (startPiece.checkIntersection(extension)) {
-                    return null;
-                }
-
-                int sizeX = extension.maxX() - extension.minX();
-                int sizeZ = extension.maxZ() - extension.minZ();
-                int sizeY = configuration.getRoomHeight();
-                int blockX = extension.minX();
-                int blockZ = extension.minZ();
-
-                if (Math.abs(startPiece.getBoundingBox().maxZ() - boundingBox.minZ()) > 200) {
-                    return null;
-                }
-
-                if (Math.abs(startPiece.getBoundingBox().maxX() - boundingBox.minX()) > 200) {
-                    return null;
-                }
-
-                switch (rand.nextInt(3)) {
-                    case 0:
-                        return new RoomSpawner(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
-                    case 1:
-                        return new RoomChest(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
-                    default:
-                    case 2:
-                        return new RoomEmpty(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
-                }
+                return this.getRegularRoom(startPiece, rand);
             }
 
         }
 
         return null;
+    }
+
+    private DungeonPiece getRegularRoom(DungeonStart startPiece, RandomSource rand) {
+        BoundingBox extension = getExtension(this.getDirection(), rand.nextInt(4) + 6, rand.nextInt(4) + 6);
+
+        if (startPiece.checkIntersection(extension)) {
+            return null;
+        }
+
+        int sizeX = extension.maxX() - extension.minX();
+        int sizeZ = extension.maxZ() - extension.minZ();
+        int sizeY = configuration.getRoomHeight();
+        int blockX = extension.minX();
+        int blockZ = extension.minZ();
+
+        if (Math.abs(startPiece.getBoundingBox().maxZ() - boundingBox.minZ()) > 200) {
+            return null;
+        }
+
+        if (Math.abs(startPiece.getBoundingBox().maxX() - boundingBox.minX()) > 200) {
+            return null;
+        }
+
+        switch (rand.nextInt(3)) {
+            case 0:
+                return new RoomSpawner(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
+            case 1:
+                return new RoomChest(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
+            default:
+            case 2:
+                return new RoomEmpty(this.configuration, rand, blockX, blockZ, sizeX, sizeY, sizeZ, this.getDirection().getOpposite(), getGenDepth() + 1);
+        }
     }
 }

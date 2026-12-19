@@ -54,7 +54,7 @@ public class GCItems {
                 EVOLVED_ENDERMAN_SPAWN_EGG, EVOLVED_WITCH_SPAWN_EGG, EVOLVED_PILLAGER_SPAWN_EGG,
                 EVOLVED_EVOKER_SPAWN_EGG, EVOLVED_VINDICATOR_SPAWN_EGG, GAZER_SPAWN_EGG, CLOUD_RAY_SPAWN_EGG, STATIC_JELLY_SPAWN_EGG, SALVAGE_DRONE_SPAWN_EGG, STORMHEART_LEVIATHAN_SPAWN_EGG, CURIOSITY_ROVER_SPAWN_EGG,
                 RUMBLER_SPAWN_EGG, COMET_CUBE_SPAWN_EGG, OLI_GRUB_SPAWN_EGG, GREY_SPAWN_EGG,
-                ARCH_GREY_SPAWN_EGG, DUSK_SKITTER_SPAWN_EGG, MAGMA_EEL_SPAWN_EGG, CALORIS_SENTINEL_SPAWN_EGG);
+                ARCH_GREY_SPAWN_EGG, DUSK_SKITTER_SPAWN_EGG, MAGMA_EEL_SPAWN_EGG, CALORIS_SENTINEL_SPAWN_EGG, SLIMELING_SPAWN_EGG, SLUDGELING_SPAWN_EGG);
     }
     public static final GCRegistry<Item> ITEMS = new GCRegistry<>(BuiltInRegistries.ITEM);
     public static final List<ItemLike> HIDDEN_ITEMS = new ArrayList<>(1);
@@ -188,6 +188,8 @@ public class GCItems {
     public static final Item DESH_SWORD = ITEMS.register(Constant.Item.DESH_SWORD, new SwordItem(GCTiers.DESH, new Item.Properties().attributes(SwordItem.createAttributes(GCTiers.DESH, 3, -2.4F))));
     public static final Item DESH_SHOVEL = ITEMS.register(Constant.Item.DESH_SHOVEL, new ShovelItem(GCTiers.DESH, new Item.Properties().attributes(ShovelItem.createAttributes(GCTiers.DESH, -1.5F, -3.0F))));
     public static final Item DESH_PICKAXE = ITEMS.register(Constant.Item.DESH_PICKAXE, new PickaxeItem(GCTiers.DESH, new Item.Properties().attributes(PickaxeItem.createAttributes(GCTiers.DESH, 1.0F, -2.8F))));
+    public static final Item STICKY_DESH_PICKAXE = ITEMS.register(Constant.Item.STICKY_DESH_PICKAXE, new StickyDeshPickaxeItem(GCTiers.DESH, new Item.Properties().attributes(PickaxeItem.createAttributes(GCTiers.DESH, 1.0F, -2.8F))));
+    public static final Item SLIMELING_INVENTORY_BAG = ITEMS.register(Constant.Item.SLIMELING_INVENTORY_BAG, new Item(new Item.Properties().stacksTo(1)));
     public static final Item DESH_AXE = ITEMS.register(Constant.Item.DESH_AXE, new AxeItem(GCTiers.DESH, new Item.Properties().attributes(AxeItem.createAttributes(GCTiers.DESH, 6.0F, -3.1F))));
     public static final Item DESH_HOE = ITEMS.register(Constant.Item.DESH_HOE, new HoeItem(GCTiers.DESH, new Item.Properties().attributes(HoeItem.createAttributes(GCTiers.DESH, -3.0F, -1.0F))));
 
@@ -359,6 +361,7 @@ public class GCItems {
     public static final Item CRUDE_OIL_BUCKET = ITEMS.register(Constant.Item.CRUDE_OIL_BUCKET, new BucketItem(GCFluids.CRUDE_OIL, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final Item FUEL_BUCKET = ITEMS.register(Constant.Item.FUEL_BUCKET, new BucketItem(GCFluids.FUEL, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final Item SULFURIC_ACID_BUCKET = ITEMS.register(Constant.Item.SULFURIC_ACID_BUCKET, new BucketItem(GCFluids.SULFURIC_ACID, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final Item BACTERIAL_SLUDGE_BUCKET = ITEMS.register(Constant.Item.BACTERIAL_SLUDGE_BUCKET, new BucketItem(GCFluids.BACTERIAL_SLUDGE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     // CANNED FOOD
     public static final CannedFoodItem EMPTY_CAN = ITEMS.register(Constant.Item.EMPTY_CAN, new CannedFoodItem(new Item.Properties().food(null)));
@@ -379,6 +382,8 @@ public class GCItems {
     public static final Item DUSK_SKITTER_SPAWN_EGG = ITEMS.register("dusk_skitter_spawn_egg", new SpawnEggItem(GCEntityTypes.DUSK_SKITTER, 0xb5a690, 0xffb347, new Item.Properties()));
     public static final Item MAGMA_EEL_SPAWN_EGG = ITEMS.register("magma_eel_spawn_egg", new SpawnEggItem(GCEntityTypes.MAGMA_EEL, 0x2b2522, 0xff7a1a, new Item.Properties()));
     public static final Item CALORIS_SENTINEL_SPAWN_EGG = ITEMS.register("caloris_sentinel_spawn_egg", new SpawnEggItem(GCEntityTypes.CALORIS_SENTINEL, 0x5a4532, 0xffe27a, new Item.Properties()));
+    public static final Item SLIMELING_SPAWN_EGG = ITEMS.register(Constant.SpawnEgg.SLIMELING, new SpawnEggItem(GCEntityTypes.SLIMELING, 0x3f8f3a, 0xb8f0a0, new Item.Properties()));
+    public static final Item SLUDGELING_SPAWN_EGG = ITEMS.register(Constant.SpawnEgg.SLUDGELING, new SpawnEggItem(GCEntityTypes.SLUDGELING, 0x173f12, 0x8ac458, new Item.Properties()));
     public static final Item CLOUD_RAY_SPAWN_EGG = ITEMS.register("cloud_ray_spawn_egg", new SpawnEggItem(GCEntityTypes.CLOUD_RAY, 0xeadbb9, 0xb98149, new Item.Properties()));
     public static final Item STATIC_JELLY_SPAWN_EGG = ITEMS.register("static_jelly_spawn_egg", new SpawnEggItem(GCEntityTypes.STATIC_JELLY, 0x4b55a0, 0xfff7cf, new Item.Properties()));
     public static final Item SALVAGE_DRONE_SPAWN_EGG = ITEMS.register("salvage_drone_spawn_egg", new SpawnEggItem(GCEntityTypes.SALVAGE_DRONE, 0x9aa0a8, 0xe0a722, new Item.Properties()));
@@ -401,6 +406,7 @@ public class GCItems {
         DispenserBlock.registerBehavior(HELIUM_3_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET));
         DispenserBlock.registerBehavior(CRUDE_OIL_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET));
         DispenserBlock.registerBehavior(SULFURIC_ACID_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET));
+        DispenserBlock.registerBehavior(BACTERIAL_SLUDGE_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET));
 
         DispenserBlock.registerBehavior(MOON_VILLAGER_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
         DispenserBlock.registerBehavior(EVOLVED_ZOMBIE_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
@@ -424,5 +430,7 @@ public class GCItems {
         DispenserBlock.registerBehavior(OLI_GRUB_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
         DispenserBlock.registerBehavior(GREY_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
         DispenserBlock.registerBehavior(ARCH_GREY_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
+        DispenserBlock.registerBehavior(SLIMELING_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
+        DispenserBlock.registerBehavior(SLUDGELING_SPAWN_EGG, DispenserBlock.DISPENSER_REGISTRY.get(Items.CREEPER_SPAWN_EGG));
     }
 }

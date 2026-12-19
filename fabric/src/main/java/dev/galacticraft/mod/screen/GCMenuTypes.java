@@ -94,6 +94,7 @@ public class GCMenuTypes {
     public static final MenuType<BuggyMenu> BUGGY = MenuRegistry.ofExtended((id, inventory, buf) -> new BuggyMenu(id, inventory, BuggyMenu.OpeningData.STREAM_CODEC.decode(buf)));
     public static final MenuType<LaunchPadMenu> LAUNCH_PAD = MenuRegistry.ofExtended((id, inventory, buf) -> new LaunchPadMenu(id, inventory, BlockPos.STREAM_CODEC.decode(buf)));
     public static final MenuType<ParachestMenu> PARACHEST = MenuRegistry.ofExtended((id, inventory, buf) -> new ParachestMenu(id, inventory, ParachestMenu.OpeningData.STREAM_CODEC.decode(buf)));
+    public static final MenuType<SlimelingMenu> SLIMELING = MenuRegistry.ofExtended((id, inventory, buf) -> new SlimelingMenu(id, inventory, ByteBufCodecs.INT.decode(buf)));
     public static final MenuType<VehicleInventoryMenu> VEHICLE_INVENTORY = MenuRegistry.ofExtended((id, inventory, buf) -> new VehicleInventoryMenu(id, inventory, ByteBufCodecs.VAR_INT.decode(buf)));
     public static final MenuType<AstroMinerBaseMenu> ASTRO_MINER_BASE = MenuRegistry.ofExtended((id, inventory, buf) -> new AstroMinerBaseMenu(id, inventory, BlockPos.STREAM_CODEC.decode(buf)));
     public static final MenuType<RadarMenu> RADAR = SynchronizedMenuType.create((type, id, inventory, pos) -> new RadarMenu(id, inventory, pos));
@@ -127,6 +128,7 @@ public class GCMenuTypes {
         Registry.register(BuiltInRegistries.MENU, Constant.id("methane_synthesizer_menu"), METHANE_SYNTHESIZER);
         Registry.register(BuiltInRegistries.MENU, Constant.id("water_electrolyzer_menu"), WATER_ELECTROLYZER);
         Registry.register(BuiltInRegistries.MENU, Constant.id("water_pump_menu"), WATER_PUMP);
+        Registry.register(BuiltInRegistries.MENU, Constant.id(Constant.Menu.SLIMELING_MENU), SLIMELING);
         Registry.register(BuiltInRegistries.MENU, Constant.id("moisture_condenser_menu"), MOISTURE_CONDENSER);
         Registry.register(BuiltInRegistries.MENU, Constant.id(Constant.Menu.REFINERY_MENU), REFINERY);
 

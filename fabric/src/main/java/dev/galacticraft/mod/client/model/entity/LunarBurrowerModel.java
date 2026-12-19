@@ -131,8 +131,7 @@ public final class LunarBurrowerModel {
     private void renderBone(Bone bone, Vec3 parentPivot, LunarBurrowerEntity entity, float partialTick, BurrowerState state,
                             float time, float blend, PoseStack pose, VertexConsumer vertices,
                             int light, int overlay, int color, Poses cache, boolean prepared, double rootReach) {
-        if (bone.name.equals("saddle") && !entity.isSaddled() || bone.name.equals("cargo_chest") && !entity.hasChest()) return;
-        if (bone.section > entity.getBodySectionCount()) return;
+        if (isHidden(bone, entity)) return;
         String animationBone = bone.section > 6 ? bone.name.replace("body_" + bone.section, "body_6") : bone.name;
         float delay = state == BurrowerState.RIDE ? BurrowerPath.RIDE_CYCLE / 5.8F : 0.09F;
         var sampled = animations.clip(state).sample(animationBone, time - Math.max(0, bone.section - 6) * delay);
@@ -147,20 +146,7 @@ public final class LunarBurrowerModel {
         Vec3 offset = bone.pivot.subtract(parentPivot);
         pose.translate(offset.x / 16, offset.y / 16, offset.z / 16);
         if (pathBone) {
-            // Sample the animated center along the trail, then rotate its lateral offset with the bend.
-            double distance = ((bone.pivot.z + 52 + motion.position().z()) / 16 + rootReach) * entity.getModelScale();
-            if (bone.name.equals("tail")) distance += (entity.getBodySectionCount() - authoredSections) * entity.getModelScale();
-            float angle = (float)Math.toRadians(180 - entity.getHeadYaw(partialTick));
-            Vec3 origin = entity.getPosition(partialTick);
-            Vec3 point = entity.bodyPositionAt(distance, partialTick).subtract(origin).yRot(-angle).scale(1 / entity.getModelScale());
-            Vec3 tangent = entity.bodyPositionAt(Math.max(0, distance - 0.35 * entity.getModelScale()), partialTick)
-                    .subtract(entity.bodyPositionAt(distance + 0.35 * entity.getModelScale(), partialTick)).yRot(-angle);
-            applyBodyAnchor(pose, bone.pivot, point, tangent, motion);
-            if (authoredSections > 6 && bone.section > 0) {
-                float profile = BurrowerGrowth.bodyProfile(bone.section, entity.getBodySectionCount())
-                        / BurrowerGrowth.bodyProfile(bone.section, authoredSections);
-                pose.scale(profile, profile, 1);
-            }
+            applyPathBone(bone, entity, partialTick, pose, motion, rootReach);
         } else {
             if (bone == root) {
                 // The traction cycle advances every section along its own bend, not the head's straight axis.
@@ -179,6 +165,29 @@ public final class LunarBurrowerModel {
         for (Cube cube : bone.cubes) renderCube(cube, bone.pivot, pose, vertices, light, overlay, color);
         for (Bone child : bone.children) renderBone(child, bone.pivot, entity, partialTick, state, time, blend, pose, vertices, light, overlay, color, cache, prepared, rootReach);
         pose.popPose();
+    }
+
+    private static boolean isHidden(Bone bone, LunarBurrowerEntity entity) {
+        if (bone.name.equals("saddle") && !entity.isSaddled() || bone.name.equals("cargo_chest") && !entity.hasChest()) return true;
+        return bone.section > entity.getBodySectionCount();
+    }
+
+    private void applyPathBone(Bone bone, LunarBurrowerEntity entity, float partialTick, PoseStack pose,
+                               BurrowerAnimations.Pose motion, double rootReach) {
+        // Sample the animated center along the trail, then rotate its lateral offset with the bend.
+        double distance = ((bone.pivot.z + 52 + motion.position().z()) / 16 + rootReach) * entity.getModelScale();
+        if (bone.name.equals("tail")) distance += (entity.getBodySectionCount() - authoredSections) * entity.getModelScale();
+        float angle = (float)Math.toRadians(180 - entity.getHeadYaw(partialTick));
+        Vec3 origin = entity.getPosition(partialTick);
+        Vec3 point = entity.bodyPositionAt(distance, partialTick).subtract(origin).yRot(-angle).scale(1 / entity.getModelScale());
+        Vec3 tangent = entity.bodyPositionAt(Math.max(0, distance - 0.35 * entity.getModelScale()), partialTick)
+                .subtract(entity.bodyPositionAt(distance + 0.35 * entity.getModelScale(), partialTick)).yRot(-angle);
+        applyBodyAnchor(pose, bone.pivot, point, tangent, motion);
+        if (authoredSections > 6 && bone.section > 0) {
+            float profile = BurrowerGrowth.bodyProfile(bone.section, entity.getBodySectionCount())
+                    / BurrowerGrowth.bodyProfile(bone.section, authoredSections);
+            pose.scale(profile, profile, 1);
+        }
     }
 
     public static Vec3 headOffset(LunarBurrowerEntity entity, float partialTick) {

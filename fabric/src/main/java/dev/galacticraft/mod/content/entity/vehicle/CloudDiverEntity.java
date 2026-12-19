@@ -182,6 +182,13 @@ public final class CloudDiverEntity extends GCVehicle implements ControllableEnt
         if(getY()>=240 && energy()>=1000 && oxygen()>=2000)emergency=false;
         entityData.set(EMERGENCY,emergency);
         boolean piloted=occupied && powered;
+        Vec3 velocity=steer(piloted,occupied);
+        if((horizontalCollision || verticalCollision) && velocity.length()>0.22 && tickCount%10==0)damageHull(2+(int)(velocity.length()*8));
+        if(tickCount%20==0)drainSupplies(occupied,velocity);
+    }
+
+    /** Returns the velocity the hull moved with. */
+    private Vec3 steer(boolean piloted,boolean occupied) {
         // Ease turn rate and thrust to preserve hull inertia.
         float turn=piloted?((controls&8)!=0?1:0)-((controls&4)!=0?1:0):0;
         yawRate+=(turn*TURN_SPEED-yawRate)*0.15F;
@@ -194,20 +201,21 @@ public final class CloudDiverEntity extends GCVehicle implements ControllableEnt
         Vec3 velocity=new Vec3(current.x+(target.x-current.x)*0.08,current.y+(target.y-current.y)*0.12,current.z+(target.z-current.z)*0.08);
         if(velocity.lengthSqr()<0.00001)velocity=Vec3.ZERO;
         setDeltaMovement(velocity);move(MoverType.SELF,velocity);
-        if((horizontalCollision || verticalCollision) && velocity.length()>0.22 && tickCount%10==0)damageHull(2+(int)(velocity.length()*8));
-        if(tickCount%20==0) {
-            long rate=getPassengers().stream().filter(LivingEntity.class::isInstance).map(LivingEntity.class::cast)
-                    .mapToLong(e->Math.max(1,e.galacticraft$oxygenConsumptionRate())*20).sum();
-            entityData.set(OXYGEN,(int)Math.max(0,oxygen()-rate));
-            entityData.set(ENERGY,Math.max(0,energy()-(occupied?1:0)-(velocity.lengthSqr()>0.001?20:0)));
-            if(CelestialBodyTags.is(level(), CelestialBodyTags.GAS_GIANT)) {
-                float excess=JupiterEnvironment.pressure(getY())-pressureRating();
-                if(excess>0.001)damageHull(5+(int)(excess*2));
-            }
-            Component beacon=beaconBearing();
-            for(Entity e:getPassengers())if(e instanceof ServerPlayer player)player.displayClientMessage(Component.translatable(
-                    "gui.galacticraft.jupiter.diver",hull(),Math.round(energy()*100F/ENERGY_CAPACITY),Math.round(oxygen()*100F/OXYGEN_CAPACITY),emergency?" !":"").append(beacon),true);
+        return velocity;
+    }
+
+    private void drainSupplies(boolean occupied,Vec3 velocity) {
+        long rate=getPassengers().stream().filter(LivingEntity.class::isInstance).map(LivingEntity.class::cast)
+                .mapToLong(e->Math.max(1,e.galacticraft$oxygenConsumptionRate())*20).sum();
+        entityData.set(OXYGEN,(int)Math.max(0,oxygen()-rate));
+        entityData.set(ENERGY,Math.max(0,energy()-(occupied?1:0)-(velocity.lengthSqr()>0.001?20:0)));
+        if(CelestialBodyTags.is(level(), CelestialBodyTags.GAS_GIANT)) {
+            float excess=JupiterEnvironment.pressure(getY())-pressureRating();
+            if(excess>0.001)damageHull(5+(int)(excess*2));
         }
+        Component beacon=beaconBearing();
+        for(Entity e:getPassengers())if(e instanceof ServerPlayer player)player.displayClientMessage(Component.translatable(
+                "gui.galacticraft.jupiter.diver",hull(),Math.round(energy()*100F/ENERGY_CAPACITY),Math.round(oxygen()*100F/OXYGEN_CAPACITY),emergency?" !":"").append(beacon),true);
     }
 
     /** Range and compass bearing to the nearest broadcasting Survey Beacon, for the pilot's HUD; empty when there is none. */
@@ -242,7 +250,7 @@ public final class CloudDiverEntity extends GCVehicle implements ControllableEnt
             if(!(held.getItem() instanceof InfiniteOxygenTankItem))held.set(MLDataComponents.AMOUNT.get(),OxygenTankItem.getStorage(held).getAmount()-n);
             acceptOxygen((int)n);return InteractionResult.CONSUME;
         }
-        if(held.is(JupiterItems.AEROSTAT_SALVAGE) && hull()>0 && hull()<300) { repair(30);if(!player.isCreative())held.shrink(1);return InteractionResult.CONSUME; }
+        if(held.is(JupiterItems.AEROSTAT_SALVAGE) && hull()>0 && hull()<300) { repair(30);if(!player.isCreative()) { held.shrink(1); }return InteractionResult.CONSUME; }
         if(player.isSecondaryUseActive() || hull()<=0) { openCargo((ServerPlayer)player);return InteractionResult.CONSUME; }
         return player.startRiding(this)?InteractionResult.CONSUME:InteractionResult.PASS;
     }

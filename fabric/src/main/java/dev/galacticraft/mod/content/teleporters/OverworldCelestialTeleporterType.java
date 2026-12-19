@@ -57,23 +57,10 @@ public class OverworldCelestialTeleporterType<Config extends CelestialTeleporter
                 GCServerPlayer gcPlayer = GCServerPlayer.get(player);
                 NonNullList<ItemStack> rocketInv = gcPlayer.getRocketStacks();
 
-                boolean rocketInvEmpty = true;
-                for (ItemStack stack : rocketInv) {
-                    if (!stack.isEmpty()) {
-                        rocketInvEmpty = false;
-                        break;
-                    }
-                }
+                boolean rocketInvEmpty = isRocketInventoryEmpty(rocketInv);
 
                 if (!rocketInvEmpty) {
-                    Container gearInv = player.galacticraft$getGearInv();
-                    DyeColor color = DyeColor.WHITE;
-                    for (int slot = 0; slot < gearInv.getContainerSize(); slot++) {
-                        if (gearInv.getItem(slot).getItem() instanceof ParachuteItem parachute && parachute.getColor() != null) {
-                            color = parachute.getColor();
-                            break;
-                        }
-                    }
+                    DyeColor color = getParachuteColor(player.galacticraft$getGearInv());
 
                     ParachestEntity chest = new ParachestEntity(GCEntityTypes.PARACHEST, level, rocketInv, color, gcPlayer.getFuel());
                     rocketInv.clear();
@@ -91,5 +78,23 @@ public class OverworldCelestialTeleporterType<Config extends CelestialTeleporter
             entity.setDeltaMovement(0.0, -0.25, 0.0);
             entity.fallDistance = 0.0F;
         }
+    }
+
+    private static boolean isRocketInventoryEmpty(NonNullList<ItemStack> rocketInv) {
+        for (ItemStack stack : rocketInv) {
+            if (!stack.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static DyeColor getParachuteColor(Container gearInv) {
+        for (int slot = 0; slot < gearInv.getContainerSize(); slot++) {
+            if (gearInv.getItem(slot).getItem() instanceof ParachuteItem parachute && parachute.getColor() != null) {
+                return parachute.getColor();
+            }
+        }
+        return DyeColor.WHITE;
     }
 }

@@ -72,13 +72,7 @@ public class JupiterWreckFeature extends Feature<NoneFeatureConfiguration> {
         BlockState glass = JupiterBlocks.PRESSURE_GLASS.defaultBlockState();
         for (int u = -4; u <= 4; u++) {
             for (int v = -2; v <= 2; v++) {
-                f.set(u, 0, v, grating);
-                if (Math.abs(v) <= 1 && Math.abs(u) <= 3) f.set(u, -1, v, hull);
-                boolean wall = Math.abs(v) == 2 || u == -4;
-                for (int y = 1; y <= 2; y++) {
-                    if (wall && random.nextFloat() > 0.2F) f.set(u, y, v, y == 2 && Math.abs(v) == 2 && (u & 1) != 0 ? glass : hull);
-                }
-                if (u < 3 && Math.abs(v) <= 1 && random.nextFloat() > 0.25F) f.set(u, 3, v, hull);
+                gondolaColumn(f, u, v, hull, grating, glass, random);
             }
         }
         // A torn gas envelope still holds the gondola up on four chains.
@@ -88,12 +82,37 @@ public class JupiterWreckFeature extends Feature<NoneFeatureConfiguration> {
         f.set(0, 0, 0, JupiterBlocks.SEALED_HATCH.defaultBlockState());
     }
 
+    private static void gondolaColumn(Frame f, int u, int v, BlockState hull, BlockState grating, BlockState glass, RandomSource random) {
+        f.set(u, 0, v, grating);
+        if (Math.abs(v) <= 1 && Math.abs(u) <= 3) f.set(u, -1, v, hull);
+        boolean wall = Math.abs(v) == 2 || u == -4;
+        for (int y = 1; y <= 2; y++) {
+            if (wall && random.nextFloat() > 0.2F) f.set(u, y, v, y == 2 && Math.abs(v) == 2 && (u & 1) != 0 ? glass : hull);
+        }
+        if (u < 3 && Math.abs(v) <= 1 && random.nextFloat() > 0.25F) f.set(u, 3, v, hull);
+    }
+
     /** A grated collection ring on a reinforced core, a lightning mast, and two buoyancy tanks below. */
     private static void stormHarvester(Frame f, RandomSource random) {
         BlockState hull = JupiterBlocks.AEROSTAT_HULL.defaultBlockState();
         BlockState core = JupiterBlocks.REINFORCED_AEROSTAT_HULL.defaultBlockState();
         BlockState grating = JupiterBlocks.AEROSTAT_GRATING.defaultBlockState();
         BlockState charged = JupiterBlocks.CHARGED_CONDENSATE_CLUSTER.defaultBlockState();
+        collectionRing(f, hull, grating, charged, random);
+        for (int y = -3; y <= 2; y++) {
+            for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) f.set(u, y, v, core);
+        }
+        // The rig's electrical machinery: a grounder still wired under the lightning mast.
+        f.set(0, 3, 0, JupiterBlocks.LIGHTNING_GROUNDER.defaultBlockState());
+        for (int y = 4; y <= 6; y++) f.set(0, y, 0, Blocks.IRON_BARS.defaultBlockState());
+        f.set(0, 7, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
+        for (int side : new int[]{-1, 1}) {
+            buoyancyTank(f, side, hull, charged, random);
+        }
+        f.chest(2, 1, 0, Direction.WEST, GCLootTables.JUPITER_STORM_HARVESTER, random);
+    }
+
+    private static void collectionRing(Frame f, BlockState hull, BlockState grating, BlockState charged, RandomSource random) {
         for (int u = -5; u <= 5; u++) {
             for (int v = -5; v <= 5; v++) {
                 double r = Math.sqrt(u * u + v * v);
@@ -106,29 +125,22 @@ public class JupiterWreckFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-        for (int y = -3; y <= 2; y++) {
-            for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) f.set(u, y, v, core);
-        }
-        // The rig's electrical machinery: a grounder still wired under the lightning mast.
-        f.set(0, 3, 0, JupiterBlocks.LIGHTNING_GROUNDER.defaultBlockState());
-        for (int y = 4; y <= 6; y++) f.set(0, y, 0, Blocks.IRON_BARS.defaultBlockState());
-        f.set(0, 7, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
-        for (int side : new int[]{-1, 1}) {
-            for (int u = -2; u <= 2; u++) {
-                for (int v = -1; v <= 1; v++) {
-                    for (int y = -5; y <= -3; y++) {
-                        if (Math.abs(u) == 2 && Math.abs(v) == 1) continue;
-                        f.set(u, y, side * 4 + v, JupiterBlocks.BUOYANCY_CELL.defaultBlockState());
-                    }
+    }
+
+    private static void buoyancyTank(Frame f, int side, BlockState hull, BlockState charged, RandomSource random) {
+        for (int u = -2; u <= 2; u++) {
+            for (int v = -1; v <= 1; v++) {
+                for (int y = -5; y <= -3; y++) {
+                    if (Math.abs(u) == 2 && Math.abs(v) == 1) continue;
+                    f.set(u, y, side * 4 + v, JupiterBlocks.BUOYANCY_CELL.defaultBlockState());
                 }
             }
-            for (int u = -2; u <= 2; u++) {
-                if (random.nextFloat() < 0.4F) f.set(u, -6, side * 4, charged.setValue(JupiterBlocks.Cluster.HANGING, true));
-            }
-            f.set(0, -2, side * 2, hull);
-            f.set(0, -2, side * 3, hull);
         }
-        f.chest(2, 1, 0, Direction.WEST, GCLootTables.JUPITER_STORM_HARVESTER, random);
+        for (int u = -2; u <= 2; u++) {
+            if (random.nextFloat() < 0.4F) f.set(u, -6, side * 4, charged.setValue(JupiterBlocks.Cluster.HANGING, true));
+        }
+        f.set(0, -2, side * 2, hull);
+        f.set(0, -2, side * 3, hull);
     }
 
     /**

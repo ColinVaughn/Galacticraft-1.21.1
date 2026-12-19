@@ -1,5 +1,22 @@
 # Changelog
 
+## 5.4.28 - 2026-12-18
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Additions
+
+- Slimelings, ported from 1.12.2. Their eggs are found on Mars; crack one by hand to hatch a pet, or tame wild ones with slime balls. Feed them to grow, breed, strengthen or heal them, and give them an Inventory Bag for extra storage.
+- Sticky Desh Pickaxe, made by mining a Slimeling egg with a Silk Touch Desh Pickaxe.
+- Bacterial Sludge pools in Mars caves. It slows you down and spawns Sludgelings.
+- Creeper Eggs in the Mars boss room. They can only be mined with a Sticky Desh Pickaxe, and blowing one up hatches a baby Evolved Creeper.
+
+### Fixes
+
+- NeoForge: opening a parachest that landed with rocket cargo no longer disconnects you, and parachests keep their cargo across a world reload (#29).
+- Canned food no longer crashes when eaten by a mob or used by automation.
+- The "Oxygen Setup is Invalid!" warning no longer flashes while you breathe with your head in a glass pane or wall of a sealed room.
+
 ## 5.4.27 - 2026-12-13
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

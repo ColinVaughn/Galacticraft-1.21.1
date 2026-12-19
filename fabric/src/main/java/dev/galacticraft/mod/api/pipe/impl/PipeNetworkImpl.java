@@ -93,28 +93,32 @@ public class PipeNetworkImpl extends SnapshotParticipant<PipeNetworkImpl.PipeSna
 
         for (Direction direction : Constant.Misc.DIRECTIONS) {
             if (pipe.canConnect(direction)) {
-                BlockPos adjacentPos = pos.relative(direction);
-                Block adjacentBlock = this.level.getBlockState(adjacentPos).getBlock();
-                BlockEntity blockEntity = level.getBlockEntity(adjacentPos);
-                if (blockEntity != null && !blockEntity.isRemoved()) {
-                    if (blockEntity instanceof FluidPipe adjacent && adjacentBlock instanceof FluidPipeBlock adjacentPipe) {
-                        if (!pipeBlock.color.canConnectTo(adjacentPipe.color)) continue;
-                        if (this.isCompatibleWith(adjacent)) {
-                            if (adjacent.getNetwork() != this && adjacent.canConnect(direction.getOpposite())) {
-                                this.addPipe(adjacentPos, adjacent);
-                            }
-                            continue;
-                        }
-                    }
-                }
+                this.connectSide(pos, pipeBlock, direction);
+            }
+        }
+    }
 
-                Storage<FluidVariant> storage = FluidStorage.SIDED.find(this.level, adjacentPos, direction.getOpposite());
-                if (storage != null && storage.supportsInsertion()) {
-                    //noinspection Java8MapApi
-                    if (this.pipes.get(pos) == null) this.pipes.put(pos, new Storage[6]);
-                    Objects.requireNonNull(this.pipes.get(pos))[direction.get3DDataValue()] = storage;
+    private void connectSide(@NotNull BlockPos pos, @NotNull FluidPipeBlock pipeBlock, @NotNull Direction direction) {
+        BlockPos adjacentPos = pos.relative(direction);
+        Block adjacentBlock = this.level.getBlockState(adjacentPos).getBlock();
+        BlockEntity blockEntity = level.getBlockEntity(adjacentPos);
+        if (blockEntity != null && !blockEntity.isRemoved()) {
+            if (blockEntity instanceof FluidPipe adjacent && adjacentBlock instanceof FluidPipeBlock adjacentPipe) {
+                if (!pipeBlock.color.canConnectTo(adjacentPipe.color)) return;
+                if (this.isCompatibleWith(adjacent)) {
+                    if (adjacent.getNetwork() != this && adjacent.canConnect(direction.getOpposite())) {
+                        this.addPipe(adjacentPos, adjacent);
+                    }
+                    return;
                 }
             }
+        }
+
+        Storage<FluidVariant> storage = FluidStorage.SIDED.find(this.level, adjacentPos, direction.getOpposite());
+        if (storage != null && storage.supportsInsertion()) {
+            //noinspection Java8MapApi
+            if (this.pipes.get(pos) == null) this.pipes.put(pos, new Storage[6]);
+            Objects.requireNonNull(this.pipes.get(pos))[direction.get3DDataValue()] = storage;
         }
     }
 
@@ -203,36 +207,9 @@ public class PipeNetworkImpl extends SnapshotParticipant<PipeNetworkImpl.PipeSna
             return 0;
         }
 
-        long consumerRequested = 0;
-        long bufferRequested = 0;
-        Object2LongMap<Storage<FluidVariant>> consumerRequests = new Object2LongOpenHashMap<>();
-        Object2LongMap<Storage<FluidVariant>> bufferRequests = new Object2LongOpenHashMap<>();
-
-        for (var pipe : this.pipes.object2ObjectEntrySet()) {
-            Storage<FluidVariant>[] storages = pipe.getValue();
-            if (storages != null) {
-                for (int side = 0; side < storages.length; side++) {
-                    Storage<FluidVariant> storage = storages[side];
-                    if (storage != null) {
-                        try (Transaction simulation = Transaction.openNested(transaction)) {
-                            long inserted = storage.insert(resource, amount, simulation);
-                            if (inserted > 0) {
-                                BlockEntity target = this.level.getBlockEntity(
-                                        pipe.getKey().relative(Direction.from3DDataValue(side)));
-                                if (isFluidConsumer(target, resource)) {
-                                    consumerRequested += inserted;
-                                    consumerRequests.put(storage, inserted);
-                                } else {
-                                    bufferRequested += inserted;
-                                    bufferRequests.put(storage, inserted);
-                                }
-                            }
-                            simulation.abort();
-                        }
-                    }
-                }
-            }
-        }
+        SimulatedRequests requests = this.simulateRequests(resource, amount, transaction);
+        long consumerRequested = requests.consumerRequested;
+        long bufferRequested = requests.bufferRequested;
 
         if (consumerRequested + bufferRequested == 0) {
             this.activeTransaction = false;
@@ -245,8 +222,8 @@ public class PipeNetworkImpl extends SnapshotParticipant<PipeNetworkImpl.PipeSna
 
         this.currentVariant = resource;
         long consumerBudget = Math.min(amount, consumerRequested);
-        this.transferred += distribute(consumerRequests, consumerRequested, consumerBudget, resource, transaction);
-        this.transferred += distribute(bufferRequests, bufferRequested, amount - consumerBudget, resource, transaction);
+        this.transferred += distribute(requests.consumerRequests, consumerRequested, consumerBudget, resource, transaction);
+        this.transferred += distribute(requests.bufferRequests, bufferRequested, amount - consumerBudget, resource, transaction);
 
         if (this.transferred > baseTransferred) {
             long committedTransferred = this.transferred;
@@ -259,6 +236,48 @@ public class PipeNetworkImpl extends SnapshotParticipant<PipeNetworkImpl.PipeSna
 
         this.activeTransaction = false;
         return this.transferred - baseTransferred;
+    }
+
+    private static final class SimulatedRequests {
+        private final Object2LongMap<Storage<FluidVariant>> consumerRequests = new Object2LongOpenHashMap<>();
+        private final Object2LongMap<Storage<FluidVariant>> bufferRequests = new Object2LongOpenHashMap<>();
+        private long consumerRequested = 0;
+        private long bufferRequested = 0;
+    }
+
+    private SimulatedRequests simulateRequests(@NotNull FluidVariant resource, long amount, @NotNull TransactionContext transaction) {
+        SimulatedRequests requests = new SimulatedRequests();
+        for (var pipe : this.pipes.object2ObjectEntrySet()) {
+            Storage<FluidVariant>[] storages = pipe.getValue();
+            if (storages != null) {
+                for (int side = 0; side < storages.length; side++) {
+                    Storage<FluidVariant> storage = storages[side];
+                    if (storage != null) {
+                        this.simulateSide(pipe.getKey(), side, storage, resource, amount, transaction, requests);
+                    }
+                }
+            }
+        }
+        return requests;
+    }
+
+    private void simulateSide(BlockPos pipePos, int side, Storage<FluidVariant> storage, FluidVariant resource,
+                              long amount, TransactionContext transaction, SimulatedRequests requests) {
+        try (Transaction simulation = Transaction.openNested(transaction)) {
+            long inserted = storage.insert(resource, amount, simulation);
+            if (inserted > 0) {
+                BlockEntity target = this.level.getBlockEntity(
+                        pipePos.relative(Direction.from3DDataValue(side)));
+                if (isFluidConsumer(target, resource)) {
+                    requests.consumerRequested += inserted;
+                    requests.consumerRequests.put(storage, inserted);
+                } else {
+                    requests.bufferRequested += inserted;
+                    requests.bufferRequests.put(storage, inserted);
+                }
+            }
+            simulation.abort();
+        }
     }
 
     private static boolean isFluidConsumer(@Nullable BlockEntity target, FluidVariant resource) {

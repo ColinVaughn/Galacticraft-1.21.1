@@ -54,37 +54,44 @@ public class GCKeyBinds {
     }
 
     public static void handleKeybinds(Minecraft client) {
-        if (client.level != null && client.player != null) {
-            if (client.screen == null) {
-                while (OPEN_CELESTIAL_SCREEN.consumeClick()) {
-                    client.setScreen(new CelestialSelectionScreen(true, null, false, null));
-                }
+        if (client.level == null || client.player == null || client.screen != null) {
+            return;
+        }
+        while (OPEN_CELESTIAL_SCREEN.consumeClick()) {
+            client.setScreen(new CelestialSelectionScreen(true, null, false, null));
+        }
 
-                // As in Galacticraft Legacy, the key opens whichever vehicle the player is riding.
-                while (OPEN_ROCKET_INVENTORY.consumeClick()) {
-                    Entity vehicle = client.player.getVehicle();
-                    if (vehicle instanceof RocketEntity || vehicle instanceof Buggy || vehicle instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity) {
-                        NetworkManager.sendToServer(OpenRocketPayload.INSTANCE);
-                    }
-                }
-
-                while (TOGGLE_SENSOR_GLASSES_MODE.consumeClick()) {
-                    SensorGlassesOverlay.toggleAdvancedMode();
-                }
-                while (TOGGLE_BURROWER_TUNNEL.consumeClick()) {
-                    if (client.player.getVehicle() instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity)
-                        NetworkManager.sendToServer(new dev.galacticraft.mod.network.c2s.CloudDiverActionPayload((byte) 1));
-                    if (client.player.getVehicle() instanceof LunarBurrowerEntity worm && worm.getControllingPassenger() == client.player)
-                        NetworkManager.sendToServer(ToggleBurrowerTunnelPayload.INSTANCE);
-                }
-                while (TOGGLE_ROCKET_LANDING.consumeClick()) {
-                    if (client.player.getVehicle() instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity)
-                        NetworkManager.sendToServer(new dev.galacticraft.mod.network.c2s.CloudDiverActionPayload((byte) 0));
-                    if (client.player.getVehicle() instanceof RocketEntity)
-                        NetworkManager.sendToServer(ToggleRocketLandingPayload.INSTANCE);
-                }
+        // As in Galacticraft Legacy, the key opens whichever vehicle the player is riding.
+        while (OPEN_ROCKET_INVENTORY.consumeClick()) {
+            Entity vehicle = client.player.getVehicle();
+            if (vehicle instanceof RocketEntity || vehicle instanceof Buggy || vehicle instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity) {
+                NetworkManager.sendToServer(OpenRocketPayload.INSTANCE);
             }
         }
+
+        while (TOGGLE_SENSOR_GLASSES_MODE.consumeClick()) {
+            SensorGlassesOverlay.toggleAdvancedMode();
+        }
+        while (TOGGLE_BURROWER_TUNNEL.consumeClick()) {
+            handleBurrowerTunnelToggle(client);
+        }
+        while (TOGGLE_ROCKET_LANDING.consumeClick()) {
+            handleRocketLandingToggle(client);
+        }
+    }
+
+    private static void handleBurrowerTunnelToggle(Minecraft client) {
+        if (client.player.getVehicle() instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity)
+            NetworkManager.sendToServer(new dev.galacticraft.mod.network.c2s.CloudDiverActionPayload((byte) 1));
+        if (client.player.getVehicle() instanceof LunarBurrowerEntity worm && worm.getControllingPassenger() == client.player)
+            NetworkManager.sendToServer(ToggleBurrowerTunnelPayload.INSTANCE);
+    }
+
+    private static void handleRocketLandingToggle(Minecraft client) {
+        if (client.player.getVehicle() instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity)
+            NetworkManager.sendToServer(new dev.galacticraft.mod.network.c2s.CloudDiverActionPayload((byte) 0));
+        if (client.player.getVehicle() instanceof RocketEntity)
+            NetworkManager.sendToServer(ToggleRocketLandingPayload.INSTANCE);
     }
 
     public static void renderBurrowerMode(net.minecraft.client.gui.GuiGraphics graphics, net.minecraft.client.DeltaTracker delta) {

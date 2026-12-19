@@ -80,6 +80,16 @@ public class GCMiscRecipeProvider extends FabricRecipeProvider {
                 .pattern("I I")
                 .unlockedBy(getHasName(Items.SPYGLASS), has(Items.SPYGLASS))
                 .save(output);
+        GCShapedRecipeBuilder.crafting(RecipeCategory.TOOLS, GCItems.SLIMELING_INVENTORY_BAG)
+                .define('L', Items.LEATHER)
+                .define('D', Items.DIAMOND)
+                .define('S', Items.SLIME_BALL)
+                .define('C', Items.CHEST)
+                .pattern("LDL")
+                .pattern("LSL")
+                .pattern(" C ")
+                .unlockedBy(getHasName(Items.SLIME_BALL), has(Items.SLIME_BALL))
+                .save(output);
         GCShapedRecipeBuilder.crafting(RecipeCategory.REDSTONE, GCBlocks.SURGE_ARRESTOR)
                 .define('L', Items.LIGHTNING_ROD)
                 .define('S', GCItems.MERCURY_CRYSTAL_SHARD)

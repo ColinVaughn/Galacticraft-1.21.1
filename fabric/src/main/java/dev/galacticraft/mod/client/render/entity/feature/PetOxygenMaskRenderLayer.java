@@ -96,48 +96,56 @@ public class PetOxygenMaskRenderLayer<T extends TamableAnimal, M extends EntityM
     public void render(PoseStack matrices, MultiBufferSource vertexConsumers, int light, T entity, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderType.entityCutoutNoCull(this.getTextureLocation(entity), true));
         if (this.mask != null && entity.galacticraft$hasMask()) {
-            matrices.pushPose();
-            if (entity.isBaby()) {
-                if (entity instanceof Wolf) {
-                    matrices.translate(0.0F, 0.3125F, 0.125F);
-                } else if (entity instanceof Cat) {
-                    matrices.scale(0.75F, 0.75F, 0.75F);
-                    matrices.translate(0.0F, 0.625F, 0.25F);
-                }
-            }
-
-            this.mask.copyFrom(this.head);
-            if (this.realHead != null) {
-                this.mask.getChild(Constant.ModelPartName.REAL_OXYGEN_MASK).zRot = this.realHead.zRot;
-            }
-            this.mask.render(matrices, vertexConsumer, light, OverlayTexture.NO_OVERLAY);
-            matrices.popPose();
+            this.renderMask(matrices, vertexConsumer, light, entity);
         }
 
         if (entity.galacticraft$hasGear()) {
             ModelPart oxygenPipe = entity.isInSittingPose() ? this.pipeSitting : this.pipe;
             if (oxygenPipe != null) {
-                matrices.pushPose();
-                oxygenPipe.copyFrom(this.body);
-
-                if (entity.isBaby()) {
-                    matrices.scale(0.5F, 0.5F, 0.5F);
-                    matrices.translate(0.0F, 1.5F, 0.0F);
-
-                    if (entity instanceof Cat) {
-                        if (entity.isInSittingPose()) {
-                            oxygenPipe.y += 2.12132F;
-                            oxygenPipe.z += 2.12132F;
-                        } else {
-                            oxygenPipe.z += 3.0F;
-                        }
-                    }
-                }
-
-                oxygenPipe.render(matrices, vertexConsumer, light, OverlayTexture.NO_OVERLAY);
-                matrices.popPose();
+                this.renderPipe(matrices, vertexConsumer, light, entity, oxygenPipe);
             }
         }
+    }
+
+    private void renderMask(PoseStack matrices, VertexConsumer vertexConsumer, int light, T entity) {
+        matrices.pushPose();
+        if (entity.isBaby()) {
+            if (entity instanceof Wolf) {
+                matrices.translate(0.0F, 0.3125F, 0.125F);
+            } else if (entity instanceof Cat) {
+                matrices.scale(0.75F, 0.75F, 0.75F);
+                matrices.translate(0.0F, 0.625F, 0.25F);
+            }
+        }
+
+        this.mask.copyFrom(this.head);
+        if (this.realHead != null) {
+            this.mask.getChild(Constant.ModelPartName.REAL_OXYGEN_MASK).zRot = this.realHead.zRot;
+        }
+        this.mask.render(matrices, vertexConsumer, light, OverlayTexture.NO_OVERLAY);
+        matrices.popPose();
+    }
+
+    private void renderPipe(PoseStack matrices, VertexConsumer vertexConsumer, int light, T entity, ModelPart oxygenPipe) {
+        matrices.pushPose();
+        oxygenPipe.copyFrom(this.body);
+
+        if (entity.isBaby()) {
+            matrices.scale(0.5F, 0.5F, 0.5F);
+            matrices.translate(0.0F, 1.5F, 0.0F);
+
+            if (entity instanceof Cat) {
+                if (entity.isInSittingPose()) {
+                    oxygenPipe.y += 2.12132F;
+                    oxygenPipe.z += 2.12132F;
+                } else {
+                    oxygenPipe.z += 3.0F;
+                }
+            }
+        }
+
+        oxygenPipe.render(matrices, vertexConsumer, light, OverlayTexture.NO_OVERLAY);
+        matrices.popPose();
     }
 
     @Override

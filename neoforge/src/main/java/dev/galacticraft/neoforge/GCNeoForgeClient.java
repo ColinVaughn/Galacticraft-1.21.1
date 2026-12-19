@@ -244,6 +244,9 @@ public final class GCNeoForgeClient {
     private static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemBlockRenderTypes.setRenderLayer(GCBlocks.TIN_LADDER, RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(GCBlocks.RED_SLIMELING_EGG, RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(GCBlocks.BLUE_SLIMELING_EGG, RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(GCBlocks.YELLOW_SLIMELING_EGG, RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(GCBlocks.WALKWAY, RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(GCBlocks.WIRE_WALKWAY, RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(GCBlocks.HEAVY_WIRE_WALKWAY, RenderType.cutout());
@@ -285,6 +288,8 @@ public final class GCNeoForgeClient {
             ItemBlockRenderTypes.setRenderLayer(GCFluids.FLOWING_FUEL, RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(GCFluids.SULFURIC_ACID, RenderType.translucent());
             ItemBlockRenderTypes.setRenderLayer(GCFluids.FLOWING_SULFURIC_ACID, RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(GCFluids.BACTERIAL_SLUDGE, RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(GCFluids.FLOWING_BACTERIAL_SLUDGE, RenderType.translucent());
             ItemProperties.register(GCItems.FLUID_CANISTER, FluidCanisterItem.FILL_LEVEL, (stack, world, entity, seed) -> {
                 FluidData data = stack.get(GCDataComponents.FLUID_DATA);
                 if (data == null || data.amount() <= 0) return 0.0F;
@@ -307,7 +312,7 @@ public final class GCNeoForgeClient {
             FluidData data = stack.get(GCDataComponents.FLUID_DATA);
             if (data == null || data.variant().fluid() == Fluids.EMPTY) return -1;
             int tint = IClientFluidTypeExtensions.of(data.variant().fluid()).getTintColor();
-            if (tint != -1 && tint != 0xFFFFFFFF) return tint;
+            if (tint != -1) return tint;
             if (data.variant().fluid().isSame(Gases.METHANE)) return 0xFF80FFFF;
             if (data.variant().fluid().isSame(GCFluids.LIQUID_OXYGEN)) return 0xFFD76453;
             return tint;
@@ -422,6 +427,7 @@ public final class GCNeoForgeClient {
         event.register(GCMenuTypes.FOOD_CANNER, FoodCannerScreen::new);
         event.register(GCMenuTypes.PLAYER_INV_GC, GCPlayerInventoryScreen::new);
         event.register(GCMenuTypes.PET_INV_GC, GCPetInventoryScreen::new);
+        event.register(GCMenuTypes.SLIMELING, SlimelingInventoryScreen::new);
         event.register(GCMenuTypes.OXYGEN_BUBBLE_DISTRIBUTOR, OxygenBubbleDistributorScreen::new);
         event.register(GCMenuTypes.TERRAFORMER, TerraformerScreen::new);
         event.register(GCMenuTypes.OXYGEN_STORAGE_MODULE, OxygenStorageModuleScreen::new);
@@ -482,6 +488,8 @@ public final class GCNeoForgeClient {
         event.registerEntityRenderer(GCEntityTypes.STATIC_JELLY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "static_jelly", "idle", 1.0F, 0.45F, 0.4F));
         event.registerEntityRenderer(GCEntityTypes.SALVAGE_DRONE, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "salvage_drone", "idle", 1.0F, 0.0F, 0.4F));
         event.registerEntityRenderer(GCEntityTypes.CURIOSITY_ROVER, dev.galacticraft.mod.client.render.entity.CuriosityRoverRenderer::new);
+        event.registerEntityRenderer(GCEntityTypes.SLIMELING, SlimelingRenderer::new);
+        event.registerEntityRenderer(GCEntityTypes.SLUDGELING, SludgelingRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.STORMHEART_LEVIATHAN, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "stormheart_leviathan", "swim", 2.0F, 0.0F, 2.5F));
         event.registerEntityRenderer(GCEntityTypes.ASTRO_MINER, AstroMinerRenderer::new);
         event.registerEntityRenderer(GCEntityTypes.CARGO_ROCKET, CargoRocketRenderer::new);

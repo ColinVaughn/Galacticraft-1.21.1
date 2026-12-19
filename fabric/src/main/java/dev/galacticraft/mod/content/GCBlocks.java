@@ -46,6 +46,7 @@ import dev.galacticraft.mod.content.block.special.walkway.GlassFluidPipeWalkwayB
 import dev.galacticraft.mod.content.block.special.walkway.HeavyWireWalkwayBlock;
 import dev.galacticraft.mod.content.block.special.walkway.WalkwayBlock;
 import dev.galacticraft.mod.content.block.special.walkway.WireWalkwayBlock;
+import dev.galacticraft.mod.content.entity.mars.SlimelingEntity;
 import dev.galacticraft.mod.util.MultiBlockUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -86,6 +87,11 @@ public class GCBlocks {
             new LiquidBlock(GCFluids.SULFURIC_ACID, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN)
                     .noCollission().pushReaction(PushReaction.DESTROY).replaceable().liquid()
                     .strength(50.0F, 50.0F).noLootTable()));
+
+    public static final LiquidBlock BACTERIAL_SLUDGE = BLOCKS.register(Constant.Block.BACTERIAL_SLUDGE,
+            new BacterialSludgeBlock(GCFluids.BACTERIAL_SLUDGE, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
+                    .noCollission().pushReaction(PushReaction.DESTROY).replaceable().liquid().lightLevel(state -> 15)
+                    .strength(100.0F).noLootTable()));
 
     public static final LiquidBlock HELIUM_3 = BLOCKS.register("helium_3",
             new LiquidBlock(GCFluids.HELIUM_3, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
@@ -493,6 +499,10 @@ public class GCBlocks {
     public static final Block TREASURE_CHEST_TIER_2 = BLOCKS.register(Constant.Block.TREASURE_CHEST_TIER_2, new TreasureChestBlock(2, treasureChestProperties()));
     public static final Block TREASURE_CHEST_TIER_3 = BLOCKS.register(Constant.Block.TREASURE_CHEST_TIER_3, new TreasureChestBlock(3, treasureChestProperties()));
 
+    private static BlockBehaviour.Properties slimelingEgg(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.75F, 1.0F).sound(SoundType.SLIME_BLOCK).noOcclusion().requiresCorrectToolForDrops().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY);
+    }
+
     private static BlockBehaviour.Properties treasureChestProperties() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.CHEST).strength(3.0F, 1200.0F).noLootTable();
     }
@@ -511,6 +521,11 @@ public class GCBlocks {
     public static final Block ELECTRIC_COMPRESSOR = BLOCKS.registerWithItem(Constant.Block.ELECTRIC_COMPRESSOR, new ElectricGrillBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 5.0F).sound(SoundType.METAL).requiresCorrectToolForDrops(), Constant.id(Constant.Block.ELECTRIC_COMPRESSOR)));
     public static final Block COAL_GENERATOR = BLOCKS.registerWithItem(Constant.Block.COAL_GENERATOR, new CoalGeneratorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 5.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(state -> state.getValue(CoalGeneratorBlock.LIT) ? 13 : 0)));
     public static final Block BASIC_SOLAR_PANEL = BLOCKS.registerWithItem(Constant.Block.BASIC_SOLAR_PANEL, SimpleMultiBlockMachineBlock.create(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 5.0F).sound(SoundType.METAL).requiresCorrectToolForDrops(), Constant.id(Constant.Block.BASIC_SOLAR_PANEL), MultiBlockUtil.generateSolarPanelParts(), SOLAR_PANEL_PART));
+    public static final Block RED_SLIMELING_EGG = BLOCKS.registerWithItem(Constant.Block.RED_SLIMELING_EGG, new SlimelingEggBlock(SlimelingEntity.RED, slimelingEgg(MapColor.COLOR_RED)));
+    public static final Block BLUE_SLIMELING_EGG = BLOCKS.registerWithItem(Constant.Block.BLUE_SLIMELING_EGG, new SlimelingEggBlock(SlimelingEntity.BLUE, slimelingEgg(MapColor.COLOR_BLUE)));
+    public static final Block YELLOW_SLIMELING_EGG = BLOCKS.registerWithItem(Constant.Block.YELLOW_SLIMELING_EGG, new SlimelingEggBlock(SlimelingEntity.YELLOW, slimelingEgg(MapColor.COLOR_YELLOW)));
+    public static final Block CREEPER_EGG = BLOCKS.registerWithItem(Constant.Block.CREEPER_EGG, new CreeperEggBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_GREEN).strength(3.0F, 9.0F).lightLevel(state -> 1).noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final Block TELESCOPE = BLOCKS.registerWithItem(Constant.Block.TELESCOPE, new dev.galacticraft.mod.content.block.special.TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 3.0F).sound(SoundType.METAL).noOcclusion()));
     public static final Block HEAT_SINK = BLOCKS.registerWithItem(Constant.Block.HEAT_SINK, new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops()));
     public static final Block SURGE_ARRESTOR = BLOCKS.registerWithItem(Constant.Block.SURGE_ARRESTOR, new dev.galacticraft.mod.content.block.environment.SurgeArrestorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()));

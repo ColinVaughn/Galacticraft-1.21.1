@@ -30,7 +30,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "galacticraft:mars_sludge_pool"
+    ],
     [],
     [],
     [
@@ -43,6 +45,11 @@
       "galacticraft:ore_tin_mars",
       "galacticraft:ore_desh_mars",
       "galacticraft:ore_desh_mars_volcanic"
+    ],
+    [],
+    [],
+    [
+      "galacticraft:mars_slimeling_egg"
     ]
   ],
   "has_precipitation": false,

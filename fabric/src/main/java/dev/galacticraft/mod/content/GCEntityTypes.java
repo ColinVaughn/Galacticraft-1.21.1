@@ -34,6 +34,8 @@ import dev.galacticraft.mod.content.entity.boss.SpiderBoss;
 import dev.galacticraft.mod.content.entity.boss.SpiderVenomEntity;
 import dev.galacticraft.mod.content.entity.boss.SpiderEggEntity;
 import dev.galacticraft.mod.content.entity.boss.SpiderlingEntity;
+import dev.galacticraft.mod.content.entity.mars.SlimelingEntity;
+import dev.galacticraft.mod.content.entity.mars.SludgelingEntity;
 import dev.galacticraft.mod.content.entity.vehicle.AstroMinerEntity;
 import dev.galacticraft.mod.content.entity.vehicle.CargoRocketEntity;
 import dev.galacticraft.mod.content.entity.vehicle.Buggy;
@@ -72,6 +74,12 @@ public class GCEntityTypes {
     public static final EntityType<dev.galacticraft.mod.content.entity.jupiter.StormheartLeviathanEntity> STORMHEART_LEVIATHAN = ENTITIES.register("stormheart_leviathan",
             EntityType.Builder.of(dev.galacticraft.mod.content.entity.jupiter.StormheartLeviathanEntity::new, MobCategory.MONSTER)
                     .sized(6.0F, 3.5F).fireImmune().clientTrackingRange(16).build(Constant.id("stormheart_leviathan").toString()));
+    public static final EntityType<SlimelingEntity> SLIMELING = ENTITIES.register(Entity.SLIMELING,
+            EntityType.Builder.of(SlimelingEntity::new, MobCategory.CREATURE)
+                    .sized(0.45F, 0.7F).eyeHeight(0.56F).clientTrackingRange(10).build(Constant.id(Entity.SLIMELING).toString()));
+    public static final EntityType<SludgelingEntity> SLUDGELING = ENTITIES.register(Entity.SLUDGELING,
+            EntityType.Builder.of(SludgelingEntity::new, MobCategory.MONSTER)
+                    .sized(0.4F, 0.2F).eyeHeight(0.13F).clientTrackingRange(8).build(Constant.id(Entity.SLUDGELING).toString()));
     public static final EntityType<dev.galacticraft.mod.content.entity.mars.CuriosityRoverEntity> CURIOSITY_ROVER = ENTITIES.register("curiosity_rover",
             EntityType.Builder.of(dev.galacticraft.mod.content.entity.mars.CuriosityRoverEntity::new, MobCategory.CREATURE)
                     .sized(1.4F, 1.3F).eyeHeight(1.15F).clientTrackingRange(10).build(Constant.id("curiosity_rover").toString()));
@@ -317,6 +325,8 @@ public class GCEntityTypes {
         register.accept(STATIC_JELLY, dev.galacticraft.mod.content.entity.jupiter.StaticJellyEntity.createAttributes());
         register.accept(SALVAGE_DRONE, dev.galacticraft.mod.content.entity.jupiter.SalvageDroneEntity.createAttributes());
         register.accept(STORMHEART_LEVIATHAN, dev.galacticraft.mod.content.entity.jupiter.StormheartLeviathanEntity.createAttributes());
+        register.accept(SLIMELING, SlimelingEntity.createAttributes());
+        register.accept(SLUDGELING, SludgelingEntity.createAttributes());
         register.accept(CURIOSITY_ROVER, dev.galacticraft.mod.content.entity.mars.CuriosityRoverEntity.createAttributes());
         register.accept(GAZER, GazerEntity.createAttributes());
         register.accept(RUMBLER, RumblerEntity.createAttributes());

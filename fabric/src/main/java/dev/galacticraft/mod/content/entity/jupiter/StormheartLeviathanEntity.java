@@ -171,6 +171,10 @@ public class StormheartLeviathanEntity extends JupiterFlyer implements Enemy {
             centre = this.anchor;
             exposed = true;
         }
+        this.tickEncounter(level, centre, exposed);
+    }
+
+    private void tickEncounter(ServerLevel level, Vec3 centre, boolean exposed) {
         if (exposed != this.isExposed()) {
             this.entityData.set(EXPOSED, exposed);
             if (exposed) this.roarPending = true;

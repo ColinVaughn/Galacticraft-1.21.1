@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfi
 /** Registry of Galacticraft's custom worldgen {@link Feature} types. */
 public class GCFeatures {
     public static final Feature<NoneFeatureConfiguration> VAPOR_SPOUT = new VaporSpoutFeature();
+    public static final Feature<NoneFeatureConfiguration> SLIMELING_EGG = new SlimelingEggFeature();
     public static final Feature<BlockStateConfiguration> MARS_BOULDER = new PlanetBoulderFeature(GCBlockTags.MARS_CARVER_REPLACEABLES);
     public static final Feature<BlockStateConfiguration> MARS_ICE_SPIRE = new IceSpireFeature(GCBlockTags.MARS_CARVER_REPLACEABLES);
     public static final Feature<BlockStateConfiguration> MOON_BOULDER = new PlanetBoulderFeature(GCBlockTags.MOON_CRATER_CARVER_REPLACEABLES);
@@ -66,6 +67,7 @@ public class GCFeatures {
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("jupiter_weather_station"), JUPITER_WEATHER_STATION);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("jupiter_research_facility"), JUPITER_RESEARCH_FACILITY);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("vapor_spout"), VAPOR_SPOUT);
+        Registry.register(BuiltInRegistries.FEATURE, Constant.id("slimeling_egg"), SLIMELING_EGG);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("moon_burrower_den"), MOON_BURROWER_DEN);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("moon_cave_decorations"), MOON_CAVE_DECORATIONS);
         Registry.register(BuiltInRegistries.FEATURE, Constant.id("mars_boulder"), MARS_BOULDER);

@@ -174,6 +174,28 @@ public class SealerManager {
             if (!this.sealers.containsKey(pos)) nextHeld.put(pos, held);
         });
         Set<OxygenSealerBlockEntity> sealedSealers = Collections.newSetFromMap(new IdentityHashMap<>());
+        boolean unsettled = this.collectSealedSpaces(spacesToSeal, sealedSealers, nextHeld);
+
+        for (OxygenSealerBlockEntity sealer : sealersThisPass) {
+            sealer.setSealed(sealedSealers.contains(sealer));
+        }
+        Set<BlockPos> nextSealedBlocks = new HashSet<>();
+        nextHeld.values().forEach(nextSealedBlocks::addAll);
+        this.heldBySealer.clear();
+        this.heldBySealer.putAll(nextHeld);
+        this.updateBreathability(nextSealedBlocks);
+
+        this.sealedBlocks.clear();
+        this.sealedBlocks.addAll(nextSealedBlocks);
+        this.observedBlocks.clear();
+        this.observedBlocks.addAll(nextObservedBlocks);
+        this.hasUnsettledSpaces = unsettled;
+        this.syncLeakTraces(spacesToSeal);
+    }
+
+    /** Returns whether any space is unsettled. */
+    private boolean collectSealedSpaces(Set<SpaceToSeal> spacesToSeal, Set<OxygenSealerBlockEntity> sealedSealers,
+                                        Map<BlockPos, Set<BlockPos>> nextHeld) {
         boolean unsettled = false;
         for (SpaceToSeal spaceToSeal : spacesToSeal) {
             if (spaceToSeal.willSealSucceed()) {
@@ -193,22 +215,7 @@ public class SealerManager {
                 unsettled = true;
             }
         }
-
-        for (OxygenSealerBlockEntity sealer : sealersThisPass) {
-            sealer.setSealed(sealedSealers.contains(sealer));
-        }
-        Set<BlockPos> nextSealedBlocks = new HashSet<>();
-        nextHeld.values().forEach(nextSealedBlocks::addAll);
-        this.heldBySealer.clear();
-        this.heldBySealer.putAll(nextHeld);
-        this.updateBreathability(nextSealedBlocks);
-
-        this.sealedBlocks.clear();
-        this.sealedBlocks.addAll(nextSealedBlocks);
-        this.observedBlocks.clear();
-        this.observedBlocks.addAll(nextObservedBlocks);
-        this.hasUnsettledSpaces = unsettled;
-        this.syncLeakTraces(spacesToSeal);
+        return unsettled;
     }
 
     /** Previously held blocks plus loaded air, so a sealer reloaded after a restart keeps its room. */
@@ -243,18 +250,7 @@ public class SealerManager {
                 spaceToSeal.reachesUnloaded = true;
                 continue;
             }
-            if (cell.region() == SealGeometry.WHOLE) {
-                int[] regions = SealGeometry.regions(blockState);
-                if (regions != null) {
-                    // Only the start, above the sealer, arrives whole at a split block; the sealer top opens into every pocket.
-                    for (int region : regions) this.enqueue(spaceToSeal, new Cell(pos, region), spaceToSeal.routeParents.get(cell));
-                    continue;
-                }
-                if (this.isFullySealedBlock(blockState, pos)) continue;
-                spaceToSeal.blocksToSeal.add(pos);
-            } else {
-                spaceToSeal.pocketsToSeal.add(cell);
-            }
+            if (!this.admitCell(spaceToSeal, cell, blockState)) continue;
 
             for (Direction direction : Direction.values()) nextObservedBlocks.add(pos.relative(direction));
             SealGeometry.neighbors(this.level, this::loadedBlockState, cell, blockState, next -> {
@@ -277,6 +273,24 @@ public class SealerManager {
             }
         }
         spaceToSeal.enclosed = withinBudget;
+    }
+
+    /** False when the fill does not spread from the cell. */
+    private boolean admitCell(SpaceToSeal spaceToSeal, Cell cell, BlockState blockState) {
+        BlockPos pos = cell.pos();
+        if (cell.region() == SealGeometry.WHOLE) {
+            int[] regions = SealGeometry.regions(blockState);
+            if (regions != null) {
+                // Only the start, above the sealer, arrives whole at a split block; the sealer top opens into every pocket.
+                for (int region : regions) this.enqueue(spaceToSeal, new Cell(pos, region), spaceToSeal.routeParents.get(cell));
+                return false;
+            }
+            if (this.isFullySealedBlock(blockState, pos)) return false;
+            spaceToSeal.blocksToSeal.add(pos);
+        } else {
+            spaceToSeal.pocketsToSeal.add(cell);
+        }
+        return true;
     }
 
     private void enqueue(SpaceToSeal spaceToSeal, Cell next, @Nullable Cell parent) {

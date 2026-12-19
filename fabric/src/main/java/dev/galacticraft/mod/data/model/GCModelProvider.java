@@ -41,6 +41,7 @@ import dev.galacticraft.mod.content.block.environment.MoonTangleBlock;
 import dev.galacticraft.mod.content.block.machine.*;
 import dev.galacticraft.mod.content.block.special.ParachestBlock;
 import dev.galacticraft.mod.content.block.special.RocketWorkbench;
+import dev.galacticraft.mod.content.block.special.SlimelingEggBlock;
 import dev.galacticraft.mod.content.block.special.launchpad.AbstractLaunchPad;
 import dev.galacticraft.mod.content.item.FluidCanisterItem;
 import dev.galacticraft.mod.content.item.GCItems;
@@ -354,6 +355,13 @@ public class GCModelProvider extends FabricModelProvider {
                         net.minecraft.data.models.blockstates.Variant.variant().with(net.minecraft.data.models.blockstates.VariantProperties.MODEL, ModelLocationUtils.getModelLocation(GCBlocks.TELESCOPE)))
                 .with(BlockModelGenerators.createHorizontalFacingDispatch()));
         generator.skipAutoItemBlock(GCBlocks.TELESCOPE);
+        // Egg models are hand-built; only their blockstates are generated.
+        for (var egg : java.util.List.of(GCBlocks.RED_SLIMELING_EGG, GCBlocks.BLUE_SLIMELING_EGG, GCBlocks.YELLOW_SLIMELING_EGG)) {
+            generator.blockStateOutput.accept(MultiVariantGenerator.multiVariant(egg)
+                    .with(BlockModelGenerators.createBooleanModelDispatch(SlimelingEggBlock.CRACKED,
+                            ModelLocationUtils.getModelLocation(egg, "_cracked"), ModelLocationUtils.getModelLocation(egg))));
+        }
+        generator.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(GCBlocks.CREEPER_EGG, ModelLocationUtils.getModelLocation(GCBlocks.CREEPER_EGG)));
         createRandomlyRotatedCube(generator, GCBlocks.OLIVINE_BASALT);
         generator.createTrivialCube(GCBlocks.RICH_OLIVINE_BASALT);
 
@@ -526,6 +534,7 @@ public class GCModelProvider extends FabricModelProvider {
         generator.createNonTemplateModelBlock(GCBlocks.CRUDE_OIL);
         generator.createNonTemplateModelBlock(GCBlocks.FUEL);
         generator.createNonTemplateModelBlock(GCBlocks.SULFURIC_ACID);
+        generator.createNonTemplateModelBlock(GCBlocks.BACTERIAL_SLUDGE);
         generator.createTrivialCube(GCBlocks.AIR_LOCK_FRAME);
         this.createAirLockController(generator);
         this.createParachests(generator);
@@ -1012,6 +1021,8 @@ public class GCModelProvider extends FabricModelProvider {
         generator.generateFlatItem(GCItems.DESH_SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
         generator.generateFlatItem(GCItems.DESH_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
         generator.generateFlatItem(GCItems.DESH_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
+        generator.generateFlatItem(GCItems.STICKY_DESH_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
+        generator.generateFlatItem(GCItems.SLIMELING_INVENTORY_BAG, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.DESH_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         generator.generateFlatItem(GCItems.DESH_HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
 
@@ -1038,6 +1049,7 @@ public class GCModelProvider extends FabricModelProvider {
         generator.generateFlatItem(GCItems.CRUDE_OIL_BUCKET, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.FUEL_BUCKET, ModelTemplates.FLAT_ITEM);
         generator.generateFlatItem(GCItems.SULFURIC_ACID_BUCKET, ModelTemplates.FLAT_ITEM);
+        generator.generateFlatItem(GCItems.BACTERIAL_SLUDGE_BUCKET, ModelTemplates.FLAT_ITEM);
 
         // GALACTICRAFT INVENTORY
         generator.generateFlatItem(GCItems.PARACHUTE, ModelTemplates.FLAT_ITEM);
@@ -1123,6 +1135,8 @@ public class GCModelProvider extends FabricModelProvider {
         generator.generateFlatItem(GCItems.DUSK_SKITTER_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.MAGMA_EEL_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.CALORIS_SENTINEL_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
+        generator.generateFlatItem(GCItems.SLIMELING_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
+        generator.generateFlatItem(GCItems.SLUDGELING_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.STATIC_JELLY_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.SALVAGE_DRONE_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);
         generator.generateFlatItem(GCItems.STORMHEART_LEVIATHAN_SPAWN_EGG, GCModelTemplates.SPAWN_EGG);

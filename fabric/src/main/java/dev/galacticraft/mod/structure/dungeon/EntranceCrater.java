@@ -53,8 +53,6 @@ public class EntranceCrater extends SizedPiece {
 
     @Override
     public void postProcess(WorldGenLevel worldIn, StructureManager structureManager, ChunkGenerator chunkGenerator, RandomSource random, BoundingBox structureBoundingBoxIn, ChunkPos chunkPos, BlockPos pivot) {
-        BlockState block1;
-
         int maxLevel = 0;
 
         for (int i = -RANGE; i <= RANGE; i++) {
@@ -100,33 +98,38 @@ public class EntranceCrater extends SizedPiece {
 
         for (int i = -RANGE; i < RANGE; i++) {
             for (int k = -RANGE; k < RANGE; k++) {
-                final double xDev = i / 20D;
-                final double zDev = k / 20D;
-                final double distance = xDev * xDev + zDev * zDev;
-                final int depth = (int) Math.abs(0.5 / (distance + .00001D));
-                int helper = 0;
-                for (int j = maxLevel; j > 1 && helper <= depth; j--) {
-                    block1 = this.getBlock(worldIn, i + RANGE, j, k + RANGE, boundingBox);
-//                    if (block1 == this.configuration.getBrickBlock() || j != this.sizeY)
-                    {
-                        BlockPos blockpos = new BlockPos(this.getWorldX(i + RANGE, k + RANGE), this.getWorldY(j), this.getWorldZ(i + RANGE, k + RANGE));
-                        BlockState state = Blocks.AIR.defaultBlockState();
+                this.carveColumn(worldIn, structureBoundingBoxIn, i, k, maxLevel, mirror, rotation);
+            }
+        }
+    }
 
-                        if (mirror != Mirror.NONE) {
-                            state = state.mirror(mirror);
-                        }
+    private void carveColumn(WorldGenLevel worldIn, BoundingBox structureBoundingBoxIn, int i, int k, int maxLevel, Mirror mirror, Rotation rotation) {
+        BlockState block1;
+        final double xDev = i / 20D;
+        final double zDev = k / 20D;
+        final double distance = xDev * xDev + zDev * zDev;
+        final int depth = (int) Math.abs(0.5 / (distance + .00001D));
+        int helper = 0;
+        for (int j = maxLevel; j > 1 && helper <= depth; j--) {
+            block1 = this.getBlock(worldIn, i + RANGE, j, k + RANGE, boundingBox);
+//            if (block1 == this.configuration.getBrickBlock() || j != this.sizeY)
+            {
+                BlockPos blockpos = new BlockPos(this.getWorldX(i + RANGE, k + RANGE), this.getWorldY(j), this.getWorldZ(i + RANGE, k + RANGE));
+                BlockState state = Blocks.AIR.defaultBlockState();
 
-                        if (rotation != Rotation.NONE) {
-                            state = state.rotate(rotation);
-                        }
-
-                        if (structureBoundingBoxIn.isInside(blockpos)) {
-                            worldIn.setBlock(blockpos, state, Block.UPDATE_CLIENTS);
-                        }
-//                        this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i + range, j, k + range, boundingBox);
-                        helper++;
-                    }
+                if (mirror != Mirror.NONE) {
+                    state = state.mirror(mirror);
                 }
+
+                if (rotation != Rotation.NONE) {
+                    state = state.rotate(rotation);
+                }
+
+                if (structureBoundingBoxIn.isInside(blockpos)) {
+                    worldIn.setBlock(blockpos, state, Block.UPDATE_CLIENTS);
+                }
+//                this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i + range, j, k + range, boundingBox);
+                helper++;
             }
         }
     }

@@ -54,7 +54,9 @@ public class GCEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagProv
                 .add(GCEntityTypes.EVOLVED_EVOKER)
                 .add(GCEntityTypes.EVOLVED_VINDICATOR);
         this.getOrCreateTagBuilder(EntityTypeTags.CAN_BREATHE_UNDER_WATER)
-                .addTag(GCEntityTypeTags.HAS_OXYGEN_SETUP);
+                .addTag(GCEntityTypeTags.HAS_OXYGEN_SETUP)
+                .add(GCEntityTypes.SLIMELING)
+                .add(GCEntityTypes.SLUDGELING);
 
         this.getOrCreateTagBuilder(GCEntityTypeTags.HAS_PET_INVENTORY)
                 .add(EntityType.WOLF)
@@ -108,6 +110,9 @@ public class GCEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagProv
                 .add(GCEntityTypes.EVOLVED_EVOKER)
                 .add(GCEntityTypes.EVOLVED_VINDICATOR);
         this.getOrCreateTagBuilder(EntityTypeTags.ARTHROPOD)
-                .add(GCEntityTypes.EVOLVED_SPIDER);
+                .add(GCEntityTypes.EVOLVED_SPIDER)
+                .add(GCEntityTypes.SLUDGELING);
+        this.getOrCreateTagBuilder(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)
+                .add(GCEntityTypes.SLUDGELING);
     }
 }

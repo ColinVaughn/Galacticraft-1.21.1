@@ -158,28 +158,35 @@ public class PressureStabilizerBlockEntity extends MachineBlockEntity implements
             long packed = queue.dequeueLong();
             for (Direction direction : Direction.values()) {
                 cursor.set(packed).move(direction);
-                long next = cursor.asLong();
-                if (interior.contains(next) || cursor.equals(origin)) continue;
-                if (Math.max(Math.abs(cursor.getX() - origin.getX()), Math.max(Math.abs(cursor.getY() - origin.getY()), Math.abs(cursor.getZ() - origin.getZ()))) > MAX_RADIUS
-                        || !level.isLoaded(cursor) || level.isOutsideBuildHeight(cursor)) {
+                if (this.floodNeighbor(level, origin, cursor, interior, queue)) {
                     this.finish(Result.LEAK, interior);
                     return;
-                }
-                if (this.isOpen(level, cursor)) {
-                    interior.add(next);
-                    if (interior.size() > MAX_VOLUME) {
-                        this.finish(Result.LEAK, interior);
-                        return;
-                    }
-                    queue.enqueue(next);
-                } else if (this.badWall == null && !this.isRated(level, cursor)) {
-                    this.badWall = cursor.immutable();
-                    this.badWallName = level.getBlockState(cursor).getBlock().getName().getString();
                 }
             }
         }
         interior.add(origin.asLong());
         this.finish(this.badWall != null ? Result.UNRATED_WALL : Result.SEALED, interior);
+    }
+
+    /** Returns true when the habitat leaks (out of range, unloaded, or too big). */
+    private boolean floodNeighbor(Level level, BlockPos origin, BlockPos.MutableBlockPos cursor, LongOpenHashSet interior, LongArrayFIFOQueue queue) {
+        long next = cursor.asLong();
+        if (interior.contains(next) || cursor.equals(origin)) return false;
+        if (Math.max(Math.abs(cursor.getX() - origin.getX()), Math.max(Math.abs(cursor.getY() - origin.getY()), Math.abs(cursor.getZ() - origin.getZ()))) > MAX_RADIUS
+                || !level.isLoaded(cursor) || level.isOutsideBuildHeight(cursor)) {
+            return true;
+        }
+        if (this.isOpen(level, cursor)) {
+            interior.add(next);
+            if (interior.size() > MAX_VOLUME) {
+                return true;
+            }
+            queue.enqueue(next);
+        } else if (this.badWall == null && !this.isRated(level, cursor)) {
+            this.badWall = cursor.immutable();
+            this.badWallName = level.getBlockState(cursor).getBlock().getName().getString();
+        }
+        return false;
     }
 
     private void finish(Result result, LongOpenHashSet interior) {

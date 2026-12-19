@@ -288,25 +288,7 @@ public final class SpaceflightTransition {
     private void prepareDestination(Minecraft mc, long now, float seconds) {
         if (readyAt != 0 || !swapping || mc.level == null || !mc.level.dimension().equals(transfer.destination())) return;
         if (arrivalVehicle != null) {
-            var vehicle = mc.player.getVehicle() == null ? mc.player : mc.player.getVehicle();
-            if (!vehicle.getUUID().equals(arrivalVehicle)) return;
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            if (vehicle == mc.player) {
-                var gear = mc.player.galacticraft$getGearInv();
-                for (int slot = 0; slot < gear.getContainerSize(); slot++) {
-                    if (gear.getItem(slot).getItem() instanceof dev.galacticraft.mod.content.item.ParachuteItem) {
-                        mc.player.galacticraft$setParachuteOpen(true);
-                        break;
-                    }
-                }
-            }
-            mc.player.setXRot(35);
-            mc.player.xRotO = 35;
-            // Recheck the landing view after the rocket seat is replaced by the destination seat.
-            if (((SpaceflightTerrainAccess) mc.levelRenderer).galacticraft$prepareFlightTerrain(transfer.arrivalPosition())) {
-                readyAt = now;
-                Constant.LOGGER.info("Spaceflight arrival vehicle mounted after {} ms", Math.round(seconds * 1000));
-            }
+            prepareArrivalVehicle(mc, now, seconds);
             return;
         }
         if (terrainAcknowledged || !(mc.player.getVehicle() instanceof RocketEntity rocket) || !rocket.getUUID().equals(transfer.rocket())) return;
@@ -334,6 +316,28 @@ public final class SpaceflightTransition {
             terrainAcknowledged = true;
             if (rocket.isInSpaceflight()) readyAt = now;
             Constant.LOGGER.info("Spaceflight destination rendered and mounted after {} ms", Math.round(seconds * 1000));
+        }
+    }
+
+    private void prepareArrivalVehicle(Minecraft mc, long now, float seconds) {
+        var vehicle = mc.player.getVehicle() == null ? mc.player : mc.player.getVehicle();
+        if (!vehicle.getUUID().equals(arrivalVehicle)) return;
+        mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (vehicle == mc.player) {
+            var gear = mc.player.galacticraft$getGearInv();
+            for (int slot = 0; slot < gear.getContainerSize(); slot++) {
+                if (gear.getItem(slot).getItem() instanceof dev.galacticraft.mod.content.item.ParachuteItem) {
+                    mc.player.galacticraft$setParachuteOpen(true);
+                    break;
+                }
+            }
+        }
+        mc.player.setXRot(35);
+        mc.player.xRotO = 35;
+        // Recheck the landing view after the rocket seat is replaced by the destination seat.
+        if (((SpaceflightTerrainAccess) mc.levelRenderer).galacticraft$prepareFlightTerrain(transfer.arrivalPosition())) {
+            readyAt = now;
+            Constant.LOGGER.info("Spaceflight arrival vehicle mounted after {} ms", Math.round(seconds * 1000));
         }
     }
 

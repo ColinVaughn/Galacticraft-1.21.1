@@ -170,6 +170,7 @@ public class GalacticraftClient implements ClientModInitializer {
         MenuRegistry.registerScreenFactory(GCMenuTypes.FOOD_CANNER, FoodCannerScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.PLAYER_INV_GC, GCPlayerInventoryScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.PET_INV_GC, GCPetInventoryScreen::new);
+        MenuRegistry.registerScreenFactory(GCMenuTypes.SLIMELING, SlimelingInventoryScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.OXYGEN_BUBBLE_DISTRIBUTOR, OxygenBubbleDistributorScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.TERRAFORMER, TerraformerScreen::new);
         MenuRegistry.registerScreenFactory(GCMenuTypes.OXYGEN_STORAGE_MODULE, OxygenStorageModuleScreen::new);
@@ -228,6 +229,8 @@ public class GalacticraftClient implements ClientModInitializer {
         EntityRendererRegistry.register(GCEntityTypes.STATIC_JELLY, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "static_jelly", "idle", 1.0F, 0.45F, 0.4F));
         EntityRendererRegistry.register(GCEntityTypes.SALVAGE_DRONE, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "salvage_drone", "idle", 1.0F, 0.0F, 0.4F));
         EntityRendererRegistry.register(GCEntityTypes.CURIOSITY_ROVER, dev.galacticraft.mod.client.render.entity.CuriosityRoverRenderer::new);
+        EntityRendererRegistry.register(GCEntityTypes.SLIMELING, SlimelingRenderer::new);
+        EntityRendererRegistry.register(GCEntityTypes.SLUDGELING, SludgelingRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.STORMHEART_LEVIATHAN, context -> new dev.galacticraft.mod.client.render.entity.JupiterCreatureRenderer<>(context, "stormheart_leviathan", "swim", 2.0F, 0.0F, 2.5F));
         EntityRendererRegistry.register(GCEntityTypes.ASTRO_MINER, AstroMinerRenderer::new);
         EntityRendererRegistry.register(GCEntityTypes.CARGO_ROCKET, CargoRocketRenderer::new);
@@ -253,6 +256,7 @@ public class GalacticraftClient implements ClientModInitializer {
 
 
         BlockRenderLayerMap.INSTANCE.putBlock(GCBlocks.TIN_LADDER, RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), GCBlocks.RED_SLIMELING_EGG, GCBlocks.BLUE_SLIMELING_EGG, GCBlocks.YELLOW_SLIMELING_EGG);
         BlockRenderLayerMap.INSTANCE.putBlock(GCBlocks.WALKWAY, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(GCBlocks.WIRE_WALKWAY, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(GCBlocks.HEAVY_WIRE_WALKWAY, RenderType.cutout());
@@ -322,10 +326,34 @@ public class GalacticraftClient implements ClientModInitializer {
         FluidRenderHandlerRegistry.INSTANCE.register(GCFluids.CRUDE_OIL, GCFluids.FLOWING_CRUDE_OIL, oil);
         FluidRenderHandlerRegistry.INSTANCE.register(GCFluids.FUEL, GCFluids.FLOWING_FUEL, fuel);
         FluidRenderHandlerRegistry.INSTANCE.register(GCFluids.SULFURIC_ACID, GCFluids.FLOWING_SULFURIC_ACID, sulfuricAcid);
+        FluidRenderHandlerRegistry.INSTANCE.register(GCFluids.BACTERIAL_SLUDGE, GCFluids.FLOWING_BACTERIAL_SLUDGE, new SimpleFluidRenderHandler(
+                Constant.Fluid.fluidId(Constant.Fluid.BACTERIAL_SLUDGE_STILL), Constant.Fluid.fluidId(Constant.Fluid.BACTERIAL_SLUDGE_FLOWING)));
 
         BlockRenderLayerMap.INSTANCE.putFluids(RenderType.translucent(), GCFluids.FUEL, GCFluids.FLOWING_FUEL);
         BlockRenderLayerMap.INSTANCE.putFluids(RenderType.translucent(), GCFluids.SULFURIC_ACID, GCFluids.FLOWING_SULFURIC_ACID);
+        BlockRenderLayerMap.INSTANCE.putFluids(RenderType.translucent(), GCFluids.BACTERIAL_SLUDGE, GCFluids.FLOWING_BACTERIAL_SLUDGE);
 
+        registerColorProviders();
+
+        registerItemRenderers();
+
+        InventoryTabRegistry.INSTANCE.register(GCItems.OXYGEN_MASK.getDefaultInstance(), () -> NetworkManager.sendToServer(new OpenGcInventoryPayload()), GCPlayerInventoryMenu.class);
+        InventoryTabRegistry.INSTANCE.register(GCItems.ROCKET.getDefaultInstance(), () -> NetworkManager.sendToServer(new OpenRocketPayload()), player -> player.getVehicle() instanceof RocketEntity, RocketMenu.class);
+
+        GCRenderTypes.init();
+        ModelLoadingPlugin.register(GCModelLoader.INSTANCE);
+
+        TooltipComponentCallback.EVENT.register(data -> {
+            if (data instanceof CannedFoodTooltip canned) {
+                return new ClientCannedFoodTooltip(canned);
+            }
+            return null;
+        });
+
+        Constant.LOGGER.info("Client initialization complete. (Took {}ms.)", System.currentTimeMillis() - startInitTime);
+    }
+
+    private static void registerColorProviders() {
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> FallenMeteorBlock.colorMultiplier(state, world, pos), GCBlocks.FALLEN_METEOR);
         ColorProviderRegistry.ITEM.register((stack, layer) -> layer != 1 ? -1 : ColorUtil.getRainbowOpaque(), GCItems.INFINITE_BATTERY, GCItems.INFINITE_OXYGEN_TANK);
         ColorProviderRegistry.ITEM.register((stack, layer) -> layer != 1 ? -1 : FastColor.ARGB32.opaque(stack.getOrDefault(GCDataComponents.COLOR, 0xFFFFFF)), GCItems.CANNED_FOOD);
@@ -357,7 +385,9 @@ public class GalacticraftClient implements ClientModInitializer {
             });
         }, GCItems.FLUID_CANISTER);
         InvalidateRenderStateCallback.EVENT.register(FLUID_CANISTER_COLOR_CACHE::clear);
+    }
 
+    private static void registerItemRenderers() {
         ItemProperties.register(GCItems.FLUID_CANISTER, FluidCanisterItem.FILL_LEVEL, (stack, world, entity, seed) -> {
             FluidData data = stack.get(FLUID_DATA);
             if (data == null || data.amount() <= 0) return 0.0f;
@@ -381,21 +411,6 @@ public class GalacticraftClient implements ClientModInitializer {
         for (Item flag : GCItems.FLAGS.colorMap().values()) {
             BuiltinItemRendererRegistry.INSTANCE.register(flag, new FlagItemRenderer()::render);
         }
-
-        InventoryTabRegistry.INSTANCE.register(GCItems.OXYGEN_MASK.getDefaultInstance(), () -> NetworkManager.sendToServer(new OpenGcInventoryPayload()), GCPlayerInventoryMenu.class);
-        InventoryTabRegistry.INSTANCE.register(GCItems.ROCKET.getDefaultInstance(), () -> NetworkManager.sendToServer(new OpenRocketPayload()), player -> player.getVehicle() instanceof RocketEntity, RocketMenu.class);
-
-        GCRenderTypes.init();
-        ModelLoadingPlugin.register(GCModelLoader.INSTANCE);
-
-        TooltipComponentCallback.EVENT.register(data -> {
-            if (data instanceof CannedFoodTooltip canned) {
-                return new ClientCannedFoodTooltip(canned);
-            }
-            return null;
-        });
-
-        Constant.LOGGER.info("Client initialization complete. (Took {}ms.)", System.currentTimeMillis() - startInitTime);
     }
 
     /**

@@ -126,26 +126,7 @@ public final class GalacticraftNeoForge {
         BuiltInAddonRegistries.register(modBus);
         BuiltInRocketRegistries.register(modBus);
         GalacticraftCommon.init();
-        OxygenTankExtractor.register((inventory, slot, amount) -> {
-            if (amount <= 0) return false;
-            var stack = inventory.getItem(slot);
-            if (stack.getItem() instanceof InfiniteOxygenTankItem) return true;
-            if (stack.getItem() instanceof OxygenTankItem) {
-                // Avoid rounding each breath up to NeoForge's 81-droplet millibucket.
-                long stored = stack.getOrDefault(MLDataComponents.AMOUNT.get(), 0L);
-                if (stored <= 0) return false;
-                long remaining = Math.max(0L, stored - amount);
-                if (remaining == 0) stack.remove(MLDataComponents.AMOUNT.get());
-                else stack.set(MLDataComponents.AMOUNT.get(), remaining);
-                inventory.setChanged();
-                return true;
-            }
-            var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-            if (handler == null) return false;
-            int requested = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, (amount + 80L) / 81L));
-            FluidStack drained = handler.drain(new FluidStack(Gases.OXYGEN, requested), IFluidHandler.FluidAction.EXECUTE);
-            return drained.getAmount() > 0;
-        });
+        registerOxygenTankExtractor();
         modBus.addListener(this::registerDataPackRegistries);
         modBus.addListener(this::registerGases);
         modBus.addListener(this::registerEntityDataSerializers);
@@ -171,32 +152,9 @@ public final class GalacticraftNeoForge {
             fire.setFlammable(GCBlocks.CAVERNOUS_VINES, 15, 60);
             fire.setFlammable(GCBlocks.CAVERNOUS_VINES_PLANT, 15, 60);
         });
-        ItemFluidTransfer.register((inventory, slotIndex, tank) -> {
-            var stack = inventory.getItem(slotIndex);
-            if (stack.isEmpty() || tank.isEmpty()) return;
-            IFluidHandler handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-            if (handler == null) return;
-            FluidStack offered = new FluidStack(tank.getResource(), (int) Math.min(Integer.MAX_VALUE, tank.getAmount() / 81L));
-            offered.applyComponents(tank.getComponents());
-            int accepted = handler.fill(offered, IFluidHandler.FluidAction.EXECUTE);
-            if (accepted > 0) tank.extract(accepted * 81L);
-        });
+        registerItemFluidTransfer();
         CreativeTabPlatformHooks.setSpawnEggRegistration(() -> {});
-        ItemStoragePull.register((level, pos, direction, target, limit) -> {
-            var source = Capabilities.ItemHandler.BLOCK.getCapability(
-                    level, pos.relative(direction), null, null, direction.getOpposite());
-            if (source == null) return 0;
-            long moved = 0;
-            for (int slot = 0; slot < source.getSlots() && moved < limit; slot++) {
-                var available = source.extractItem(slot, (int) Math.min(Integer.MAX_VALUE, limit - moved), true);
-                if (available.isEmpty()) continue;
-                long accepted = target.tryInsert(available.getItem(), available.getComponentsPatch(), available.getCount());
-                if (accepted <= 0) continue;
-                var extracted = source.extractItem(slot, (int) accepted, false);
-                moved += target.insert(extracted.getItem(), extracted.getComponentsPatch(), extracted.getCount());
-            }
-            return moved;
-        });
+        registerItemStoragePull();
         modBus.addListener(this::buildCreativeTabContents);
         VillagerPlatformHooks.setTrades(() -> {});
         NeoForge.EVENT_BUS.addListener(this::onVillagerTrades);
@@ -217,6 +175,60 @@ public final class GalacticraftNeoForge {
         dev.galacticraft.mod.content.rocket.part.type.GCRocketUpgradeTypes.register();
         new Galacticraft().onInitialize();
         if (FMLEnvironment.dist == Dist.CLIENT) GCNeoForgeClient.init(modBus, container);
+    }
+
+    private static void registerOxygenTankExtractor() {
+        OxygenTankExtractor.register((inventory, slot, amount) -> {
+            if (amount <= 0) return false;
+            var stack = inventory.getItem(slot);
+            if (stack.getItem() instanceof InfiniteOxygenTankItem) return true;
+            if (stack.getItem() instanceof OxygenTankItem) {
+                // Avoid rounding each breath up to NeoForge's 81-droplet millibucket.
+                long stored = stack.getOrDefault(MLDataComponents.AMOUNT.get(), 0L);
+                if (stored <= 0) return false;
+                long remaining = Math.max(0L, stored - amount);
+                if (remaining == 0) stack.remove(MLDataComponents.AMOUNT.get());
+                else stack.set(MLDataComponents.AMOUNT.get(), remaining);
+                inventory.setChanged();
+                return true;
+            }
+            var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+            if (handler == null) return false;
+            int requested = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, (amount + 80L) / 81L));
+            FluidStack drained = handler.drain(new FluidStack(Gases.OXYGEN, requested), IFluidHandler.FluidAction.EXECUTE);
+            return drained.getAmount() > 0;
+        });
+    }
+
+    private static void registerItemFluidTransfer() {
+        ItemFluidTransfer.register((inventory, slotIndex, tank) -> {
+            var stack = inventory.getItem(slotIndex);
+            if (stack.isEmpty() || tank.isEmpty()) return;
+            IFluidHandler handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+            if (handler == null) return;
+            FluidStack offered = new FluidStack(tank.getResource(), (int) Math.min(Integer.MAX_VALUE, tank.getAmount() / 81L));
+            offered.applyComponents(tank.getComponents());
+            int accepted = handler.fill(offered, IFluidHandler.FluidAction.EXECUTE);
+            if (accepted > 0) tank.extract(accepted * 81L);
+        });
+    }
+
+    private static void registerItemStoragePull() {
+        ItemStoragePull.register((level, pos, direction, target, limit) -> {
+            var source = Capabilities.ItemHandler.BLOCK.getCapability(
+                    level, pos.relative(direction), null, null, direction.getOpposite());
+            if (source == null) return 0;
+            long moved = 0;
+            for (int slot = 0; slot < source.getSlots() && moved < limit; slot++) {
+                var available = source.extractItem(slot, (int) Math.min(Integer.MAX_VALUE, limit - moved), true);
+                if (available.isEmpty()) continue;
+                long accepted = target.tryInsert(available.getItem(), available.getComponentsPatch(), available.getCount());
+                if (accepted <= 0) continue;
+                var extracted = source.extractItem(slot, (int) accepted, false);
+                moved += target.insert(extracted.getItem(), extracted.getComponentsPatch(), extracted.getCount());
+            }
+            return moved;
+        });
     }
 
     private void onCanPlayerSleep(CanPlayerSleepEvent event) {

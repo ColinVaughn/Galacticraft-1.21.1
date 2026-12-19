@@ -712,6 +712,28 @@ public interface Translations {
         String SKELETON_BOSS_DESPAWN = "gui.skeleton_boss.message";
     }
 
+    interface Slimeling {
+        String NAME = "ui.galacticraft.slimeling.name";
+        String UNNAMED = "ui.galacticraft.slimeling.unnamed";
+        String OWNER = "ui.galacticraft.slimeling.owner";
+        String KILLS = "ui.galacticraft.slimeling.kills";
+        String SCALE = "ui.galacticraft.slimeling.scale";
+        String DAMAGE = "ui.galacticraft.slimeling.damage";
+        String FOOD = "ui.galacticraft.slimeling.food";
+        String SITTING = "ui.galacticraft.slimeling.sitting";
+        String FOLLOWING = "ui.galacticraft.slimeling.following";
+        String SIT = "ui.galacticraft.slimeling.sit";
+        String FOLLOW = "ui.galacticraft.slimeling.follow";
+        String GROW = "ui.galacticraft.slimeling.grow";
+        String BREED = "ui.galacticraft.slimeling.breed";
+        String STRENGTHEN = "ui.galacticraft.slimeling.strengthen";
+        String HEAL = "ui.galacticraft.slimeling.heal";
+        String WRONG_PLAYER = "chat.galacticraft.slimeling.wrong_player";
+        String EGG_DESCRIPTION = "tooltip.galacticraft.slimeling_egg";
+        String STICKY_DESH_PICKAXE_DESCRIPTION = "tooltip.galacticraft.sticky_desh_pickaxe";
+        String CREEPER_EGG_DESCRIPTION = "tooltip.galacticraft.creeper_egg";
+    }
+
     interface TreasureChest {
         String LOCKED = "ui.galacticraft.treasure_chest.locked";
     }

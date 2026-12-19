@@ -96,17 +96,7 @@ public class RocketPartRecipeBuilder {
             ImmutableList.Builder<RocketPartRecipeSlot> left = ImmutableList.builder();
             int[] widths = new int[this.center.size()];
             for (int i = 0; i < this.center.size(); i++) {
-                String s = this.center.get(i);
-                int x = 0;
-                for (char c : s.toCharArray()) {
-                    if (spacing.containsKey(c)) {
-                        x += spacing.get(c);
-                    } else {
-                        assert ingredients.containsKey(c);
-                        x += 18;
-                    }
-                }
-                widths[i] = x;
+                widths[i] = this.centerRowWidth(this.center.get(i));
             }
 
             int y = 0;
@@ -133,5 +123,18 @@ public class RocketPartRecipeBuilder {
         } else {
             throw new RuntimeException();
         }
+    }
+
+    private int centerRowWidth(String s) {
+        int x = 0;
+        for (char c : s.toCharArray()) {
+            if (spacing.containsKey(c)) {
+                x += spacing.get(c);
+            } else {
+                assert ingredients.containsKey(c);
+                x += 18;
+            }
+        }
+        return x;
     }
 }

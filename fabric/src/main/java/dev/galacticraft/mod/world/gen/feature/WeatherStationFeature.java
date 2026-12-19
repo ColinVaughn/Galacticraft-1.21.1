@@ -59,11 +59,8 @@ public class WeatherStationFeature extends Feature<NoneFeatureConfiguration> {
         var f = new JupiterWreckFeature.Frame(level, origin, random.nextBoolean() ? Direction.EAST : Direction.SOUTH);
         int deck = 3;
         int[][] stilts = {{-3, -3}, {-3, 3}, {3, -3}, {3, 3}, {7, 0}};
-        int[] ground = new int[stilts.length];
-        for (int i = 0; i < stilts.length; i++) {
-            ground[i] = groundBelow(f, stilts[i][0], stilts[i][1], deck - 1);
-            if (ground[i] == Integer.MIN_VALUE) return false;
-        }
+        int[] ground = stiltGrounds(f, stilts, deck);
+        if (ground == null) return false;
 
         BlockState hull = JupiterBlocks.AEROSTAT_HULL.defaultBlockState();
         BlockState grating = JupiterBlocks.AEROSTAT_GRATING.defaultBlockState();
@@ -77,6 +74,30 @@ public class WeatherStationFeature extends Feature<NoneFeatureConfiguration> {
                 for (int y = deck + 1; y <= deck + 6; y++) f.set(u, y, v, Blocks.AIR.defaultBlockState());
             }
         }
+        cabin(f, deck, hull, glass, random);
+        eaves(f, deck);
+        entranceStair(f, deck, ground[4], hull);
+
+        f.set(-1, deck + 1, 1, JupiterBlocks.SURVEY_BEACON.defaultBlockState());
+        f.chest(-1, deck + 1, -1, Direction.EAST, GCLootTables.JUPITER_WEATHER_STATION, random);
+        for (int y = deck + 5; y <= deck + 9; y++) f.set(0, y, 0, Blocks.IRON_BARS.defaultBlockState());
+        f.set(0, deck + 10, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
+        for (int y = deck + 5; y <= deck + 11; y++) f.set(2, y, 2, Blocks.CHAIN.defaultBlockState());
+        f.set(2, deck + 12, 2, JupiterBlocks.BUOYANCY_CELL.defaultBlockState());
+        return true;
+    }
+
+    /** Null when any stilt has nothing to stand on. */
+    private static int[] stiltGrounds(JupiterWreckFeature.Frame f, int[][] stilts, int deck) {
+        int[] ground = new int[stilts.length];
+        for (int i = 0; i < stilts.length; i++) {
+            ground[i] = groundBelow(f, stilts[i][0], stilts[i][1], deck - 1);
+            if (ground[i] == Integer.MIN_VALUE) return null;
+        }
+        return ground;
+    }
+
+    private static void cabin(JupiterWreckFeature.Frame f, int deck, BlockState hull, BlockState glass, RandomSource random) {
         for (int u = -2; u <= 2; u++) {
             for (int v = -2; v <= 2; v++) {
                 boolean wall = Math.abs(u) == 2 || Math.abs(v) == 2;
@@ -89,27 +110,25 @@ public class WeatherStationFeature extends Feature<NoneFeatureConfiguration> {
                 f.set(u, deck + 4, v, hull);
             }
         }
+    }
+
+    private static void eaves(JupiterWreckFeature.Frame f, int deck) {
         BlockState eave = JupiterBlocks.AEROSTAT_HULL_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
         for (int u = -3; u <= 3; u++) {
             for (int v = -3; v <= 3; v++) {
                 if (Math.abs(u) == 3 || Math.abs(v) == 3) f.set(u, deck + 4, v, eave);
             }
         }
+    }
+
+    private static void entranceStair(JupiterWreckFeature.Frame f, int deck, int ground, BlockState hull) {
         BlockState step = JupiterBlocks.AEROSTAT_HULL_STAIRS.defaultBlockState().setValue(StairBlock.FACING, f.turn(Direction.WEST));
         for (int i = 1; i <= deck; i++) {
             int u = 4 + i, y = deck - i + 1;
-            if (y <= ground[4]) break;
+            if (y <= ground) break;
             f.set(u, y, 0, step);
-            for (int below = y - 1; below > ground[4]; below--) f.set(u, below, 0, hull);
+            for (int below = y - 1; below > ground; below--) f.set(u, below, 0, hull);
         }
-
-        f.set(-1, deck + 1, 1, JupiterBlocks.SURVEY_BEACON.defaultBlockState());
-        f.chest(-1, deck + 1, -1, Direction.EAST, GCLootTables.JUPITER_WEATHER_STATION, random);
-        for (int y = deck + 5; y <= deck + 9; y++) f.set(0, y, 0, Blocks.IRON_BARS.defaultBlockState());
-        f.set(0, deck + 10, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
-        for (int y = deck + 5; y <= deck + 11; y++) f.set(2, y, 2, Blocks.CHAIN.defaultBlockState());
-        f.set(2, deck + 12, 2, JupiterBlocks.BUOYANCY_CELL.defaultBlockState());
-        return true;
     }
 
     /** The highest cloud below the deck at (u, v), within six blocks of the origin; {@code MIN_VALUE} when there is none. */

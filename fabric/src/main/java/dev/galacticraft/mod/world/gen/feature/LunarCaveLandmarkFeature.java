@@ -47,6 +47,7 @@ import net.minecraft.world.item.component.ItemLore;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Places rare abandoned survey installations on sufficiently broad lunar cave floors. */
 public class LunarCaveLandmarkFeature extends Feature<NoneFeatureConfiguration> {
@@ -61,14 +62,43 @@ public class LunarCaveLandmarkFeature extends Feature<NoneFeatureConfiguration> 
         BlockPos origin = context.origin();
         Direction forward = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         Direction right = forward.getClockWise();
-        BlockPos floor = null;
+        BlockPos floor = findLandmarkFloor(level, origin, forward, right, random);
+        if (floor == null) return false;
+        var routes = LunarCavePlacement.routes(level, floor);
+        Target target = findDiscovery(level, routes, floor);
+        if (target == null) {
+            target = seedSapphireDeposit(level, routes, floor);
+            if (target == null) return false;
+        }
+        BlockPos destination = target.pos();
+        String discovery = target.discovery();
+        ChestBlockEntity cache = buildInstallation(level, random, floor, forward, right);
+        // Recheck the actual installation: walls and equipment can change the walking route.
+        routes = LunarCavePlacement.routes(level, floor.relative(forward, -2), 1536);
+        if (!routes.containsKey(destination)) {
+            destination = rerouteToGround(level, routes, floor, forward);
+            discovery = "Exposed sapphire seam";
+        }
+        List<BlockPos> route = LunarCavePlacement.path(routes, destination);
+        LunarCavePlacement.markRoute(level, route, GCBlocks.LUNAR_SCATTERED_FRAGMENTS);
+        markExpeditionTrail(level, route, forward);
+        if (cache != null) cache.setItem(26, surveyNote(discovery, destination));
+        return true;
+    }
+
+    private record Target(BlockPos pos, String discovery) {
+    }
+
+    private static BlockPos findLandmarkFloor(WorldGenLevel level, BlockPos origin, Direction forward, Direction right, RandomSource random) {
         for (int attempt = 0; attempt < 8; attempt++) {
             BlockPos candidate = findCaveFloor(level, (origin.getX() & ~15) + 3 + random.nextInt(10),
                     (origin.getZ() & ~15) + 3 + random.nextInt(10), random);
-            if (candidate != null && hasRoom(level, candidate, forward, right)) { floor = candidate; break; }
+            if (candidate != null && hasRoom(level, candidate, forward, right)) return candidate;
         }
-        if (floor == null) return false;
-        var routes = LunarCavePlacement.routes(level, floor);
+        return null;
+    }
+
+    private static Target findDiscovery(WorldGenLevel level, Map<BlockPos, BlockPos> routes, BlockPos floor) {
         BlockPos destination = null;
         String discovery = "Exposed sapphire seam";
         double bestDistance = 0;
@@ -80,47 +110,55 @@ public class LunarCaveLandmarkFeature extends Feature<NoneFeatureConfiguration> 
                 destination = candidate; discovery = name; bestDistance = distance;
             }
         }
-        if (destination == null) {
-            for (BlockPos candidate : routes.keySet()) {
-                double distance = candidate.distSqr(floor);
-                if (distance > bestDistance && LunarCavePlacement.ground(level, candidate.below())) {
-                    destination = candidate; bestDistance = distance;
-                }
-            }
-            if (destination == null || bestDistance < 64) return false;
-            level.setBlock(destination.below(), GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-            for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockPos deposit = destination.relative(direction).below();
-                if (LunarCavePlacement.writable(level, deposit) && LunarCavePlacement.ground(level, deposit)) {
-                    level.setBlock(deposit, GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
+        return destination == null ? null : new Target(destination, discovery);
+    }
+
+    private static Target seedSapphireDeposit(WorldGenLevel level, Map<BlockPos, BlockPos> routes, BlockPos floor) {
+        BlockPos destination = null;
+        double bestDistance = 0;
+        for (BlockPos candidate : routes.keySet()) {
+            double distance = candidate.distSqr(floor);
+            if (distance > bestDistance && LunarCavePlacement.ground(level, candidate.below())) {
+                destination = candidate; bestDistance = distance;
             }
         }
+        if (destination == null || bestDistance < 64) return null;
+        level.setBlock(destination.below(), GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos deposit = destination.relative(direction).below();
+            if (LunarCavePlacement.writable(level, deposit) && LunarCavePlacement.ground(level, deposit)) {
+                level.setBlock(deposit, GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        return new Target(destination, "Exposed sapphire seam");
+    }
+
+    private static ChestBlockEntity buildInstallation(WorldGenLevel level, RandomSource random, BlockPos floor,
+                                                      Direction forward, Direction right) {
         float type = random.nextFloat();
-        ChestBlockEntity cache;
         if (type < 0.52F) {
-            cache = buildSurveyCache(level, random, floor, forward, right);
+            return buildSurveyCache(level, random, floor, forward, right);
         } else if (type < 0.82F) {
-            cache = buildSeismicStation(level, random, floor, forward, right);
+            return buildSeismicStation(level, random, floor, forward, right);
         } else {
-            cache = buildCollapsedDrill(level, random, floor, forward, right);
+            return buildCollapsedDrill(level, random, floor, forward, right);
         }
-        // Recheck the actual installation: walls and equipment can change the walking route.
-        routes = LunarCavePlacement.routes(level, floor.relative(forward, -2), 1536);
-        if (!routes.containsKey(destination)) {
-            BlockPos replacement = null;
-            double distance = -1;
-            for (BlockPos candidate : routes.keySet()) {
-                if (LunarCavePlacement.ground(level, candidate.below()) && candidate.distSqr(floor) > distance) {
-                    replacement = candidate; distance = candidate.distSqr(floor);
-                }
+    }
+
+    private static BlockPos rerouteToGround(WorldGenLevel level, Map<BlockPos, BlockPos> routes, BlockPos floor, Direction forward) {
+        BlockPos replacement = null;
+        double distance = -1;
+        for (BlockPos candidate : routes.keySet()) {
+            if (LunarCavePlacement.ground(level, candidate.below()) && candidate.distSqr(floor) > distance) {
+                replacement = candidate; distance = candidate.distSqr(floor);
             }
-            destination = replacement != null ? replacement : floor.relative(forward, -2);
-            discovery = "Exposed sapphire seam";
-            level.setBlock(destination.below(), GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        List<BlockPos> route = LunarCavePlacement.path(routes, destination);
-        LunarCavePlacement.markRoute(level, route, GCBlocks.LUNAR_SCATTERED_FRAGMENTS);
+        BlockPos destination = replacement != null ? replacement : floor.relative(forward, -2);
+        level.setBlock(destination.below(), GCBlocks.LUNAR_SAPPHIRE_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        return destination;
+    }
+
+    private static void markExpeditionTrail(WorldGenLevel level, List<BlockPos> route, Direction forward) {
         // A second, lit trail identifies the expedition's equipment rather than a natural deposit.
         for (int index = 4; index < route.size(); index += 7) {
             BlockPos edge = route.get(index).relative(forward.getClockWise());
@@ -134,8 +172,6 @@ public class LunarCaveLandmarkFeature extends Feature<NoneFeatureConfiguration> 
                 LunarCavePlacement.place(level, equipment, GCBlocks.ABANDONED_SURVEY_BEACON, forward);
             }
         }
-        if (cache != null) cache.setItem(26, surveyNote(discovery, destination));
-        return true;
     }
 
     static ItemStack surveyNote(String discovery, BlockPos destination) {

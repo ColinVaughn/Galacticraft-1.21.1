@@ -169,24 +169,30 @@ public class LevelRendererMixin implements SpaceflightTerrainAccess {
                 : Math.min(SpaceTravel.LANDING_TERRAIN_RADIUS, Math.max(1, viewArea.getViewDistance() - 1));
         long deadline = System.nanoTime() + 2_000_000L;
         for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
-            int cx = center.x + x, cz = center.z + z;
-            if (!level.getChunkSource().hasChunk(cx, cz)) { ready = false; continue; }
-            if (level.dimension().equals(GCDimensions.SOLAR_SYSTEM)) continue;
-            int bx = cx * 16 + 8, bz = cz * 16 + 8;
-            int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
-            if (height <= level.getMinBuildHeight()) continue;
-            var position = new BlockPos(bx, height - 1, bz);
-            var section = ((ViewAreaInvoker) viewArea).galacticraft$flightSection(position);
-            if (section == null || !section.hasAllNeighbors()
-                    || !level.getLightEngine().lightOnInSection(SectionPos.of(position))) { ready = false; continue; }
-            if (section.isDirty()) {
-                if (System.nanoTime() >= deadline) { ready = false; continue; }
-                section.rebuildSectionAsync(sectionRenderDispatcher, cache);
-                section.setNotDirty();
-                ready = false;
-            }
-            if (section.compiled.get() == SectionRenderDispatcher.CompiledSection.UNCOMPILED) ready = false;
+            if (!galacticraft$prepareFlightChunk(center.x + x, center.z + z, cache, deadline)) ready = false;
         }
+        return ready;
+    }
+
+    @Unique
+    private boolean galacticraft$prepareFlightChunk(int cx, int cz, RenderRegionCache cache, long deadline) {
+        if (!level.getChunkSource().hasChunk(cx, cz)) return false;
+        if (level.dimension().equals(GCDimensions.SOLAR_SYSTEM)) return true;
+        int bx = cx * 16 + 8, bz = cz * 16 + 8;
+        int height = level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+        if (height <= level.getMinBuildHeight()) return true;
+        var position = new BlockPos(bx, height - 1, bz);
+        var section = ((ViewAreaInvoker) viewArea).galacticraft$flightSection(position);
+        if (section == null || !section.hasAllNeighbors()
+                || !level.getLightEngine().lightOnInSection(SectionPos.of(position))) return false;
+        boolean ready = true;
+        if (section.isDirty()) {
+            if (System.nanoTime() >= deadline) return false;
+            section.rebuildSectionAsync(sectionRenderDispatcher, cache);
+            section.setNotDirty();
+            ready = false;
+        }
+        if (section.compiled.get() == SectionRenderDispatcher.CompiledSection.UNCOMPILED) ready = false;
         return ready;
     }
 

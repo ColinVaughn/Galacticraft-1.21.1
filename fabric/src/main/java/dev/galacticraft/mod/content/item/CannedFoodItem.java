@@ -85,7 +85,7 @@ public class CannedFoodItem extends Item {
         ItemStack stack = context.getItemInHand();
         Player player = context.getPlayer();
 
-        if (getNumberToBeConsumed(stack, player) > 0 && !player.isSecondaryUseActive()) {
+        if (player != null && getNumberToBeConsumed(stack, player) > 0 && !player.isSecondaryUseActive()) {
             // Don't place down the can if the player is able to eat from the can
             // and if the player is not holding down the shift key
             return InteractionResult.PASS;
@@ -156,29 +156,17 @@ public class CannedFoodItem extends Item {
     @Override
     public @NotNull ItemStack finishUsingItem(ItemStack itemStack, Level level, LivingEntity livingEntity) {
         if (!level.isClientSide) {
-            int consumingItems = getNumberToBeConsumed(itemStack, (Player) livingEntity);
+            // Any LivingEntity can finish using an item; the hunger math treats a non-player as fully hungry.
+            Player player = livingEntity instanceof Player p ? p : null;
+            int consumingItems = getNumberToBeConsumed(itemStack, player);
             // A can carries a zero-nutrition placeholder component; what it is actually worth comes
             // from its contents. This has to be derived here, on the server, because the component
             // override that reports it is client-side and never reaches the player's food data.
             // Must be read before anything below feeds the player, since it scales to their hunger.
-            FoodProperties eaten = getCanFoodProperties(itemStack, (Player) livingEntity);
+            FoodProperties eaten = getCanFoodProperties(itemStack, player);
             DataComponentMap components = itemStack.getComponents();
             List<ItemStack> stream = getContents(itemStack);
-            int toConsume = consumingItems;
-            for (ItemStack foodItemStack : stream) {
-                int itemCount = Math.min(foodItemStack.getCount(), toConsume);
-                Item foodItem = foodItemStack.getItem();
-                ItemStack foodItemCopy = foodItemStack.copy();
-                foodItemCopy.remove(DataComponents.FOOD);
-                for (int i = 0; i < itemCount; i++) {
-                    foodItem.finishUsingItem(foodItemCopy, level, livingEntity);
-                    if (livingEntity instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.awardStat(Stats.ITEM_USED.get(foodItem));
-                    }
-                }
-                toConsume -= itemCount;
-                if (toConsume == 0) break;
-            }
+            consumeCanContents(stream, consumingItems, level, livingEntity);
             if (eaten != null) {
                 // Applies the derived nutrition, saturation and effects, and consumes the can the
                 // same way Item#finishUsingItem would have.
@@ -196,24 +184,48 @@ public class CannedFoodItem extends Item {
                 removeOne(can);
             }
             if (itemStack.isEmpty()) {
-                if (getContents(can).isEmpty()) {
-                    can = EMPTY_CAN.getDefaultInstance();
-                }
-                return can;
+                return emptyCanIfNoContents(can);
             } else {
-                if (livingEntity instanceof Player player) {
-                    if (!player.getAbilities().instabuild) {
-                        if (getContents(can).isEmpty()) {
-                            can = EMPTY_CAN.getDefaultInstance();
-                        }
-                        if (!player.getInventory().add(can)) {
-                            player.drop(can, false);
-                        }
-                    }
-                }
+                returnCanToPlayer(can, livingEntity);
             }
         }
         return itemStack;
+    }
+
+    private static void consumeCanContents(List<ItemStack> contents, int consumingItems, Level level, LivingEntity livingEntity) {
+        int toConsume = consumingItems;
+        for (ItemStack foodItemStack : contents) {
+            int itemCount = Math.min(foodItemStack.getCount(), toConsume);
+            Item foodItem = foodItemStack.getItem();
+            ItemStack foodItemCopy = foodItemStack.copy();
+            foodItemCopy.remove(DataComponents.FOOD);
+            for (int i = 0; i < itemCount; i++) {
+                foodItem.finishUsingItem(foodItemCopy, level, livingEntity);
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.awardStat(Stats.ITEM_USED.get(foodItem));
+                }
+            }
+            toConsume -= itemCount;
+            if (toConsume == 0) break;
+        }
+    }
+
+    private static ItemStack emptyCanIfNoContents(ItemStack can) {
+        if (getContents(can).isEmpty()) {
+            return EMPTY_CAN.getDefaultInstance();
+        }
+        return can;
+    }
+
+    private static void returnCanToPlayer(ItemStack can, LivingEntity livingEntity) {
+        if (livingEntity instanceof Player player) {
+            if (!player.getAbilities().instabuild) {
+                ItemStack remaining = emptyCanIfNoContents(can);
+                if (!player.getInventory().add(remaining)) {
+                    player.drop(remaining, false);
+                }
+            }
+        }
     }
 
     public CannedFoodItem(Properties settings) {
@@ -500,31 +512,37 @@ public class CannedFoodItem extends Item {
                         builder.effect(entry.effect(), entry.probability());
                     }
                     if (canNutrition >= nutritionRequired) {
-                        if (alwaysEdible) builder.alwaysEdible();
-                        if (fastFood) builder.fast();
-                        return builder.nutrition(canNutrition).saturationModifier(canSaturation).build();
+                        return buildCanFood(builder, alwaysEdible, fastFood, canNutrition, canSaturation);
                     }
                 }
             }
             if (canNutrition != 0 || alwaysEdible) {
-                if (alwaysEdible) builder.alwaysEdible();
-                if (fastFood) builder.fast();
-                return builder.nutrition(canNutrition).saturationModifier(canSaturation).build();
+                return buildCanFood(builder, alwaysEdible, fastFood, canNutrition, canSaturation);
             }
         } else if (!contents.isEmpty()) {
-            ItemStack foodItem = contents.get(0);
-            FoodProperties foodProperties = foodItem.get(DataComponents.FOOD);
-            assert foodProperties != null;
-            if (player.canEat(foodProperties.canAlwaysEat())) {
-                FoodProperties.Builder builder = new FoodProperties.Builder();
-                builder.nutrition(foodProperties.nutrition());
-                builder.saturationModifier(foodProperties.saturation());
-                if (foodProperties.eatSeconds() == 0.8F) builder.fast();
-                for (FoodProperties.PossibleEffect entry : foodProperties.effects()) {
-                    builder.effect(entry.effect(), entry.probability());
-                }
-                return builder.alwaysEdible().build();
+            return singleItemCanFood(contents.get(0), player);
+        }
+        return null;
+    }
+
+    private static FoodProperties buildCanFood(FoodProperties.Builder builder, boolean alwaysEdible, boolean fastFood, int canNutrition, float canSaturation) {
+        if (alwaysEdible) builder.alwaysEdible();
+        if (fastFood) builder.fast();
+        return builder.nutrition(canNutrition).saturationModifier(canSaturation).build();
+    }
+
+    private static FoodProperties singleItemCanFood(ItemStack foodItem, Player player) {
+        FoodProperties foodProperties = foodItem.get(DataComponents.FOOD);
+        assert foodProperties != null;
+        if (player.canEat(foodProperties.canAlwaysEat())) {
+            FoodProperties.Builder builder = new FoodProperties.Builder();
+            builder.nutrition(foodProperties.nutrition());
+            builder.saturationModifier(foodProperties.saturation());
+            if (foodProperties.eatSeconds() == 0.8F) builder.fast();
+            for (FoodProperties.PossibleEffect entry : foodProperties.effects()) {
+                builder.effect(entry.effect(), entry.probability());
             }
+            return builder.alwaysEdible().build();
         }
         return null;
     }

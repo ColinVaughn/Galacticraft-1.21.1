@@ -165,37 +165,44 @@ public abstract class EntityMixin implements EntityAccessor {
 
         if ((customFluids & GALACTICRAFT_IN_SULFURIC_ACID) != 0) {
             // The entity enters an acid fluid, this entity needs to take damage
-            if (!invulnerable && !this.getType().is(GCEntityTypeTags.IMMUNE_TO_ACID)) {
-                boolean damage = this.timeInAcid >= 30;
-                boolean playSound = true;
-                if (damage && ((Object) this instanceof Projectile || this.getType().is(GCEntityTypeTags.SENSITIVE_TO_ACID))) {
-                    this.discard();
-                    return;
-                }
-
-                if ((Object) this instanceof ItemEntity itemEntity) {
-                    ItemStack itemStack = itemEntity.getItem();
-                    if (itemStack.is(GCItemTags.ACID_RESISTANT)) {
-                        damage = false;
-                        playSound = false;
-                    } else if (damage) {
-                        damage = !GCEventHandlers.sulfuricAcidTransformItem(itemEntity, itemStack);
-                    }
-                } else {
-                    damage = true;
-                }
-
-                if (damage) {
-                    this.hurt(this.damageSources().source(GCDamageTypes.SULFURIC_ACID), 2.0F);
-                }
-                if (playSound && this.timeInAcid % 5 == 0) {
-                    this.sulfuricAcidEffects();
-                }
+            if (!invulnerable && !this.getType().is(GCEntityTypeTags.IMMUNE_TO_ACID) && this.galacticraft$applySulfuricAcid()) {
+                return;
             }
             ++this.timeInAcid;
         } else {
             this.timeInAcid = 0;
         }
+    }
+
+    /** Returns true if the entity was discarded. */
+    @Unique
+    private boolean galacticraft$applySulfuricAcid() {
+        boolean damage = this.timeInAcid >= 30;
+        boolean playSound = true;
+        if (damage && ((Object) this instanceof Projectile || this.getType().is(GCEntityTypeTags.SENSITIVE_TO_ACID))) {
+            this.discard();
+            return true;
+        }
+
+        if ((Object) this instanceof ItemEntity itemEntity) {
+            ItemStack itemStack = itemEntity.getItem();
+            if (itemStack.is(GCItemTags.ACID_RESISTANT)) {
+                damage = false;
+                playSound = false;
+            } else if (damage) {
+                damage = !GCEventHandlers.sulfuricAcidTransformItem(itemEntity, itemStack);
+            }
+        } else {
+            damage = true;
+        }
+
+        if (damage) {
+            this.hurt(this.damageSources().source(GCDamageTypes.SULFURIC_ACID), 2.0F);
+        }
+        if (playSound && this.timeInAcid % 5 == 0) {
+            this.sulfuricAcidEffects();
+        }
+        return false;
     }
 
     @Unique

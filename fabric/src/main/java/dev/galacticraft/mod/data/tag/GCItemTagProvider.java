@@ -104,6 +104,7 @@ public class GCItemTagProvider extends FabricTagProvider.ItemTagProvider {
         this.tag(ItemTags.PICKAXES)
                 .add(GCItems.HEAVY_DUTY_PICKAXE)
                 .add(GCItems.DESH_PICKAXE)
+                .add(GCItems.STICKY_DESH_PICKAXE)
                 .add(GCItems.TITANIUM_PICKAXE);
         this.tag(ItemTags.SHOVELS)
                 .add(GCItems.HEAVY_DUTY_SHOVEL)
@@ -116,6 +117,7 @@ public class GCItemTagProvider extends FabricTagProvider.ItemTagProvider {
         this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES)
                 .add(GCItems.HEAVY_DUTY_PICKAXE)
                 .add(GCItems.DESH_PICKAXE)
+                .add(GCItems.STICKY_DESH_PICKAXE)
                 .add(GCItems.TITANIUM_PICKAXE);
         this.tag(ItemTags.HEAD_ARMOR)
                 .add(GCItems.HEAVY_DUTY_HELMET)

@@ -49,6 +49,8 @@ public class GCConfiguredFeature {
     public static final ResourceKey<ConfiguredFeature<?, ?>> OIL_LAKE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Constant.id("oil_lake"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> SULFURIC_ACID_LAKE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Constant.id("sulfuric_acid_lake"));
     public static final ResourceKey<ConfiguredFeature<?, ?>> VENUS_VAPOR_SPOUT = ResourceKey.create(Registries.CONFIGURED_FEATURE, Constant.id("venus_vapor_spout"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MARS_SLIMELING_EGG = ResourceKey.create(Registries.CONFIGURED_FEATURE, Constant.id("mars_slimeling_egg"));
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MARS_SLUDGE_POOL = ResourceKey.create(Registries.CONFIGURED_FEATURE, Constant.id("mars_sludge_pool"));
 
     // Mars surface decoration
     public static final ResourceKey<ConfiguredFeature<?, ?>> MARS_BOULDER = key("mars_boulder");
@@ -104,6 +106,9 @@ public class GCConfiguredFeature {
         context.register(SULFURIC_ACID_LAKE, new ConfiguredFeature<>(Feature.LAKE,
                 new LakeFeature.Configuration(BlockStateProvider.simple(GCBlocks.SULFURIC_ACID), BlockStateProvider.simple(GCBlocks.HARD_VENUS_ROCK))));
         context.register(VENUS_VAPOR_SPOUT, new ConfiguredFeature<>(GCFeatures.VAPOR_SPOUT, NoneFeatureConfiguration.INSTANCE));
+        context.register(MARS_SLIMELING_EGG, new ConfiguredFeature<>(GCFeatures.SLIMELING_EGG, NoneFeatureConfiguration.INSTANCE));
+        context.register(MARS_SLUDGE_POOL, new ConfiguredFeature<>(Feature.LAKE,
+                new LakeFeature.Configuration(BlockStateProvider.simple(GCBlocks.BACTERIAL_SLUDGE), BlockStateProvider.simple(GCBlocks.MARS_STONE))));
 
         // Mars
         context.register(MARS_BOULDER, new ConfiguredFeature<>(GCFeatures.MARS_BOULDER,

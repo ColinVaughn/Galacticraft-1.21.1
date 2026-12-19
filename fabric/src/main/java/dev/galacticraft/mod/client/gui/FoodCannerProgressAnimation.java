@@ -71,14 +71,7 @@ public class FoodCannerProgressAnimation {
         }
 
         if (showRow[0]) {
-            if (progress >= START_ROW_1 && progress < START_ROW_2 - 1) {
-                draw(x + 29, y, 209, 73, Math.max(TRANSFER_INPUT - progress, -11), 3, matrices);
-                if (progress > START_ROW_1 + 10) {
-                    draw(x + 18, y + 2, 224, 21, 3, progress - START_ROW_1 - 10, matrices);
-                }
-            } else if (progress >= START_ROW_2 - 1) {
-                draw(x + 18, y, 224, 19, 11, 19, matrices);
-            }
+            drawFirstRow(x, y, progress, matrices);
         }
 
         if (showRow[1] && progress >= START_ROW_2) {
@@ -100,18 +93,33 @@ public class FoodCannerProgressAnimation {
         }
 
         if (showRow[3]) {
-            if (progress >= START_ROW_4 && progress < START_ROW_3 - 1) {
-                draw(x + 29, y + 54, 209, 73, Math.max((START_ROW_4 - 1) - progress, -11), 3, matrices);
-                if (progress > START_ROW_4 + 10) {
-                    draw(x + 18, y + 55, 240, 74, 3, START_ROW_4 + 10 - progress, matrices);
-                }
-            } else if (progress >= START_ROW_3 - 1) {
-                draw(x + 18, y + 38, 240, 57, 11, 19, matrices);
-            }
+            drawFourthRow(x, y, progress, matrices);
         }
 
         if (progress >= FINAL_PROGRESS) {
             draw(x + 18, y + 27, 198, 46, Math.max((FINAL_PROGRESS - 1) - progress, -7), 3, matrices);
+        }
+    }
+
+    private static void drawFirstRow(int x, int y, int progress, PoseStack matrices) {
+        if (progress < START_ROW_2 - 1) {
+            draw(x + 29, y, 209, 73, Math.max(TRANSFER_INPUT - progress, -11), 3, matrices);
+            if (progress > START_ROW_1 + 10) {
+                draw(x + 18, y + 2, 224, 21, 3, progress - START_ROW_1 - 10, matrices);
+            }
+        } else if (progress >= START_ROW_2 - 1) {
+            draw(x + 18, y, 224, 19, 11, 19, matrices);
+        }
+    }
+
+    private static void drawFourthRow(int x, int y, int progress, PoseStack matrices) {
+        if (progress >= START_ROW_4 && progress < START_ROW_3 - 1) {
+            draw(x + 29, y + 54, 209, 73, Math.max((START_ROW_4 - 1) - progress, -11), 3, matrices);
+            if (progress > START_ROW_4 + 10) {
+                draw(x + 18, y + 55, 240, 74, 3, START_ROW_4 + 10 - progress, matrices);
+            }
+        } else if (progress >= START_ROW_3 - 1) {
+            draw(x + 18, y + 38, 240, 57, 11, 19, matrices);
         }
     }
 

@@ -54,6 +54,8 @@ public class MarsBiomes {
         BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(featureGetter, carverGetter);
         addDefaultMarsOres(generation);
         generation.addCarver(GenerationStep.Carving.AIR, GCConfiguredCarvers.MARS_CAVE_CARVER);
+        generation.addFeature(GenerationStep.Decoration.LAKES, GCPlacedFeatures.MARS_SLUDGE_POOL);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, GCPlacedFeatures.MARS_SLIMELING_EGG);
         return generation;
     }
 

@@ -557,12 +557,9 @@ public class BlockVec3 implements Cloneable {
     }
 
     public static BlockVec3 readFromNBT(CompoundTag par1NBTTagCompound, String prefix) {
-        Integer readX = par1NBTTagCompound.getInt(prefix + "_x");
-        if (readX == null) return null;
-        Integer readY = par1NBTTagCompound.getInt(prefix + "_y");
-        if (readY == null) return null;
-        Integer readZ = par1NBTTagCompound.getInt(prefix + "_z");
-        if (readZ == null) return null;
+        int readX = par1NBTTagCompound.getInt(prefix + "_x");
+        int readY = par1NBTTagCompound.getInt(prefix + "_y");
+        int readZ = par1NBTTagCompound.getInt(prefix + "_z");
         return new BlockVec3(readX, readY, readZ);
     }
 

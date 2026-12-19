@@ -21,6 +21,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryUtil;
 
@@ -151,23 +152,26 @@ public final class JupiterCloudRenderer {
             MemoryUtil.memSet(upload, 0);
             for (int s = 0; s < sections.length; s++) {
                 if (!sections[s]) continue;
-                var section = chunk.getSection(chunk.getSectionIndex(MIN_Y + s * 16));
-                for (int y = 0; y < 16; y++) {
-                    for (int x = 0; x < 16; x++) {
-                        var state = section.getBlockState(x, y, z);
-                        if (isCloud(state)) {
-                            int localY = s * 16 + y;
-                            upload.put(localY * 16 + x, (byte) (state.is(GCBlocks.AMMONIA_FROST) ? 255 : 191));
-                            chunkMin[slot] = Math.min(chunkMin[slot], MIN_Y + localY);
-                            chunkMax[slot] = Math.max(chunkMax[slot], MIN_Y + localY + 1);
-                        }
-                    }
-                }
+                uploadSection(slot, chunk.getSection(chunk.getSectionIndex(MIN_Y + s * 16)), s, z);
             }
             upload.position(0).limit(upload.capacity());
             int globalZ = worldZ[slot] * 16 + z;
             glTexSubImage2D(GL_TEXTURE_2D, 0, atlasX(worldX[slot] * 16, globalZ), atlasY(MIN_Y, globalZ),
                     16, HEIGHT, GL_RED, GL_UNSIGNED_BYTE, upload);
+        }
+    }
+
+    private static void uploadSection(int slot, LevelChunkSection section, int s, int z) {
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                var state = section.getBlockState(x, y, z);
+                if (isCloud(state)) {
+                    int localY = s * 16 + y;
+                    upload.put(localY * 16 + x, (byte) (state.is(GCBlocks.AMMONIA_FROST) ? 255 : 191));
+                    chunkMin[slot] = Math.min(chunkMin[slot], MIN_Y + localY);
+                    chunkMax[slot] = Math.max(chunkMax[slot], MIN_Y + localY + 1);
+                }
+            }
         }
     }
 

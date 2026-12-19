@@ -335,49 +335,29 @@ public class CelestialSelectionScreen extends CelestialScreen {
         }
 
         if (!this.mapMode) {
-            if (x >= RHS - CREATE_SS_PANEL_WIDTH - 2 && x < RHS - 2 && y > createSpaceStationButtonY && y < createSpaceStationButtonY + CREATE_SS_PANEL_BUTTON_HEIGHT) {
-                if (this.selectedBody != null && this.selectedBody.type() instanceof Orbitable orbitable/* && this.selectedBody.getWorld() != null*/) {
-                    SatelliteRecipe recipe = orbitable.satelliteRecipe(this.selectedBody.config());
-                    if (recipe != null && this.canCreateSpaceStation(this.selectedBody)) {
-                        assert this.minecraft != null;
-                        assert this.minecraft.player != null;
-                        if (this.minecraft.player.hasInfiniteMaterials() || recipe.test(this.minecraft.player.getInventory())) {
-                            SatelliteCreationPayload payload = new SatelliteCreationPayload(this.selectedBody.getKey(this.celestialBodies));
-                            NetworkManager.sendToServer(payload);
-                            //Zoom in on planet to show the new SpaceStation if not already zoomed
-                            if (!this.isZoomed()) {
-                                this.selectionState = EnumSelection.ZOOMED;
-                                this.preSelectZoom = this.zoom;
-                                this.preSelectPosition = this.position;
-                                this.ticksSinceSelectionF = 0;
-                                this.doneZooming = false;
-                            }
-                            return true;
-                        }
-
-                        clickHandled = true;
-                    }
+            SatelliteRecipe recipe = this.clickedSpaceStationRecipe(x, y);
+            if (recipe != null) {
+                if (this.tryCreateSpaceStation(recipe)) {
+                    return true;
                 }
+
+                clickHandled = true;
             }
         }
 
         boolean a = x > RHS - 88 && x < RHS && y > LHS && y < LHS + 13;
-        if (this.mapMode) {
-            if (a) {
-                assert this.minecraft != null;
-                this.minecraft.setScreen(null);
-                clickHandled = true;
-            }
+        if (this.mapMode && a) {
+            assert this.minecraft != null;
+            this.minecraft.setScreen(null);
+            clickHandled = true;
         }
 
-        if (this.selectedBody != null && !this.mapMode) {
-            if (a) {
-                assert this.minecraft != null;
-                if ((!this.isSatellite(this.selectedBody) || ((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).canAccess(this.minecraft.player))) {
-                    this.teleportToSelectedBody();
-                }
-                clickHandled = true;
+        if (this.selectedBody != null && !this.mapMode && a) {
+            assert this.minecraft != null;
+            if ((!this.isSatellite(this.selectedBody) || ((Satellite) this.selectedBody.type()).ownershipData(this.selectedBody.config()).canAccess(this.minecraft.player))) {
+                this.teleportToSelectedBody();
             }
+            clickHandled = true;
         }
 
         if (this.isSatellite(this.selectedBody)) {
@@ -395,79 +375,127 @@ public class CelestialSelectionScreen extends CelestialScreen {
         return super.mouseClicked(x, y, button);
     }
 
+    private SatelliteRecipe clickedSpaceStationRecipe(double x, double y) {
+        if (x >= RHS - CREATE_SS_PANEL_WIDTH - 2 && x < RHS - 2 && y > createSpaceStationButtonY && y < createSpaceStationButtonY + CREATE_SS_PANEL_BUTTON_HEIGHT) {
+            if (this.selectedBody != null && this.selectedBody.type() instanceof Orbitable orbitable/* && this.selectedBody.getWorld() != null*/) {
+                SatelliteRecipe recipe = orbitable.satelliteRecipe(this.selectedBody.config());
+                if (recipe != null && this.canCreateSpaceStation(this.selectedBody)) {
+                    return recipe;
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean tryCreateSpaceStation(SatelliteRecipe recipe) {
+        assert this.minecraft != null;
+        assert this.minecraft.player != null;
+        if (this.minecraft.player.hasInfiniteMaterials() || recipe.test(this.minecraft.player.getInventory())) {
+            SatelliteCreationPayload payload = new SatelliteCreationPayload(this.selectedBody.getKey(this.celestialBodies));
+            NetworkManager.sendToServer(payload);
+            //Zoom in on planet to show the new SpaceStation if not already zoomed
+            if (!this.isZoomed()) {
+                this.selectionState = EnumSelection.ZOOMED;
+                this.preSelectZoom = this.zoom;
+                this.preSelectPosition = this.position;
+                this.ticksSinceSelectionF = 0;
+                this.doneZooming = false;
+            }
+            return true;
+        }
+        return false;
+    }
+
     private boolean handleSatelliteClick(double x, double y) {
-        boolean clickHandled = false;
         if (this.renamingSpaceStation) {
-            if (x >= width / 2f - 90 && x <= width / 2f + 90 && y >= this.height / 2f - 38 && y <= this.height / 2f + 38) {
-                // Apply
-                if (x >= width / 2f - 90 + 17 && x <= width / 2f - 90 + 17 + 72 && y >= this.height / 2f - 38 + 59 && y <= this.height / 2f - 38 + 59 + 12) {
-                    assert this.minecraft != null;
-                    assert this.minecraft.player != null;
-                    CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
-                    selectedSatellite.type().setCustomName(this.renamingString, selectedSatellite.config());
-                    NetworkManager.sendToServer(new SatelliteUpdatePayload(selectedSatellite.config().getId(), this.renamingString));
-                    this.renamingSpaceStation = false;
-                }
-                // Cancel
-                if (x >= width / 2f && x <= width / 2f + 72 && y >= this.height / 2f - 38 + 59 && y <= this.height / 2f - 38 + 59 + 12) {
-                    this.renamingSpaceStation = false;
-                }
-                clickHandled = true;
+            return this.handleRenameDialogClick(x, y);
+        }
+        return this.handleStationPanelClick(x, y);
+    }
+
+    private boolean handleRenameDialogClick(double x, double y) {
+        boolean clickHandled = false;
+        if (x >= width / 2f - 90 && x <= width / 2f + 90 && y >= this.height / 2f - 38 && y <= this.height / 2f + 38) {
+            // Apply
+            if (x >= width / 2f - 90 + 17 && x <= width / 2f - 90 + 17 + 72 && y >= this.height / 2f - 38 + 59 && y <= this.height / 2f - 38 + 59 + 12) {
+                assert this.minecraft != null;
+                assert this.minecraft.player != null;
+                CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
+                selectedSatellite.type().setCustomName(this.renamingString, selectedSatellite.config());
+                NetworkManager.sendToServer(new SatelliteUpdatePayload(selectedSatellite.config().getId(), this.renamingString));
+                this.renamingSpaceStation = false;
             }
-        } else {
-            CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
-            if (x >= width / 2f - 47 && x <= width / 2f - 47 + 94 && y >= LHS && y <= LHS + 11) {
-                if (this.ownsSelectedStation()) {
-                    this.renamingSpaceStation = true;
-                    this.renamingString = selectedSatellite.type().getCustomName(selectedSatellite.config());
-                }
-                // Unhandled, the click would fall through and deselect the station.
-                clickHandled = true;
+            // Cancel
+            if (x >= width / 2f && x <= width / 2f + 72 && y >= this.height / 2f - 38 + 59 && y <= this.height / 2f - 38 + 59 + 12) {
+                this.renamingSpaceStation = false;
             }
+            clickHandled = true;
+        }
+        return clickHandled;
+    }
 
-            List<CelestialBody<SatelliteConfig, SatelliteType>> visibleSatellites = this.getVisibleSatellitesForCelestialBody(selectedSatellite.parentValue(this.celestialBodies));
-            int stationListSize = visibleSatellites.size();
-            int max = Math.min((this.height / 2) / 14, stationListSize);
-
-            int xPos = RHS - 85;
-            int yPos = LHS + 45;
-
-            // Up button
-            if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4) {
-                if (this.spaceStationListOffset > 0) {
-                    this.spaceStationListOffset--;
-                }
-                clickHandled = true;
+    private boolean handleStationPanelClick(double x, double y) {
+        boolean clickHandled = false;
+        CelestialBody<SatelliteConfig, SatelliteType> selectedSatellite = (CelestialBody<SatelliteConfig, SatelliteType>) this.selectedBody;
+        if (x >= width / 2f - 47 && x <= width / 2f - 47 + 94 && y >= LHS && y <= LHS + 11) {
+            if (this.ownsSelectedStation()) {
+                this.renamingSpaceStation = true;
+                this.renamingString = selectedSatellite.type().getCustomName(selectedSatellite.config());
             }
+            // Unhandled, the click would fall through and deselect the station.
+            clickHandled = true;
+        }
 
-            // Down button
-            yPos = LHS + 49 + max * 14;
-            if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4) {
-                if (max + this.spaceStationListOffset < stationListSize) {
-                    this.spaceStationListOffset++;
-                }
-                clickHandled = true;
+        List<CelestialBody<SatelliteConfig, SatelliteType>> visibleSatellites = this.getVisibleSatellitesForCelestialBody(selectedSatellite.parentValue(this.celestialBodies));
+        int stationListSize = visibleSatellites.size();
+        int max = Math.min((this.height / 2) / 14, stationListSize);
+
+        int xPos = RHS - 85;
+        int yPos = LHS + 45;
+
+        // Up button
+        if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4) {
+            if (this.spaceStationListOffset > 0) {
+                this.spaceStationListOffset--;
             }
+            clickHandled = true;
+        }
 
-            int i = 0;
-            int j = 0;
-            for (CelestialBody<SatelliteConfig, SatelliteType> satellite : visibleSatellites) {
-                if (i >= max) break;
-
-                if (j >= this.spaceStationListOffset) {
-                    int xOffset = satellite.type().ownershipData(satellite.config()).username().equalsIgnoreCase(this.selectedStationOwner) ? -5 : 0;
-                    xPos = RHS - 95 + xOffset;
-                    yPos = LHS + 50 + i * 14;
-
-                    if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12) {
-                        this.selectedBody = satellite;
-                        this.selectedStationOwner = satellite.type().ownershipData(satellite.config()).username();
-                        clickHandled = true;
-                    }
-                    i++;
-                }
-                j++;
+        // Down button
+        yPos = LHS + 49 + max * 14;
+        if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4) {
+            if (max + this.spaceStationListOffset < stationListSize) {
+                this.spaceStationListOffset++;
             }
+            clickHandled = true;
+        }
+
+        if (this.handleStationListRowClick(x, y, visibleSatellites, max)) {
+            clickHandled = true;
+        }
+        return clickHandled;
+    }
+
+    private boolean handleStationListRowClick(double x, double y, List<CelestialBody<SatelliteConfig, SatelliteType>> visibleSatellites, int max) {
+        boolean clickHandled = false;
+        int i = 0;
+        int j = 0;
+        for (CelestialBody<SatelliteConfig, SatelliteType> satellite : visibleSatellites) {
+            if (i >= max) break;
+
+            if (j >= this.spaceStationListOffset) {
+                int xOffset = satellite.type().ownershipData(satellite.config()).username().equalsIgnoreCase(this.selectedStationOwner) ? -5 : 0;
+                int xPos = RHS - 95 + xOffset;
+                int yPos = LHS + 50 + i * 14;
+
+                if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12) {
+                    this.selectedBody = satellite;
+                    this.selectedStationOwner = satellite.type().ownershipData(satellite.config()).username();
+                    clickHandled = true;
+                }
+                i++;
+            }
+            j++;
         }
         return clickHandled;
     }
@@ -961,21 +989,7 @@ public class CelestialSelectionScreen extends CelestialScreen {
 
             texture.blit(RHS - 79, y - CREATE_SS_PANEL_CAP_HEIGHT - 1, CREATE_SS_PANEL_CAP_WIDTH, CREATE_SS_PANEL_CAP_HEIGHT, CREATE_SS_PANEL_CAP_U, CREATE_SS_PANEL_CAP_V, CREATE_SS_PANEL_CAP_WIDTH, CREATE_SS_PANEL_CAP_HEIGHT, BLUE);
 
-            texture.blit(x, y, CREATE_SS_PANEL_WIDTH, 4, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V, CREATE_SS_PANEL_WIDTH, 4, BLUE);
-
-            int backgroundY = y + 4;
-            for (int i = 0; i < canCreateLength; i++) {
-                texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, this.font.lineHeight, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, this.font.lineHeight, BLUE);
-                backgroundY += this.font.lineHeight;
-            }
-
-            for (int i = 1; i < rows; i++) {
-                texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, rowHeight, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, rowHeight, BLUE);
-                backgroundY += rowHeight;
-            }
-
-            texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, CREATE_SS_PANEL_HEIGHT - 4, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, CREATE_SS_PANEL_HEIGHT - 4, BLUE);
-            backgroundY += CREATE_SS_PANEL_HEIGHT - 4;
+            int backgroundY = this.drawCreationPanelBackground(texture, x, y, canCreateLength, rows, rowHeight);
 
             if (recipe != null) {
                 int color = validInputMaterials ? GREEN1 : RED;
@@ -1030,6 +1044,26 @@ public class CelestialSelectionScreen extends CelestialScreen {
         }
     }
 
+    // Returns the y where the create button goes.
+    private int drawCreationPanelBackground(Graphics.TextureColor texture, int x, int y, int canCreateLength, int rows, int rowHeight) {
+        texture.blit(x, y, CREATE_SS_PANEL_WIDTH, 4, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V, CREATE_SS_PANEL_WIDTH, 4, BLUE);
+
+        int backgroundY = y + 4;
+        for (int i = 0; i < canCreateLength; i++) {
+            texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, this.font.lineHeight, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, this.font.lineHeight, BLUE);
+            backgroundY += this.font.lineHeight;
+        }
+
+        for (int i = 1; i < rows; i++) {
+            texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, rowHeight, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, rowHeight, BLUE);
+            backgroundY += rowHeight;
+        }
+
+        texture.blit(x, backgroundY, CREATE_SS_PANEL_WIDTH, CREATE_SS_PANEL_HEIGHT - 4, CREATE_SS_PANEL_U, CREATE_SS_PANEL_V + 4, CREATE_SS_PANEL_WIDTH, CREATE_SS_PANEL_HEIGHT - 4, BLUE);
+        backgroundY += CREATE_SS_PANEL_HEIGHT - 4;
+        return backgroundY;
+    }
+
     private List<CelestialBody<SatelliteConfig, SatelliteType>> getVisibleSatellitesForCelestialBody(CelestialBody<?, ?> selectedBody) {
         if (selectedBody == null || selectedBody.type() instanceof Satellite) return Collections.emptyList();
         List<CelestialBody<SatelliteConfig, SatelliteType>> list = new LinkedList<>();
@@ -1070,22 +1104,27 @@ public class CelestialSelectionScreen extends CelestialScreen {
 
             yOffset += 14;
             if (recursive && child.equals(this.selectedBody)) {
-                List<CelestialBody<?, ?>> grandchildren = this.getChildren(child);
-                if (!grandchildren.isEmpty()) {
-                    if (this.animateGrandchildren == 14 * grandchildren.size()) {
-                        yOffset += this.drawChildButtons(texture, grandchildren, 10, yOffset, false);
-                    } else {
-                        if (this.animateGrandchildren >= 14) {
-                            List<CelestialBody<?, ?>> partial = new LinkedList<>();
-                            for (int j = 0; j < this.animateGrandchildren / 14; j++) {
-                                partial.add(grandchildren.get(j));
-                            }
-                            this.drawChildButtons(texture, partial, 10, yOffset, false);
-                        }
-                        yOffset += this.animateGrandchildren;
-                        this.animateGrandchildren += 2;
+                yOffset = this.drawGrandchildButtons(texture, child, yOffset);
+            }
+        }
+        return yOffset;
+    }
+
+    private int drawGrandchildButtons(Graphics.TextureColor texture, CelestialBody<?, ?> child, int yOffset) {
+        List<CelestialBody<?, ?>> grandchildren = this.getChildren(child);
+        if (!grandchildren.isEmpty()) {
+            if (this.animateGrandchildren == 14 * grandchildren.size()) {
+                yOffset += this.drawChildButtons(texture, grandchildren, 10, yOffset, false);
+            } else {
+                if (this.animateGrandchildren >= 14) {
+                    List<CelestialBody<?, ?>> partial = new LinkedList<>();
+                    for (int j = 0; j < this.animateGrandchildren / 14; j++) {
+                        partial.add(grandchildren.get(j));
                     }
+                    this.drawChildButtons(texture, partial, 10, yOffset, false);
                 }
+                yOffset += this.animateGrandchildren;
+                this.animateGrandchildren += 2;
             }
         }
         return yOffset;

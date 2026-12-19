@@ -111,32 +111,40 @@ public class VenusDimensionEffects extends GalacticDimensionEffects {
                             break;
                         }
 
-                        double xOffset = random.nextDouble();
-                        double zOffset = random.nextDouble();
-                        BlockState blockState = level.getBlockState(below);
-                        FluidState fluidState = level.getFluidState(below);
-                        VoxelShape shape = blockState.getCollisionShape(level, below);
-                        double baseYOff = shape.max(Direction.Axis.Y, xOffset, zOffset);
-                        double fluidHeight = fluidState.getHeight(level, below);
-                        double yOffset = Math.max(baseYOff, fluidHeight);
-                        SimpleParticleType simpleParticleType = fluidState.is(FluidTags.LAVA) || blockState.is(Blocks.MAGMA_BLOCK) || CampfireBlock.isLitCampfire(blockState)
-                                ? ParticleTypes.SMOKE
-                                : GCParticleTypes.SPLASH_VENUS;
-                        this.minecraft.level.addParticle(simpleParticleType, (double) below.getX() + xOffset, (double) below.getY() + yOffset, (double) below.getZ() + zOffset, 0.0, 0.0, 0.0);
+                        spawnSplash(level, below, random);
                     }
                 }
             }
 
-            if (getSoundInterval(rainLevel) > 0) {
-                if (below != null && random.nextInt(getSoundInterval(rainLevel)) < this.rainSoundTime++) {
-                    playWeatherSounds(level, below, cameraPos, random);
-                }
-            } else if (below != null && 0 < rainSoundTime++) {
-                playWeatherSounds(level, below, cameraPos, random);
-            }
+            tickRainSound(level, below, cameraPos, random, rainLevel);
         }
 
         return true;
+    }
+
+    private void spawnSplash(ClientLevel level, BlockPos below, RandomSource random) {
+        double xOffset = random.nextDouble();
+        double zOffset = random.nextDouble();
+        BlockState blockState = level.getBlockState(below);
+        FluidState fluidState = level.getFluidState(below);
+        VoxelShape shape = blockState.getCollisionShape(level, below);
+        double baseYOff = shape.max(Direction.Axis.Y, xOffset, zOffset);
+        double fluidHeight = fluidState.getHeight(level, below);
+        double yOffset = Math.max(baseYOff, fluidHeight);
+        SimpleParticleType simpleParticleType = fluidState.is(FluidTags.LAVA) || blockState.is(Blocks.MAGMA_BLOCK) || CampfireBlock.isLitCampfire(blockState)
+                ? ParticleTypes.SMOKE
+                : GCParticleTypes.SPLASH_VENUS;
+        this.minecraft.level.addParticle(simpleParticleType, (double) below.getX() + xOffset, (double) below.getY() + yOffset, (double) below.getZ() + zOffset, 0.0, 0.0, 0.0);
+    }
+
+    private void tickRainSound(ClientLevel level, BlockPos below, BlockPos cameraPos, RandomSource random, float rainLevel) {
+        if (getSoundInterval(rainLevel) > 0) {
+            if (below != null && random.nextInt(getSoundInterval(rainLevel)) < this.rainSoundTime++) {
+                playWeatherSounds(level, below, cameraPos, random);
+            }
+        } else if (below != null && 0 < rainSoundTime++) {
+            playWeatherSounds(level, below, cameraPos, random);
+        }
     }
 
     public void playWeatherSounds(ClientLevel level, BlockPos below, BlockPos cameraPos, RandomSource random) {

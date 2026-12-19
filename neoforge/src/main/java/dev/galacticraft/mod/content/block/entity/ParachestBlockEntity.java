@@ -34,7 +34,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +52,7 @@ public class ParachestBlockEntity extends RandomizableContainerBlockEntity
             ParachestBlockEntity.this.setChanged();
         }
     };
-    private NonNullList<ItemStack> inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+    private NonNullList<ItemStack> inventory = ParachestSize.emptyInventory();
 
     public ParachestBlockEntity(BlockPos pos, BlockState state) {
         super(GCBlockEntityTypes.PARACHEST, pos, state);
@@ -62,15 +61,14 @@ public class ParachestBlockEntity extends RandomizableContainerBlockEntity
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup);
-        inventory = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, inventory, lookup);
+        inventory = ParachestSize.load(tag, lookup);
         tank.readFromNBT(lookup, tag);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag, lookup);
-        ContainerHelper.saveAllItems(tag, inventory, lookup);
+        ParachestSize.save(tag, inventory, lookup);
         tank.writeToNBT(lookup, tag);
     }
 

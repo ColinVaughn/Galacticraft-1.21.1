@@ -51,6 +51,11 @@ public final class GCNeoForgeFluidTypes {
             .descriptionId("block.galacticraft.sulfuric_acid")
             .density(1800)
             .viscosity(1000));
+    private static final FluidType BACTERIAL_SLUDGE = new FluidType(FluidType.Properties.create()
+            .descriptionId("block.galacticraft.bacterial_sludge")
+            .density(800)
+            .viscosity(1500)
+            .lightLevel(15));
     private static final FluidType LIQUID_OXYGEN = new FluidType(FluidType.Properties.create()
             .descriptionId("fluid.galacticraft.liquid_oxygen")
             .density(1141)
@@ -88,6 +93,7 @@ public final class GCNeoForgeFluidTypes {
             helper.register(Constant.id("crude_oil"), CRUDE_OIL);
             helper.register(Constant.id("fuel"), FUEL);
             helper.register(Constant.id("sulfuric_acid"), SULFURIC_ACID);
+            helper.register(Constant.id("bacterial_sludge"), BACTERIAL_SLUDGE);
             helper.register(Constant.id("liquid_oxygen"), LIQUID_OXYGEN);
             helper.register(Constant.id("liquid_nitrogen"), LIQUID_NITROGEN);
             helper.register(Constant.id("liquid_argon"), LIQUID_ARGON);
@@ -106,6 +112,7 @@ public final class GCNeoForgeFluidTypes {
         if (fluid == GCFluids.SULFURIC_ACID || fluid == GCFluids.FLOWING_SULFURIC_ACID) {
             return SULFURIC_ACID;
         }
+        if (fluid == GCFluids.BACTERIAL_SLUDGE || fluid == GCFluids.FLOWING_BACTERIAL_SLUDGE) return BACTERIAL_SLUDGE;
         if (fluid == GCFluids.LIQUID_OXYGEN) {
             return LIQUID_OXYGEN;
         }
@@ -125,6 +132,8 @@ public final class GCNeoForgeFluidTypes {
                 Constant.Fluid.fluidId(Constant.Fluid.FUEL_FLOWING)), FUEL);
         event.registerFluidType(textures(Constant.Fluid.fluidId(Constant.Fluid.SULFURIC_ACID_STILL),
                 Constant.Fluid.fluidId(Constant.Fluid.SULFURIC_ACID_FLOWING)), SULFURIC_ACID);
+        event.registerFluidType(textures(Constant.Fluid.fluidId(Constant.Fluid.BACTERIAL_SLUDGE_STILL),
+                Constant.Fluid.fluidId(Constant.Fluid.BACTERIAL_SLUDGE_FLOWING)), BACTERIAL_SLUDGE);
         ResourceLocation oxygen = Constant.Fluid.fluidId(Constant.Fluid.OXYGEN_STILL);
         // Gases have no world-rendered fluid sprites, but inventory integrations such as REI
         // still require every non-empty FluidType to provide non-null atlas texture locations.

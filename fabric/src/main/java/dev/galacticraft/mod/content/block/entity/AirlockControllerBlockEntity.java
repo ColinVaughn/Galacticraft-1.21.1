@@ -98,37 +98,7 @@ public class AirlockControllerBlockEntity extends BlockEntity implements MenuPro
             }
 
             if ((this.active || !this.redstoneActivation) && this.playerDistanceActivation) {
-                double distance = switch (this.playerDistanceSelection) {
-                    case 0 -> 1.0D;
-                    case 1 -> 2.0D;
-                    case 2 -> 5.0D;
-                    case 3 -> 10.0D;
-                    default -> 0D;
-                };
-
-                BlockPos pos = this.getBlockPos();
-                AABB matchingRegion = new AABB(
-                        pos.getX() + 0.5D - distance,
-                        pos.getY() + 0.5D - distance,
-                        pos.getZ() + 0.5D - distance,
-                        pos.getX() + 0.5D + distance,
-                        pos.getY() + 0.5D + distance,
-                        pos.getZ() + 0.5D + distance
-                );
-                List<Player> playersWithin = this.level.getEntitiesOfClass(Player.class, matchingRegion);
-
-                if (this.playerNameMatches) {
-                    boolean foundPlayer = false;
-                    for (Player p : playersWithin) {
-                        if (p.getGameProfile().getName().equalsIgnoreCase(this.playerToOpenFor)) {
-                            foundPlayer = true;
-                            break;
-                        }
-                    }
-                    this.active = foundPlayer;
-                } else {
-                    this.active = !playersWithin.isEmpty();
-                }
+                this.active = this.isMatchingPlayerNearby();
             }
 
             if (!this.invertSelection) {
@@ -139,23 +109,7 @@ public class AirlockControllerBlockEntity extends BlockEntity implements MenuPro
                 this.protocol = this.lastProtocol = new AirLockProtocol(this);
             }
 
-            if (this.horizontalModeEnabled != this.lastHorizontalModeEnabled) {
-                this.unsealAirLock();
-            } else if (this.active || this.lastActive) {
-                this.lastOtherAirLocks = this.otherAirLocks;
-                this.otherAirLocks = this.protocol.calculate(this.horizontalModeEnabled);
-
-                if (this.active) {
-                    if (this.otherAirLocks != this.lastOtherAirLocks || !this.lastActive) {
-                        this.unsealAirLock();
-                        if (this.otherAirLocks >= 0) {
-                            this.sealAirLock();
-                        }
-                    }
-                } else if (this.lastActive) {
-                    this.unsealAirLock();
-                }
-            }
+            this.updateSealState();
 
             if (this.active != this.lastActive) {
                 BlockState state = this.level.getBlockState(this.getBlockPos());
@@ -165,6 +119,57 @@ public class AirlockControllerBlockEntity extends BlockEntity implements MenuPro
             this.lastActive = this.active;
             this.lastProtocol = this.protocol;
             this.lastHorizontalModeEnabled = this.horizontalModeEnabled;
+        }
+    }
+
+    private boolean isMatchingPlayerNearby() {
+        double distance = switch (this.playerDistanceSelection) {
+            case 0 -> 1.0D;
+            case 1 -> 2.0D;
+            case 2 -> 5.0D;
+            case 3 -> 10.0D;
+            default -> 0D;
+        };
+
+        BlockPos pos = this.getBlockPos();
+        AABB matchingRegion = new AABB(
+                pos.getX() + 0.5D - distance,
+                pos.getY() + 0.5D - distance,
+                pos.getZ() + 0.5D - distance,
+                pos.getX() + 0.5D + distance,
+                pos.getY() + 0.5D + distance,
+                pos.getZ() + 0.5D + distance
+        );
+        List<Player> playersWithin = this.level.getEntitiesOfClass(Player.class, matchingRegion);
+
+        if (this.playerNameMatches) {
+            for (Player p : playersWithin) {
+                if (p.getGameProfile().getName().equalsIgnoreCase(this.playerToOpenFor)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return !playersWithin.isEmpty();
+    }
+
+    private void updateSealState() {
+        if (this.horizontalModeEnabled != this.lastHorizontalModeEnabled) {
+            this.unsealAirLock();
+        } else if (this.active || this.lastActive) {
+            this.lastOtherAirLocks = this.otherAirLocks;
+            this.otherAirLocks = this.protocol.calculate(this.horizontalModeEnabled);
+
+            if (this.active) {
+                if (this.otherAirLocks != this.lastOtherAirLocks || !this.lastActive) {
+                    this.unsealAirLock();
+                    if (this.otherAirLocks >= 0) {
+                        this.sealAirLock();
+                    }
+                }
+            } else if (this.lastActive) {
+                this.unsealAirLock();
+            }
         }
     }
 
@@ -231,6 +236,10 @@ public class AirlockControllerBlockEntity extends BlockEntity implements MenuPro
             protocol = this.protocol;
         }
 
+        this.removeSeals(protocol, x, y, z);
+    }
+
+    private void removeSeals(AirLockProtocol protocol, int x, int y, int z) {
         if (this.lastHorizontalModeEnabled && protocol.minY == protocol.maxY && protocol.minX != protocol.maxX && protocol.minZ != protocol.maxZ) {
             for (x = protocol.minX + 1; x < protocol.maxX; x++) {
                 for (z = protocol.minZ + 1; z < protocol.maxZ; z++) {

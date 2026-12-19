@@ -299,6 +299,9 @@ public interface Constant {
         String WEB_TORCH = "web_torch";
         String FALLEN_METEOR = "fallen_meteor";
         String SLIMELING_EGG = "slimeling_egg";
+        String RED_SLIMELING_EGG = "red_slimeling_egg";
+        String BLUE_SLIMELING_EGG = "blue_slimeling_egg";
+        String YELLOW_SLIMELING_EGG = "yellow_slimeling_egg";
         String CREEPER_EGG = "creeper_egg";
 
         // Special
@@ -340,6 +343,7 @@ public interface Constant {
         String FUEL = "fuel";
         String CRUDE_OIL = "crude_oil";
         String SULFURIC_ACID = "sulfuric_acid";
+        String BACTERIAL_SLUDGE = "bacterial_sludge";
 
         // Machines
         String CIRCUIT_FABRICATOR = "circuit_fabricator";
@@ -472,8 +476,8 @@ public interface Constant {
         String CRUDE_OIL_STILL = "crude_oil_still";
         String FUEL_FLOWING = "fuel_flowing";
         String FUEL_STILL = "fuel_still";
-        String BACTERIAL_ACID_FLOWING = "bacterial_acid_flowing";
-        String BACTERIAL_ACID_STILL = "bacterial_acid_still";
+        String BACTERIAL_SLUDGE_FLOWING = "bacterial_sludge_flowing";
+        String BACTERIAL_SLUDGE_STILL = "bacterial_sludge_still";
         String SULFURIC_ACID_FLOWING = "sulfuric_acid_flowing";
         String SULFURIC_ACID_STILL = "sulfuric_acid_still";
         String OXYGEN_STILL = "oxygen";
@@ -604,6 +608,8 @@ public interface Constant {
         String DESH_SWORD = "desh_sword";
         String DESH_SHOVEL = "desh_shovel";
         String DESH_PICKAXE = "desh_pickaxe";
+        String STICKY_DESH_PICKAXE = "sticky_desh_pickaxe";
+        String SLIMELING_INVENTORY_BAG = "slimeling_inventory_bag";
         String DESH_AXE = "desh_axe";
         String DESH_HOE = "desh_hoe";
 
@@ -624,6 +630,7 @@ public interface Constant {
         String CRUDE_OIL_BUCKET = "crude_oil_bucket";
         String FUEL_BUCKET = "fuel_bucket";
         String SULFURIC_ACID_BUCKET = "sulfuric_acid_bucket";
+        String BACTERIAL_SLUDGE_BUCKET = "bacterial_sludge_bucket";
 
         //GC INVENTORY
         String PARACHUTE = "parachute";
@@ -1296,6 +1303,8 @@ public interface Constant {
         String LAVA_BOMB = "lava_bomb";
         String EVOLVED_SKELETON_BOSS = "evolved_skeleton_boss";
         String CREEPER_BOSS = "creeper_boss";
+        String SLIMELING = "slimeling";
+        String SLUDGELING = "sludgeling";
         String SPIDER_BOSS = "spider_boss";
         String SPIDER_VENOM = "spider_venom";
         String SPIDER_EGG = "spider_egg";
@@ -1317,6 +1326,8 @@ public interface Constant {
         String ARCH_GREY = "arch_grey_spawn_egg";
         String RUMBLER = "rumbler_spawn_egg";
         String OLI_GRUB = "oli_grub_spawn_egg";
+        String SLIMELING = "slimeling_spawn_egg";
+        String SLUDGELING = "sludgeling_spawn_egg";
         String COMET_CUBE = "comet_cube_spawn_egg";
         String GAZER = "gazer_spawn_egg";
     }
@@ -1353,6 +1364,7 @@ public interface Constant {
         String ELECTRIC_COMPRESSOR_MENU = "electric_compressor_menu";
         String PLAYER_INVENTORY_MENU = "player_inventory_menu";
         String PET_INVENTORY_MENU = "pet_inventory_menu";
+        String SLIMELING_MENU = "slimeling_menu";
         String ENERGY_STORAGE_MODULE_MENU = "energy_storage_module_menu";
         String ENERGY_STORAGE_CLUSTER_MENU = "energy_storage_cluster_menu";
         String REFINERY_MENU = "refinery_menu";

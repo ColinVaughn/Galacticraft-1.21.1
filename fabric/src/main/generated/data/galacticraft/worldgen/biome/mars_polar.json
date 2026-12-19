@@ -27,7 +27,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "galacticraft:mars_sludge_pool"
+    ],
     [
       "galacticraft:mars_frozen_lake"
     ],
@@ -42,6 +44,11 @@
       "galacticraft:ore_copper_mars",
       "galacticraft:ore_tin_mars",
       "galacticraft:ore_desh_mars"
+    ],
+    [],
+    [],
+    [
+      "galacticraft:mars_slimeling_egg"
     ]
   ],
   "has_precipitation": false,

@@ -24,6 +24,7 @@
 package dev.galacticraft.test.compat.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -82,7 +83,16 @@ public final class ClientScenarios {
                             .value().createWorldDimensions(), client.screen);
             return;
         }
-        if (client.level == null || client.player == null || client.getSingleplayerServer() == null || client.screen != null) return;
+        if (ticks > 0 && client.screen instanceof DisconnectedScreen) {
+            // A packet the client failed to handle kicks it to this screen, where nothing ticks again.
+            FAILURES.add("the client was disconnected: " + client.screen.getNarrationMessage().getString());
+            finished = true;
+            LOGGER.error("COMPAT CLIENT CHECK FAILED: {} {}", name, FAILURES);
+            client.stop();
+            return;
+        }
+        if (client.level == null || client.player == null || client.getSingleplayerServer() == null) return;
+        if (client.screen != null && !scenario.ticksOver(client.screen)) return;
         boolean done;
         try {
             done = scenario.tick(client, ++ticks);

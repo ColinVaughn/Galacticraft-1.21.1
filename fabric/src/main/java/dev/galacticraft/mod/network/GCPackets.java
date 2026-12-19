@@ -60,6 +60,7 @@ public class GCPackets {
             registerS2C(SpaceflightHandoffPayload.TYPE, SpaceflightHandoffPayload.STREAM_CODEC);
             registerS2C(SpaceflightArrivalPayload.TYPE, SpaceflightArrivalPayload.STREAM_CODEC);
             registerS2C(TeamFlagPayload.TYPE, TeamFlagPayload.STREAM_CODEC);
+            registerS2C(dev.galacticraft.mod.network.s2c.OpenSlimelingScreenPayload.TYPE, dev.galacticraft.mod.network.s2c.OpenSlimelingScreenPayload.STREAM_CODEC);
         }
 
         registerC2S(AirlockPlayerNamePayload.TYPE, AirlockPlayerNamePayload.STREAM_CODEC);
@@ -90,6 +91,7 @@ public class GCPackets {
         registerC2S(ServerStatisticsRequestPayload.TYPE, ServerStatisticsRequestPayload.STREAM_CODEC);
         registerC2S(GlobalStatisticsRequestPayload.TYPE, GlobalStatisticsRequestPayload.STREAM_CODEC);
         registerC2S(TeamFlagRequestPayload.TYPE, TeamFlagRequestPayload.STREAM_CODEC);
+        registerC2S(dev.galacticraft.mod.network.c2s.SlimelingActionPayload.TYPE, dev.galacticraft.mod.network.c2s.SlimelingActionPayload.STREAM_CODEC);
     }
 
     private static <P extends S2CPayload> void registerS2C(CustomPacketPayload.Type<P> type,

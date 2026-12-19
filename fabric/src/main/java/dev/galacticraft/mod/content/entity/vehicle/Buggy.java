@@ -227,16 +227,7 @@ public class Buggy extends GCVehicle implements ContainerListener, ContainerVehi
         }
 
         if (!this.level().isClientSide) {
-            // Burn fuel while driving, then publish the tank level to clients. Legacy drained
-            // 1 mB every floor(2/d)+1 ticks where d is the horizontal speed squared; the
-            // server's `speed` field is kept in step by the control payload, so we reuse it.
-            if (!this.tank.isResourceBlank()) {
-                double d = this.speed * this.speed;
-                if (d > 1.0E-6D && this.tickCount % (Mth.floor(2.0D / d) + 1) == 0) {
-                    this.tank.extract(FluidUtil.bucketsToDroplets(1) / 1000L);
-                }
-            }
-            this.entityData.set(DATA_FUEL, (int) this.tank.getAmount());
+            this.burnFuel();
         }
 
         if (isControlledByLocalInstance()) {
@@ -253,6 +244,19 @@ public class Buggy extends GCVehicle implements ContainerListener, ContainerVehi
                     getYRot(), steering, onGround(), wasBlocked || this.horizontalCollision);
             this.wheelRotationX = (float) (-360 * (this.animationState.wheelTurns(1) % 1));
         }
+    }
+
+    private void burnFuel() {
+        // Burn fuel while driving, then publish the tank level to clients. Legacy drained
+        // 1 mB every floor(2/d)+1 ticks where d is the horizontal speed squared; the
+        // server's `speed` field is kept in step by the control payload, so we reuse it.
+        if (!this.tank.isResourceBlank()) {
+            double d = this.speed * this.speed;
+            if (d > 1.0E-6D && this.tickCount % (Mth.floor(2.0D / d) + 1) == 0) {
+                this.tank.extract(FluidUtil.bucketsToDroplets(1) / 1000L);
+            }
+        }
+        this.entityData.set(DATA_FUEL, (int) this.tank.getAmount());
     }
 
     @Override

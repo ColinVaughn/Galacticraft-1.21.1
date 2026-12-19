@@ -135,14 +135,21 @@ public class LaunchControllerScreen extends MachineScreen<LaunchControllerBlockE
         if (!this.advanced) {
             graphics.drawString(this.font, text("frequency"), 8, 22, 0x404040, false);
             graphics.drawString(this.font, text("destination"), 8, 42, 0x404040, false);
-            String status = this.menu.saveResult < 0 ? "conflict" : !this.menu.padConnected ? "no_pad"
-                    : (this.menu.options & ENABLED) == 0 || !this.menu.redstoneMode.isActive(this.menu.state.isPowered()) ? "disabled"
-                    : this.menu.energyStorage.getAmount() < ENERGY_PER_TICK ? "no_power"
-                    : !this.menu.frequencyValid ? "invalid_frequency" : !this.menu.destinationValid ? "invalid_destination" : "ready";
+            String status = statusKey();
             graphics.drawCenteredString(this.font, text(status), this.imageWidth / 2, 56,
                     status.equals("ready") ? 0x268020 : 0xB03030);
         }
         graphics.drawString(this.font, this.playerInventoryTitle, 8, 116, 0x404040, false);
+    }
+
+    private String statusKey() {
+        if (this.menu.saveResult < 0) return "conflict";
+        if (!this.menu.padConnected) return "no_pad";
+        if ((this.menu.options & ENABLED) == 0 || !this.menu.redstoneMode.isActive(this.menu.state.isPowered())) return "disabled";
+        if (this.menu.energyStorage.getAmount() < ENERGY_PER_TICK) return "no_power";
+        if (!this.menu.frequencyValid) return "invalid_frequency";
+        if (!this.menu.destinationValid) return "invalid_destination";
+        return "ready";
     }
 
     @Override

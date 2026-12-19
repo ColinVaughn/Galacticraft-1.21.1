@@ -86,37 +86,34 @@ public class OxygenBlockDataManager implements ResourceManagerReloadListener {
             ResourceLocation path = ResourceLocation.fromNamespaceAndPath(namespace, "oxygen/blocks.json");
             List<Resource> resources = manager.getResourceStack(path);
             for (Resource resource : resources) {
-                try {
-                    Reader reader = resource.openAsReader();
-                    try {
-                        DataResult<List<OxygenData>> model = OxygenData.CODEC.listOf().parse(JsonOps.INSTANCE, GsonHelper.fromJson(GSON, reader, JsonElement.class));
-                        if (model.error().isPresent())
-                            continue;
-                        List<OxygenData> data = model.getOrThrow(error -> new RuntimeException(String.format("Failed to load oxygen data for blocks: %s", error)));
-                        for (OxygenData oxygenData : data) {
-                            if (blocks.containsKey(oxygenData.state())) {
-                                if (oxygenData.replace())
-                                    blocks.replace(oxygenData.state(), oxygenData.amount());
-                                else
-                                    Constant.LOGGER.warn("Duplicate oxygen data for block {}", oxygenData.state());
-                                continue;
-                            }
-                            blocks.put(oxygenData.state(), oxygenData.amount());
-                        }
-                    } catch (Throwable error) {
-                        try {
-                            reader.close();
-                        } catch (Throwable nestedError) {
-                            error.addSuppressed(nestedError);
-                        }
-
-                        throw error;
-                    }
-                } catch (Exception e) {
-                    Constant.LOGGER.warn("Skipped oxygen data file: {}:{} ({})", namespace, resource.sourcePackId(), e.toString());
-                }
+                this.loadResource(namespace, resource);
             }
 
+        }
+    }
+
+    private void loadResource(String namespace, Resource resource) {
+        try (Reader reader = resource.openAsReader()) {
+            DataResult<List<OxygenData>> model = OxygenData.CODEC.listOf().parse(JsonOps.INSTANCE, GsonHelper.fromJson(GSON, reader, JsonElement.class));
+            if (model.error().isPresent())
+                return;
+            List<OxygenData> data = model.getOrThrow(error -> new RuntimeException(String.format("Failed to load oxygen data for blocks: %s", error)));
+            this.mergeOxygenData(data);
+        } catch (Exception e) {
+            Constant.LOGGER.warn("Skipped oxygen data file: {}:{} ({})", namespace, resource.sourcePackId(), e.toString());
+        }
+    }
+
+    private void mergeOxygenData(List<OxygenData> data) {
+        for (OxygenData oxygenData : data) {
+            if (blocks.containsKey(oxygenData.state())) {
+                if (oxygenData.replace())
+                    blocks.replace(oxygenData.state(), oxygenData.amount());
+                else
+                    Constant.LOGGER.warn("Duplicate oxygen data for block {}", oxygenData.state());
+                continue;
+            }
+            blocks.put(oxygenData.state(), oxygenData.amount());
         }
     }
 

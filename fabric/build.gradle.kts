@@ -158,6 +158,10 @@ loom {
                 runDir("build/flag-editor-client-test")
                 property("galacticraft.flag-editor.client-test", "true")
             }
+            if (project.hasProperty("slimelingClientTest")) {
+                runDir("build/slimeling-client-test")
+                property("galacticraft.slimeling.client-test", "true")
+            }
             // -PcompatClientTest=<mod> runs that integration's client check; pair it with -P<mod>Runtime.
             if (project.hasProperty("compatClientTest")) {
                 val target = project.property("compatClientTest").toString()

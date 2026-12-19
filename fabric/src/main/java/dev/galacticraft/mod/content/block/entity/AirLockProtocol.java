@@ -77,18 +77,21 @@ class AirLockProtocol {
                 if ((xTest == xAligned || zTest == zAligned)) {
                     for (int y = -1; y <= 1; y++) {
                         if (!(x == 0 && y == 0 && z == 0)) {
-                            final BlockPos testPos = new BlockPos(xTest, pos.getY() + y, zTest);
-                            if (!this.checked.contains(testPos)) {
-                                this.checked.add(testPos);
-                                if (this.isValidFrame(testPos)) {
-                                    this.adjacentAirLocks.add(testPos);
-                                    if (loops > 1) {
-                                        this.loopThrough(testPos, loops - 1);
-                                    }
-                                }
-                            }
+                            this.visitFrame(new BlockPos(xTest, pos.getY() + y, zTest), loops);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private void visitFrame(BlockPos testPos, int loops) {
+        if (!this.checked.contains(testPos)) {
+            this.checked.add(testPos);
+            if (this.isValidFrame(testPos)) {
+                this.adjacentAirLocks.add(testPos);
+                if (loops > 1) {
+                    this.loopThrough(testPos, loops - 1);
                 }
             }
         }

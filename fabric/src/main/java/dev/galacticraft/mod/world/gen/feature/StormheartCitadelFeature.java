@@ -60,32 +60,11 @@ public class StormheartCitadelFeature extends Feature<NoneFeatureConfiguration> 
         BlockState grating = JupiterBlocks.AEROSTAT_GRATING.defaultBlockState();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int x = -RADIUS - 1; x <= RADIUS + 1; x++) {
-            for (int z = -RADIUS - 1; z <= RADIUS + 1; z++) {
-                double r = Math.sqrt(x * x + z * z);
-                if (r > RADIUS + 0.5) continue;
-                // The arena is always open, even where a formation drifts through it.
-                for (int y = 1; y <= 9; y++) {
-                    if (!level.isEmptyBlock(pos.setWithOffset(origin, x, y, z))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
-                BlockState deck = r > RADIUS - 1.5 ? grating : (Math.abs(r - 4.5) < 0.5 || Math.abs(r - 8.5) < 0.5 || r < 1.5) ? reinforced : hull;
-                level.setBlock(pos.setWithOffset(origin, x, 0, z), deck, Block.UPDATE_CLIENTS);
-                if (r <= RADIUS - 2) level.setBlock(pos.setWithOffset(origin, x, -1, z), hull, Block.UPDATE_CLIENTS);
-            }
-        }
+        arenaDeck(level, origin, pos, reinforced, hull, grating);
 
         for (int sx : new int[]{-8, 8}) {
             for (int sz : new int[]{-8, 8}) {
-                for (int x = -3; x <= 3; x++) {
-                    for (int y = -3; y <= 3; y++) {
-                        for (int z = -3; z <= 3; z++) {
-                            int r2 = x * x + y * y + z * z;
-                            // Buoyancy cells strapped with a hull band around the equator.
-                            if (r2 <= 10) level.setBlock(pos.setWithOffset(origin, sx + x, -5 + y, sz + z),
-                                    y == 0 && r2 >= 7 ? hull : JupiterBlocks.BUOYANCY_CELL.defaultBlockState(), Block.UPDATE_CLIENTS);
-                        }
-                    }
-                }
+                buoyancyCell(level, origin, pos, sx, sz, hull);
             }
         }
 
@@ -117,5 +96,38 @@ public class StormheartCitadelFeature extends Feature<NoneFeatureConfiguration> 
         level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(chest) instanceof ChestBlockEntity entity) entity.setLootTable(GCLootTables.JUPITER_STORMHEART_CITADEL, random.nextLong());
         return true;
+    }
+
+    private static void arenaDeck(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos pos, BlockState reinforced, BlockState hull, BlockState grating) {
+        for (int x = -RADIUS - 1; x <= RADIUS + 1; x++) {
+            for (int z = -RADIUS - 1; z <= RADIUS + 1; z++) {
+                double r = Math.sqrt(x * x + z * z);
+                if (r > RADIUS + 0.5) continue;
+                openArenaColumn(level, origin, pos, x, z);
+                BlockState deck = r > RADIUS - 1.5 ? grating : (Math.abs(r - 4.5) < 0.5 || Math.abs(r - 8.5) < 0.5 || r < 1.5) ? reinforced : hull;
+                level.setBlock(pos.setWithOffset(origin, x, 0, z), deck, Block.UPDATE_CLIENTS);
+                if (r <= RADIUS - 2) level.setBlock(pos.setWithOffset(origin, x, -1, z), hull, Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static void openArenaColumn(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos pos, int x, int z) {
+        // The arena is always open, even where a formation drifts through it.
+        for (int y = 1; y <= 9; y++) {
+            if (!level.isEmptyBlock(pos.setWithOffset(origin, x, y, z))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static void buoyancyCell(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos pos, int sx, int sz, BlockState hull) {
+        for (int x = -3; x <= 3; x++) {
+            for (int y = -3; y <= 3; y++) {
+                for (int z = -3; z <= 3; z++) {
+                    int r2 = x * x + y * y + z * z;
+                    // Buoyancy cells strapped with a hull band around the equator.
+                    if (r2 <= 10) level.setBlock(pos.setWithOffset(origin, sx + x, -5 + y, sz + z),
+                            y == 0 && r2 >= 7 ? hull : JupiterBlocks.BUOYANCY_CELL.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
     }
 }

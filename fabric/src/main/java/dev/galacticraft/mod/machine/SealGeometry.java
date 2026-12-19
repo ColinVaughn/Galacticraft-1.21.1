@@ -115,37 +115,45 @@ public final class SealGeometry {
         boolean whole = cell.region() == WHOLE;
         for (Direction direction : Direction.values()) {
             boolean vertical = direction.getAxis() == Direction.Axis.Y;
-            int touching;
-            if (vertical || whole) {
-                if (isSealedFace(level, state, cell.pos(), direction)) continue;
-                touching = vertical ? (whole ? 0b1111 : cell.region()) : faceQuadrants(direction);
-            } else {
-                // The arms meet the face in its middle, so each half stays open.
-                touching = cell.region() & faceQuadrants(direction);
-                if (touching == 0) continue;
-            }
+            int touching = touchingQuadrants(level, cell, state, whole, vertical, direction);
+            if (touching == -1) continue;
+            neighborsAcross(level, states, cell.pos(), direction, vertical, touching, into);
+        }
+    }
 
-            BlockPos next = cell.pos().relative(direction);
-            BlockState nextState = states.apply(next);
-            if (nextState == null) {
-                into.accept(null);
-                continue;
+    /** -1 when air cannot leave that way. */
+    private static int touchingQuadrants(BlockGetter level, Cell cell, BlockState state, boolean whole, boolean vertical, Direction direction) {
+        if (vertical || whole) {
+            if (isSealedFace(level, state, cell.pos(), direction)) return -1;
+            return vertical ? (whole ? 0b1111 : cell.region()) : faceQuadrants(direction);
+        }
+        // The arms meet the face in its middle, so each half stays open.
+        int touching = cell.region() & faceQuadrants(direction);
+        return touching == 0 ? -1 : touching;
+    }
+
+    private static void neighborsAcross(BlockGetter level, Function<BlockPos, @Nullable BlockState> states, BlockPos pos,
+                                        Direction direction, boolean vertical, int touching, Consumer<@Nullable Cell> into) {
+        BlockPos next = pos.relative(direction);
+        BlockState nextState = states.apply(next);
+        if (nextState == null) {
+            into.accept(null);
+            return;
+        }
+        int[] nextRegions = regions(nextState);
+        if (nextRegions == null || vertical) {
+            if (isSealedFace(level, nextState, next, direction.getOpposite())) return;
+            if (nextRegions == null) {
+                into.accept(new Cell(next, WHOLE));
+                return;
             }
-            int[] nextRegions = regions(nextState);
-            if (nextRegions == null || vertical) {
-                if (isSealedFace(level, nextState, next, direction.getOpposite())) continue;
-                if (nextRegions == null) {
-                    into.accept(new Cell(next, WHOLE));
-                    continue;
-                }
-            }
-            int across = vertical ? touching : mirror(touching, direction);
-            int handed = 0;
-            for (int q = 0; q < 4; q++) {
-                if ((across & 1 << q) == 0 || (handed & nextRegions[q]) != 0) continue;
-                handed |= nextRegions[q];
-                into.accept(new Cell(next, nextRegions[q]));
-            }
+        }
+        int across = vertical ? touching : mirror(touching, direction);
+        int handed = 0;
+        for (int q = 0; q < 4; q++) {
+            if ((across & 1 << q) == 0 || (handed & nextRegions[q]) != 0) continue;
+            handed |= nextRegions[q];
+            into.accept(new Cell(next, nextRegions[q]));
         }
     }
 

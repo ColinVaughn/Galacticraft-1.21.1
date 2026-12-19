@@ -662,28 +662,37 @@ public class LunarBurrowerEntity extends Monster {
                 || (getBurrowerState() != BurrowerState.IDLE && getBurrowerState() != BurrowerState.CRAWL
                 && getBurrowerState() != BurrowerState.CHASE) || toward.horizontalDistanceSqr() < 0.01) return false;
         Direction direction = Direction.getNearest(toward.x, 0, toward.z);
-        Direction side = direction.getClockWise();
-        List<BlockPos> route = new ArrayList<>();
         BlockPos start = blockPosition();
-        // A short straight route with a checked exit; never tunnel blindly into an unloaded chunk.
-        for (int step = 1; step <= 5; step++) for (int width = -1; width <= 1; width++) {
-            BlockPos column = start.relative(direction, step).relative(side, width);
-            if (!level().hasChunkAt(column) || !level().getWorldBorder().isWithinBounds(column)
-                    || !level().getBlockState(column.below()).isFaceSturdy(level(), column.below(), Direction.UP)) return false;
-            for (int y = 0; y < 2; y++) {
-                BlockPos pos = column.above(y);
-                var state = level().getBlockState(pos);
-                if (!state.getFluidState().isEmpty() || level().getBlockEntity(pos) != null) return false;
-                if (state.isAir()) continue;
-                if (step == 5 || !state.is(GCBlockTags.MOON_CAVE_SUBSTRATE) || state.is(GCBlocks.DENSE_ICE)) return false;
-                route.add(pos);
-            }
-        }
+        List<BlockPos> route = planDigRoute(start, direction);
         if (route.isEmpty()) return false;
         digBlocks.clear(); digBlocks.addAll(route);
         digExit = Vec3.atBottomCenterOf(start.relative(direction, 5));
         face(digExit);
         begin(BurrowerState.DIG);
+        return true;
+    }
+    /** Empty when the route is blocked. */
+    private List<BlockPos> planDigRoute(BlockPos start, Direction direction) {
+        Direction side = direction.getClockWise();
+        List<BlockPos> route = new ArrayList<>();
+        // A short straight route with a checked exit; never tunnel blindly into an unloaded chunk.
+        for (int step = 1; step <= 5; step++) for (int width = -1; width <= 1; width++) {
+            BlockPos column = start.relative(direction, step).relative(side, width);
+            if (!level().hasChunkAt(column) || !level().getWorldBorder().isWithinBounds(column)
+                    || !level().getBlockState(column.below()).isFaceSturdy(level(), column.below(), Direction.UP)) return List.of();
+            if (!addDigColumn(column, step, route)) return List.of();
+        }
+        return route;
+    }
+    private boolean addDigColumn(BlockPos column, int step, List<BlockPos> route) {
+        for (int y = 0; y < 2; y++) {
+            BlockPos pos = column.above(y);
+            var state = level().getBlockState(pos);
+            if (!state.getFluidState().isEmpty() || level().getBlockEntity(pos) != null) return false;
+            if (state.isAir()) continue;
+            if (step == 5 || !state.is(GCBlockTags.MOON_CAVE_SUBSTRATE) || state.is(GCBlocks.DENSE_ICE)) return false;
+            route.add(pos);
+        }
         return true;
     }
     private void tickDig(int age) {
@@ -714,6 +723,24 @@ public class LunarBurrowerEntity extends Monster {
             bodyPath = Arrays.copyOf(bodyPath, samples);
             previousBodyPath = Arrays.copyOf(previousBodyPath, samples);
         }
+        boolean reset = advanceTrail(samples);
+        Vec3[] history = new Vec3[bodyPath.length];
+        for (int i = 0; i < history.length; i++) history[i] = trailPosition(i * 0.25);
+        history = BurrowerPath.smoothHorizontal(history);
+        Vec3[] ground = groundTrail(history);
+        // Raise the approach to a step so armor spans it rather than clipping through its vertical face.
+        if (!isTunnelMode()) {
+            for (int i = 1; i < ground.length; i++) ground[i] = withMinimumHeight(ground[i], ground[i - 1].y - 0.1875);
+            for (int i = ground.length - 2; i > 0; i--) ground[i] = withMinimumHeight(ground[i], ground[i + 1].y - 0.1875);
+        }
+        for (int i = 0; i < bodyPath.length; i++) {
+            previousBodyPath[i] = bodyPath[i];
+            bodyPath[i] = BurrowerPath.sample(ground, i * 0.25);
+            if (reset || previousBodyPath[i] == null) previousBodyPath[i] = bodyPath[i];
+        }
+    }
+    /** Returns true when the trail was rebuilt from scratch. */
+    private boolean advanceTrail(int samples) {
         boolean reset = trail.isEmpty() || position().distanceToSqr(trail.getFirst()) > 256;
         if (reset) {
             trail.clear();
@@ -727,10 +754,10 @@ public class LunarBurrowerEntity extends Monster {
             }
             trail.set(0, position());
         }
-        Vec3[] history = new Vec3[bodyPath.length];
-        for (int i = 0; i < history.length; i++) history[i] = trailPosition(i * 0.25);
-        history = BurrowerPath.smoothHorizontal(history);
-        // Ground the rounded route before measuring body length; a fall is not a vertical body trail.
+        return reset;
+    }
+    // Ground the rounded route before measuring body length; a fall is not a vertical body trail.
+    private Vec3[] groundTrail(Vec3[] history) {
         Vec3[] ground = new Vec3[bodyPath.length];
         for (int i = 0; i < bodyPath.length; i++) {
             Vec3 historic = history[i];
@@ -742,16 +769,7 @@ public class LunarBurrowerEntity extends Monster {
             }
             ground[i] = point;
         }
-        // Raise the approach to a step so armor spans it rather than clipping through its vertical face.
-        if (!isTunnelMode()) {
-            for (int i = 1; i < ground.length; i++) ground[i] = withMinimumHeight(ground[i], ground[i - 1].y - 0.1875);
-            for (int i = ground.length - 2; i > 0; i--) ground[i] = withMinimumHeight(ground[i], ground[i + 1].y - 0.1875);
-        }
-        for (int i = 0; i < bodyPath.length; i++) {
-            previousBodyPath[i] = bodyPath[i];
-            bodyPath[i] = BurrowerPath.sample(ground, i * 0.25);
-            if (reset || previousBodyPath[i] == null) previousBodyPath[i] = bodyPath[i];
-        }
+        return ground;
     }
     private static Vec3 withMinimumHeight(Vec3 point, double height) {
         return height > point.y ? new Vec3(point.x, height, point.z) : point;

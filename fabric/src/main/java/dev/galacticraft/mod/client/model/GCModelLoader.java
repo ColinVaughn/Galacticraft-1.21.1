@@ -119,20 +119,10 @@ public class GCModelLoader implements ModelLoadingPlugin, IdentifiableResourceRe
             UnbakedModel pipe = pipeModel(resourceId);
             if (pipe != null) {
                 return pipe;
-            } else if (Constant.BakedModel.HEAVY_WIRE_WALKWAY_MARKER.equals(resourceId)) {
-                return new PipeUnbakedModel(Constant.id("block/" + Constant.Block.GRAY_HEAVY_ALUMINUM_WIRE), 0.1875f);
-            } else if (Constant.BakedModel.WALKWAY_CONNECTOR_MARKER.equals(resourceId)) {
-                return new PipeUnbakedModel(Constant.id("block/walkway_connector"), 0.125f);
-            } else if (Constant.BakedModel.WALKWAY_CENTER_MARKER.equals(resourceId)) {
-                return new WalkwayCenterModel(Constant.id("block/walkway_connector"));
-            } else if (Constant.BakedModel.PIPE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
-                return new WalkwayCenterModel(Constant.id("block/glass_fluid_pipe"));
-            } else if (Constant.BakedModel.WIRE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
-                return new WalkwayCenterModel(Constant.id("block/" + Constant.Block.GRAY_ALUMINUM_WIRE));
-            } else if (Constant.BakedModel.HEAVY_WIRE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
-                return new WalkwayCenterModel(Constant.id("block/" + Constant.Block.GRAY_HEAVY_ALUMINUM_WIRE), 0.1875f);
-            } else if (Constant.BakedModel.VACUUM_GLASS_MODEL.equals(resourceId)) {
-                return VacuumGlassUnbakedModel.INSTANCE;
+            }
+            UnbakedModel marker = markerModel(resourceId);
+            if (marker != null) {
+                return marker;
             } else if (PARACHEST_ITEM.equals(resourceId)) {
                 var chutes = Maps.<DyeColor, UnbakedModel>newHashMap();
                 for (var color : DyeColor.values()) {
@@ -153,6 +143,25 @@ public class GCModelLoader implements ModelLoadingPlugin, IdentifiableResourceRe
         }
         for (Block wire : GCBlocks.COLORED_HEAVY_ALUMINUM_WIRES.values()) {
             if (ModelLocationUtils.getModelLocation(wire).equals(resourceId)) return new PipeUnbakedModel(resourceId, 0.1875f);
+        }
+        return null;
+    }
+
+    private static @Nullable UnbakedModel markerModel(ResourceLocation resourceId) {
+        if (Constant.BakedModel.HEAVY_WIRE_WALKWAY_MARKER.equals(resourceId)) {
+            return new PipeUnbakedModel(Constant.id("block/" + Constant.Block.GRAY_HEAVY_ALUMINUM_WIRE), 0.1875f);
+        } else if (Constant.BakedModel.WALKWAY_CONNECTOR_MARKER.equals(resourceId)) {
+            return new PipeUnbakedModel(Constant.id("block/walkway_connector"), 0.125f);
+        } else if (Constant.BakedModel.WALKWAY_CENTER_MARKER.equals(resourceId)) {
+            return new WalkwayCenterModel(Constant.id("block/walkway_connector"));
+        } else if (Constant.BakedModel.PIPE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
+            return new WalkwayCenterModel(Constant.id("block/glass_fluid_pipe"));
+        } else if (Constant.BakedModel.WIRE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
+            return new WalkwayCenterModel(Constant.id("block/" + Constant.Block.GRAY_ALUMINUM_WIRE));
+        } else if (Constant.BakedModel.HEAVY_WIRE_WALKWAY_CENTER_MARKER.equals(resourceId)) {
+            return new WalkwayCenterModel(Constant.id("block/" + Constant.Block.GRAY_HEAVY_ALUMINUM_WIRE), 0.1875f);
+        } else if (Constant.BakedModel.VACUUM_GLASS_MODEL.equals(resourceId)) {
+            return VacuumGlassUnbakedModel.INSTANCE;
         }
         return null;
     }
@@ -254,30 +263,11 @@ public class GCModelLoader implements ModelLoadingPlugin, IdentifiableResourceRe
                             for (Map.Entry<ResourceLocation, Resource> entry : map.entrySet()) {
                                 models.add(CompletableFuture.supplyAsync(() -> {
                                     ResourceLocation modelId = entry.getKey();
-                                    try {
-                                        Reader reader = entry.getValue().openAsReader();
-
-                                        Pair<ResourceLocation, GCUnbakedModel> modelPair;
-                                        try {
-                                            DataResult<GCUnbakedModel> model = MODEL_CODEC.parse(JsonOps.INSTANCE, GsonHelper.convertToJsonObject(GsonHelper.fromJson(GSON, reader, JsonElement.class), "top element"));
-                                            if (model.error().isPresent())
-                                                return null;
-                                            modelPair = Pair.of(entry.getKey(), model.getOrThrow(error -> new RuntimeException(String.format("Failed to load model: %s, %s", modelId, error))));
-                                        } catch (Throwable error) {
-                                            try {
-                                                reader.close();
-                                            } catch (Throwable nestedError) {
-                                                error.addSuppressed(nestedError);
-                                            }
-
-                                            throw error;
-                                        }
-
-                                        if (reader != null) {
-                                            reader.close();
-                                        }
-
-                                        return modelPair;
+                                    try (Reader reader = entry.getValue().openAsReader()) {
+                                        DataResult<GCUnbakedModel> model = MODEL_CODEC.parse(JsonOps.INSTANCE, GsonHelper.convertToJsonObject(GsonHelper.fromJson(GSON, reader, JsonElement.class), "top element"));
+                                        if (model.error().isPresent())
+                                            return null;
+                                        return Pair.of(entry.getKey(), model.getOrThrow(error -> new RuntimeException(String.format("Failed to load model: %s, %s", modelId, error))));
                                     } catch (Exception var6) {
                                         Constant.LOGGER.error("Failed to load model {}", entry.getKey(), var6);
                                         return null;

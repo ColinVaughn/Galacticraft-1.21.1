@@ -102,22 +102,25 @@ public record Tier1RocketPartRenderer(ResourceLocation model, Part part) impleme
                     matrices.popPose();
                 }
             }
-            case ENGINE -> {
-                boolean burning = stage == LaunchStage.IGNITED || stage == LaunchStage.LAUNCHED && thrust > 0;
-                matrices.pushPose();
-                matrices.translate(0, 2.0 / 16, 0);
-                if (animations != null && burning)
-                    Tier1RocketAnimations.apply(matrices, animations.sample("gimbal", "Nozzle", seconds),
-                            stage == LaunchStage.IGNITED ? 0.15F : 1);
-                drawPart(model, matrices, NOZZLE, consumer, light, overlay, color, paint);
-                if (animations != null && burning)
-                    Tier1RocketAnimations.apply(matrices, animations.sample("exhaust", "Glow", seconds), 1);
-                model.render(matrices, GLOW, consumer, burning ? LightTexture.FULL_BRIGHT : light, overlay,
-                        burning ? 0xFFFFFFFF : 0xFF30343C);
-                matrices.popPose();
-            }
+            case ENGINE -> drawEngine(model, animations, stage, thrust, seconds, matrices, consumer, light, overlay, color, paint);
             case CONE -> { }
         }
+    }
+
+    private static void drawEngine(GCModel model, Tier1RocketAnimations animations, LaunchStage stage, float thrust, double seconds,
+                                   PoseStack matrices, VertexConsumer consumer, int light, int overlay, int color, Integer paint) {
+        boolean burning = stage == LaunchStage.IGNITED || stage == LaunchStage.LAUNCHED && thrust > 0;
+        matrices.pushPose();
+        matrices.translate(0, 2.0 / 16, 0);
+        if (animations != null && burning)
+            Tier1RocketAnimations.apply(matrices, animations.sample("gimbal", "Nozzle", seconds),
+                    stage == LaunchStage.IGNITED ? 0.15F : 1);
+        drawPart(model, matrices, NOZZLE, consumer, light, overlay, color, paint);
+        if (animations != null && burning)
+            Tier1RocketAnimations.apply(matrices, animations.sample("exhaust", "Glow", seconds), 1);
+        model.render(matrices, GLOW, consumer, burning ? LightTexture.FULL_BRIGHT : light, overlay,
+                burning ? 0xFFFFFFFF : 0xFF30343C);
+        matrices.popPose();
     }
 
     private static void drawPart(GCModel model, PoseStack matrices, GCModelState state, VertexConsumer consumer,

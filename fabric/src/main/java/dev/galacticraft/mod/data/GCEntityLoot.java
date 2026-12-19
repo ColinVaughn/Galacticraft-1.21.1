@@ -61,6 +61,7 @@ public class GCEntityLoot extends GCEntityLootSubProvider {
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))))));
         add(GCEntityTypes.SPIDER_EGG, noDrops());
         add(GCEntityTypes.SPIDERLING, noDrops());
+        add(GCEntityTypes.SLUDGELING, noDrops());
         add(GCEntityTypes.EVOLVED_ZOMBIE,
                 LootTable.lootTable()
                         .withPool(
@@ -243,6 +244,10 @@ public class GCEntityLoot extends GCEntityLootSubProvider {
                         .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
                                 .add(LootItem.lootTableItem(dev.galacticraft.mod.content.item.GCItems.MERCURY_CRYSTAL_SHARD)
                                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(0F, 2F))))));
+        add(GCEntityTypes.SLIMELING, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                                .add(LootItem.lootTableItem(net.minecraft.world.item.Items.SLIME_BALL)
+                                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0F, 2F)))
+                                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.lookup, UniformGenerator.between(0.0F, 1.0F))))));
         // Empty: the sentinel's reward is in the vault's treasure chest.
         add(GCEntityTypes.CALORIS_SENTINEL, LootTable.lootTable());
         add(GCEntityTypes.CLOUD_RAY, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))

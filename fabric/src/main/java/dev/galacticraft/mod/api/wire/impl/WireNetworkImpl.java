@@ -82,24 +82,28 @@ public class WireNetworkImpl extends SnapshotParticipant<Long> implements WireNe
 
         for (Direction direction : Constant.Misc.DIRECTIONS) {
             if (wire.canConnect(direction)) {
-                BlockPos adjacentPos = pos.relative(direction);
-                BlockEntity blockEntity = level.getBlockEntity(adjacentPos);
-                if (blockEntity != null && !blockEntity.isRemoved()) {
-                    if (blockEntity instanceof Wire adjacent && this.isCompatibleWith(adjacent)) {
-                        if (adjacent.getNetwork() != this && adjacent.canConnect(direction.getOpposite())) {
-                            this.addWire(adjacentPos, adjacent);
-                        }
-                        continue;
-                    }
-                }
-
-                EnergyStorage storage = EnergyStorage.SIDED.find(this.level, adjacentPos, direction.getOpposite());
-                if (storage != null && storage.supportsInsertion()) {
-                    //noinspection Java8MapApi
-                    if (this.wires.get(pos) == null) this.wires.put(pos, new EnergyStorage[6]);
-                    Objects.requireNonNull(this.wires.get(pos))[direction.get3DDataValue()] = storage;
-                }
+                this.connectSide(pos, direction);
             }
+        }
+    }
+
+    private void connectSide(@NotNull BlockPos pos, @NotNull Direction direction) {
+        BlockPos adjacentPos = pos.relative(direction);
+        BlockEntity blockEntity = level.getBlockEntity(adjacentPos);
+        if (blockEntity != null && !blockEntity.isRemoved()) {
+            if (blockEntity instanceof Wire adjacent && this.isCompatibleWith(adjacent)) {
+                if (adjacent.getNetwork() != this && adjacent.canConnect(direction.getOpposite())) {
+                    this.addWire(adjacentPos, adjacent);
+                }
+                return;
+            }
+        }
+
+        EnergyStorage storage = EnergyStorage.SIDED.find(this.level, adjacentPos, direction.getOpposite());
+        if (storage != null && storage.supportsInsertion()) {
+            //noinspection Java8MapApi
+            if (this.wires.get(pos) == null) this.wires.put(pos, new EnergyStorage[6]);
+            Objects.requireNonNull(this.wires.get(pos))[direction.get3DDataValue()] = storage;
         }
     }
 

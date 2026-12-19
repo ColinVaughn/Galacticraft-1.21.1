@@ -100,10 +100,10 @@ public class AccessoryItem extends Item implements Accessory {
         for (int slot = 0; slot < inv.getContainerSize(); ++slot) {
             if (itemStack.is(GCAccessorySlots.SLOT_TAGS.get(slot))) {
                 ItemStack itemStack2 = inv.getItem(slot);
-                if (GCAccessorySlots.ACCESSORY_SLOT_START <= slot && slot < GCAccessorySlots.ACCESSORY_SLOT_END && !itemStack2.isEmpty()) {
+                if (isOccupiedAccessorySlot(slot, itemStack2)) {
                     continue;
                 }
-                if (ItemStack.matches(itemStack, itemStack2) || (itemStack2.getItem() instanceof OxygenTankItem && OxygenTankItem.getStorage(itemStack2).getAmount() > 0)) {
+                if (blocksEquip(itemStack, itemStack2)) {
                     if (slot == GCAccessorySlots.OXYGEN_TANK_1_SLOT) {
                         continue;
                     }
@@ -120,5 +120,13 @@ public class AccessoryItem extends Item implements Accessory {
             }
         }
         return super.use(level, player, hand);
+    }
+
+    private static boolean isOccupiedAccessorySlot(int slot, ItemStack equipped) {
+        return GCAccessorySlots.ACCESSORY_SLOT_START <= slot && slot < GCAccessorySlots.ACCESSORY_SLOT_END && !equipped.isEmpty();
+    }
+
+    private static boolean blocksEquip(ItemStack itemStack, ItemStack equipped) {
+        return ItemStack.matches(itemStack, equipped) || (equipped.getItem() instanceof OxygenTankItem && OxygenTankItem.getStorage(equipped).getAmount() > 0);
     }
 }

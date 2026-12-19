@@ -86,32 +86,18 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
             case 0 -> {
                 Direction.Axis axis = state.getValue(BlockStateProperties.HORIZONTAL_AXIS);
                 Direction face = axis == Direction.Axis.X ? Direction.NORTH : Direction.EAST;
-                emitter.sprite(this.glass);
-                emitPane(emitter, face, false, false, down, up);
-                emitPane(emitter, face.getOpposite(), false, false, down, up);
-                emitter.sprite(this.frame);
-                emitBasePlate(emitter, face, down, up);
-                emitSides(emitter, face, false, false);
+                this.emitStraight(emitter, face, false, false, down, up);
             }
             case 1 -> {
                 Direction face = east || west ? Direction.NORTH : Direction.EAST;
                 boolean left = face == Direction.NORTH ? east : south;
                 boolean right = face == Direction.NORTH ? west : north;
-                emitter.sprite(this.glass);
-                emitPane(emitter, face, left, right, down, up);
-                emitPane(emitter, face.getOpposite(), right, left, down, up);
-                emitter.sprite(this.frame);
-                emitBasePlate(emitter, face, down, up);
-                emitSides(emitter, face, left, right);
+                this.emitStraight(emitter, face, left, right, down, up);
             }
             case 2 -> {
                 if (east && west || north && south) {
                     Direction face = east && west ? Direction.NORTH : Direction.EAST;
-                    emitter.sprite(this.glass);
-                    emitPane(emitter, face, true, true, down, up);
-                    emitPane(emitter, face.getOpposite(), true, true, down, up);
-                    emitter.sprite(this.frame);
-                    emitBasePlate(emitter, face, down, up);
+                    this.emitStraight(emitter, face, true, true, down, up);
                 } else {
                     emitter.sprite(this.glass);
                     emitCornerPane(emitter, east, down, north, up);
@@ -119,27 +105,44 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
                     emitCornerBasePlate(emitter, east, north, down, up);
                 }
             }
-            case 3 -> {
-                Direction missing = !north ? Direction.NORTH : !east ? Direction.EAST : !south ? Direction.SOUTH : Direction.WEST;
-                Direction face = missing.getOpposite();
-                emitter.sprite(this.glass);
-                emitBrokenPane(emitter, face, down, up);
-                emitPane(emitter, face.getOpposite(), true, true, down, up);
-                emitCenterPane(emitter, face, down, up);
-                emitter.sprite(this.frame);
-                emitBasePlate(emitter, face, down, up);
-                emitCenterBasePlate(emitter, face, down, up);
-            }
-            case 4 -> {
-                emitter.sprite(this.glass);
-                for (Direction face : Direction.Plane.HORIZONTAL) emitCenterPane(emitter, face, down, up);
-                emitter.sprite(this.frame);
-                for (Direction face : Direction.Plane.HORIZONTAL) emitCenterBasePlate(emitter, face, down, up);
-                if (!down) emitter.square(Direction.DOWN, FRAME_INSET, FRAME_INSET, 1 - FRAME_INSET, 1 - FRAME_INSET, 0).emit();
-                if (!up) emitter.square(Direction.UP, FRAME_INSET, FRAME_INSET, 1 - FRAME_INSET, 1 - FRAME_INSET, 0).emit();
-            }
+            case 3 -> this.emitThreeWay(emitter, threeWayFace(north, east, south), down, up);
+            case 4 -> this.emitCross(emitter, down, up);
         }
         return List.copyOf(quads);
+    }
+
+    private void emitStraight(NeoBakedQuadEmitter emitter, Direction face, boolean left, boolean right,
+                              boolean down, boolean up) {
+        emitter.sprite(this.glass);
+        emitPane(emitter, face, left, right, down, up);
+        emitPane(emitter, face.getOpposite(), right, left, down, up);
+        emitter.sprite(this.frame);
+        emitBasePlate(emitter, face, down, up);
+        emitSides(emitter, face, left, right);
+    }
+
+    private static Direction threeWayFace(boolean north, boolean east, boolean south) {
+        Direction missing = !north ? Direction.NORTH : !east ? Direction.EAST : !south ? Direction.SOUTH : Direction.WEST;
+        return missing.getOpposite();
+    }
+
+    private void emitThreeWay(NeoBakedQuadEmitter emitter, Direction face, boolean down, boolean up) {
+        emitter.sprite(this.glass);
+        emitBrokenPane(emitter, face, down, up);
+        emitPane(emitter, face.getOpposite(), true, true, down, up);
+        emitCenterPane(emitter, face, down, up);
+        emitter.sprite(this.frame);
+        emitBasePlate(emitter, face, down, up);
+        emitCenterBasePlate(emitter, face, down, up);
+    }
+
+    private void emitCross(NeoBakedQuadEmitter emitter, boolean down, boolean up) {
+        emitter.sprite(this.glass);
+        for (Direction face : Direction.Plane.HORIZONTAL) emitCenterPane(emitter, face, down, up);
+        emitter.sprite(this.frame);
+        for (Direction face : Direction.Plane.HORIZONTAL) emitCenterBasePlate(emitter, face, down, up);
+        if (!down) emitter.square(Direction.DOWN, FRAME_INSET, FRAME_INSET, 1 - FRAME_INSET, 1 - FRAME_INSET, 0).emit();
+        if (!up) emitter.square(Direction.UP, FRAME_INSET, FRAME_INSET, 1 - FRAME_INSET, 1 - FRAME_INSET, 0).emit();
     }
 
     private static void emitSides(NeoBakedQuadEmitter emitter, Direction direction, boolean left, boolean right) {
@@ -214,19 +217,25 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
 
     private static void emitCornerCap(NeoBakedQuadEmitter emitter, boolean east, boolean north,
                                       float y, boolean top) {
+        float ex = east ? 1 : 0;
+        float eFar = east ? 1 - FRAME_INSET : FRAME_INSET;
+        float eNear = east ? FRAME_INSET : 1 - FRAME_INSET;
+        float nFar = north ? 1 - FRAME_INSET : FRAME_INSET;
+        float nNear = north ? FRAME_INSET : 1 - FRAME_INSET;
+        float nz = north ? 0 : 1;
         if (top) {
             emitter
-                    .pos(0, east ? 1 : 0, y, east ? 1 - FRAME_INSET : FRAME_INSET)
-                    .pos(1, east ? 1 : 0, y, east ? FRAME_INSET : 1 - FRAME_INSET)
-                    .pos(2, north ? 1 - FRAME_INSET : FRAME_INSET, y, north ? 0 : 1)
-                    .pos(3, north ? FRAME_INSET : 1 - FRAME_INSET, y, north ? 0 : 1)
+                    .pos(0, ex, y, eFar)
+                    .pos(1, ex, y, eNear)
+                    .pos(2, nFar, y, nz)
+                    .pos(3, nNear, y, nz)
                     .nominalFace(Direction.UP).lockUv().emit();
         } else {
             emitter
-                    .pos(3, east ? 1 : 0, y, east ? 1 - FRAME_INSET : FRAME_INSET)
-                    .pos(2, east ? 1 : 0, y, east ? FRAME_INSET : 1 - FRAME_INSET)
-                    .pos(1, north ? 1 - FRAME_INSET : FRAME_INSET, y, north ? 0 : 1)
-                    .pos(0, north ? FRAME_INSET : 1 - FRAME_INSET, y, north ? 0 : 1)
+                    .pos(3, ex, y, eFar)
+                    .pos(2, ex, y, eNear)
+                    .pos(1, nFar, y, nz)
+                    .pos(0, nNear, y, nz)
                     .nominalFace(Direction.DOWN).lockUv().emit();
         }
     }
@@ -276,49 +285,37 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
 
     private static void emitCornerOuterShelf(NeoBakedQuadEmitter emitter, boolean east, boolean north,
                                              float y, boolean reverse, boolean top) {
-        float outerE = east
-                ? (reverse ? 1 - FRAME_INSET : FRAME_INSET)
-                : (reverse ? FRAME_INSET : 1 - FRAME_INSET);
-        float innerE = east
-                ? (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET)
-                : (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET);
-        float outerN = north
-                ? (reverse ? FRAME_INSET : 1 - FRAME_INSET)
-                : (reverse ? 1 - FRAME_INSET : FRAME_INSET);
-        float innerN = north
-                ? (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET)
-                : (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET);
+        float outerE = mirrored(east, reverse, FRAME_INSET, 1 - FRAME_INSET);
+        float innerE = mirrored(east, reverse, INNER_FRAME_INSET, 1 - INNER_FRAME_INSET);
+        float outerN = mirrored(north, reverse, 1 - FRAME_INSET, FRAME_INSET);
+        float innerN = mirrored(north, reverse, 1 - INNER_FRAME_INSET, INNER_FRAME_INSET);
         float ex = east ? 1 : 0;
         float nz = north ? 0 : 1;
 
         if (top) {
-            emitter.pos(reverse ? 3 : 0, ex, y, outerE).pos(reverse ? 2 : 1, ex, y, innerE)
-                    .pos(reverse ? 1 : 2, innerN, y, nz).pos(reverse ? 0 : 3, outerN, y, nz)
+            emitter.pos(vertex(0, reverse), ex, y, outerE).pos(vertex(1, reverse), ex, y, innerE)
+                    .pos(vertex(2, reverse), innerN, y, nz).pos(vertex(3, reverse), outerN, y, nz)
                     .nominalFace(Direction.DOWN).lockUv().emit();
         } else {
-            emitter.pos(reverse ? 0 : 3, ex, y, outerE).pos(reverse ? 1 : 2, ex, y, innerE)
-                    .pos(reverse ? 2 : 1, innerN, y, nz).pos(reverse ? 3 : 0, outerN, y, nz)
+            emitter.pos(vertex(3, reverse), ex, y, outerE).pos(vertex(2, reverse), ex, y, innerE)
+                    .pos(vertex(1, reverse), innerN, y, nz).pos(vertex(0, reverse), outerN, y, nz)
                     .nominalFace(Direction.UP).lockUv().emit();
         }
     }
 
     private static void emitCornerConnector(NeoBakedQuadEmitter emitter, boolean east, boolean north,
                                             float outerY, float innerY, boolean reverse, boolean top) {
-        float ez = east
-                ? (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET)
-                : (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET);
-        float nx = north
-                ? (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET)
-                : (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET);
+        float ez = mirrored(east, reverse, INNER_FRAME_INSET, 1 - INNER_FRAME_INSET);
+        float nx = mirrored(north, reverse, 1 - INNER_FRAME_INSET, INNER_FRAME_INSET);
         float ex = east ? 1 : 0;
         float nz = north ? 0 : 1;
 
         if (top) {
-            emitter.pos(reverse ? 3 : 0, ex, outerY, ez).pos(reverse ? 2 : 1, ex, innerY, ez)
-                    .pos(reverse ? 1 : 2, nx, innerY, nz).pos(reverse ? 0 : 3, nx, outerY, nz);
+            emitter.pos(vertex(0, reverse), ex, outerY, ez).pos(vertex(1, reverse), ex, innerY, ez)
+                    .pos(vertex(2, reverse), nx, innerY, nz).pos(vertex(3, reverse), nx, outerY, nz);
         } else {
-            emitter.pos(reverse ? 0 : 3, ex, outerY, ez).pos(reverse ? 1 : 2, ex, innerY, ez)
-                    .pos(reverse ? 2 : 1, nx, innerY, nz).pos(reverse ? 3 : 0, nx, outerY, nz);
+            emitter.pos(vertex(3, reverse), ex, outerY, ez).pos(vertex(2, reverse), ex, innerY, ez)
+                    .pos(vertex(1, reverse), nx, innerY, nz).pos(vertex(0, reverse), nx, outerY, nz);
         }
         float farU = top ? 9.65F : 10;
         emitter.uv(0, 4, top ? 13 : 2).uv(1, farU, top ? 14 : 2)
@@ -327,26 +324,30 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
 
     private static void emitCornerInnerShelf(NeoBakedQuadEmitter emitter, boolean east, boolean north,
                                              float y, boolean reverse, boolean top) {
-        float nearE = east
-                ? (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET)
-                : (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET);
+        float nearE = mirrored(east, reverse, INNER_FRAME_INSET, 1 - INNER_FRAME_INSET);
         float farE = 1 - nearE;
-        float nearN = north
-                ? (reverse ? INNER_FRAME_INSET : 1 - INNER_FRAME_INSET)
-                : (reverse ? 1 - INNER_FRAME_INSET : INNER_FRAME_INSET);
+        float nearN = mirrored(north, reverse, 1 - INNER_FRAME_INSET, INNER_FRAME_INSET);
         float farN = 1 - nearN;
         float ex = east ? 1 : 0;
         float nz = north ? 0 : 1;
 
         if (top) {
-            emitter.pos(reverse ? 3 : 0, ex, y, nearE).pos(reverse ? 2 : 1, ex, y, farE)
-                    .pos(reverse ? 1 : 2, farN, y, nz).pos(reverse ? 0 : 3, nearN, y, nz)
+            emitter.pos(vertex(0, reverse), ex, y, nearE).pos(vertex(1, reverse), ex, y, farE)
+                    .pos(vertex(2, reverse), farN, y, nz).pos(vertex(3, reverse), nearN, y, nz)
                     .nominalFace(Direction.DOWN).lockUv().emit();
         } else {
-            emitter.pos(reverse ? 0 : 3, ex, y, nearE).pos(reverse ? 1 : 2, ex, y, farE)
-                    .pos(reverse ? 2 : 1, farN, y, nz).pos(reverse ? 3 : 0, nearN, y, nz)
+            emitter.pos(vertex(3, reverse), ex, y, nearE).pos(vertex(2, reverse), ex, y, farE)
+                    .pos(vertex(1, reverse), farN, y, nz).pos(vertex(0, reverse), nearN, y, nz)
                     .nominalFace(Direction.UP).lockUv().emit();
         }
+    }
+
+    private static float mirrored(boolean flag, boolean reverse, float forward, float backward) {
+        return flag ? (reverse ? backward : forward) : (reverse ? forward : backward);
+    }
+
+    private static int vertex(int index, boolean reverse) {
+        return reverse ? 3 - index : index;
     }
 
     private static void emitBasePlate(NeoBakedQuadEmitter emitter, Direction direction, boolean down, boolean up) {
@@ -356,19 +357,24 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
             emitter.square(direction, 0, 0, 1, INNER_FRAME_THICKNESS, INNER_FRAME_INSET).emit();
             emitter.square(direction.getOpposite(), 0, 0, 1, FRAME_THICKNESS, FRAME_INSET).emit();
             emitter.square(direction.getOpposite(), 0, 0, 1, INNER_FRAME_THICKNESS, INNER_FRAME_INSET).emit();
-            emitter.square(Direction.UP, side ? FRAME_INSET : 0, side ? 0 : FRAME_INSET, side ? 1 - FRAME_INSET : 1, side ? 1 : 1 - FRAME_INSET, 1 - FRAME_THICKNESS).emit();
-            emitter.square(Direction.UP, side ? INNER_FRAME_INSET : 0, side ? 0 : INNER_FRAME_INSET, side ? 1 - INNER_FRAME_INSET : 1, side ? 1 : 1 - INNER_FRAME_INSET, 1 - INNER_FRAME_THICKNESS).emit();
-            emitter.square(Direction.DOWN, side ? FRAME_INSET : 0, side ? 0 : FRAME_INSET, side ? 1 - FRAME_INSET : 1, side ? 1 : 1 - FRAME_INSET, 0).emit();
+            emitBasePlateStrip(emitter, Direction.UP, side, FRAME_INSET, 1 - FRAME_THICKNESS);
+            emitBasePlateStrip(emitter, Direction.UP, side, INNER_FRAME_INSET, 1 - INNER_FRAME_THICKNESS);
+            emitBasePlateStrip(emitter, Direction.DOWN, side, FRAME_INSET, 0);
         }
         if (!up) {
             emitter.square(direction, 0, 1 - FRAME_THICKNESS, 1, 1, FRAME_INSET).emit();
             emitter.square(direction, 0, 1 - INNER_FRAME_THICKNESS, 1, 1, INNER_FRAME_INSET).emit();
             emitter.square(direction.getOpposite(), 0, 1 - FRAME_THICKNESS, 1, 1, FRAME_INSET).emit();
             emitter.square(direction.getOpposite(), 0, 1 - INNER_FRAME_THICKNESS, 1, 1, INNER_FRAME_INSET).emit();
-            emitter.square(Direction.DOWN, side ? FRAME_INSET : 0, side ? 0 : FRAME_INSET, side ? 1 - FRAME_INSET : 1, side ? 1 : 1 - FRAME_INSET, 1 - FRAME_THICKNESS).emit();
-            emitter.square(Direction.DOWN, side ? INNER_FRAME_INSET : 0, side ? 0 : INNER_FRAME_INSET, side ? 1 - INNER_FRAME_INSET : 1, side ? 1 : 1 - INNER_FRAME_INSET, 1 - INNER_FRAME_THICKNESS).emit();
-            emitter.square(Direction.UP, side ? FRAME_INSET : 0, side ? 0 : FRAME_INSET, side ? 1 - FRAME_INSET : 1, side ? 1 : 1 - FRAME_INSET, 0).emit();
+            emitBasePlateStrip(emitter, Direction.DOWN, side, FRAME_INSET, 1 - FRAME_THICKNESS);
+            emitBasePlateStrip(emitter, Direction.DOWN, side, INNER_FRAME_INSET, 1 - INNER_FRAME_THICKNESS);
+            emitBasePlateStrip(emitter, Direction.UP, side, FRAME_INSET, 0);
         }
+    }
+
+    // side (X-axis pane) swaps which axis the inset applies to.
+    private static void emitBasePlateStrip(NeoBakedQuadEmitter emitter, Direction face, boolean side, float inset, float depth) {
+        emitter.square(face, side ? inset : 0, side ? 0 : inset, side ? 1 - inset : 1, side ? 1 : 1 - inset, depth).emit();
     }
 
     private static void emitCenterBasePlate(NeoBakedQuadEmitter emitter, Direction direction, boolean down, boolean up) {
@@ -390,37 +396,33 @@ public final class VacuumGlassBakedModelNeoForge implements BakedModel {
 
     private static void emitCenterHorizontal(NeoBakedQuadEmitter emitter, Direction direction, boolean top) {
         Direction face = top ? Direction.DOWN : Direction.UP;
+        Direction cap = top ? Direction.UP : Direction.DOWN;
         float outerDepth = 1 - FRAME_THICKNESS;
         float innerDepth = 1 - INNER_FRAME_THICKNESS;
+        float northMinZ = top ? 0 : 1 - PANE_INSET;
+        float northMaxZ = top ? PANE_INSET : 1;
+        float southMinZ = top ? 1 - PANE_INSET : 0;
+        float southMaxZ = top ? 1 : PANE_INSET;
         switch (direction) {
             case NORTH -> {
-                emitter.square(face, FRAME_INSET, top ? 0 : 1 - PANE_INSET,
-                        1 - FRAME_INSET, top ? PANE_INSET : 1, outerDepth).emit();
-                emitter.square(face, INNER_FRAME_INSET, top ? 0 : 1 - PANE_INSET,
-                        1 - INNER_FRAME_INSET, top ? PANE_INSET : 1, innerDepth).emit();
-                emitter.square(top ? Direction.UP : Direction.DOWN, FRAME_INSET,
-                        top ? 1 - FRAME_INSET : 1 - FRAME_INSET,
-                        1 - FRAME_INSET, top ? 1 : 1, 0).emit();
+                emitter.square(face, FRAME_INSET, northMinZ, 1 - FRAME_INSET, northMaxZ, outerDepth).emit();
+                emitter.square(face, INNER_FRAME_INSET, northMinZ, 1 - INNER_FRAME_INSET, northMaxZ, innerDepth).emit();
+                emitter.square(cap, FRAME_INSET, 1 - FRAME_INSET, 1 - FRAME_INSET, 1, 0).emit();
             }
             case SOUTH -> {
-                emitter.square(face, FRAME_INSET, top ? 1 - PANE_INSET : 0,
-                        1 - FRAME_INSET, top ? 1 : PANE_INSET, outerDepth).emit();
-                emitter.square(face, INNER_FRAME_INSET, top ? 1 - PANE_INSET : 0,
-                        1 - INNER_FRAME_INSET, top ? 1 : PANE_INSET, innerDepth).emit();
-                emitter.square(top ? Direction.UP : Direction.DOWN, FRAME_INSET, 0,
-                        1 - FRAME_INSET, FRAME_INSET, 0).emit();
+                emitter.square(face, FRAME_INSET, southMinZ, 1 - FRAME_INSET, southMaxZ, outerDepth).emit();
+                emitter.square(face, INNER_FRAME_INSET, southMinZ, 1 - INNER_FRAME_INSET, southMaxZ, innerDepth).emit();
+                emitter.square(cap, FRAME_INSET, 0, 1 - FRAME_INSET, FRAME_INSET, 0).emit();
             }
             case WEST -> {
                 emitter.square(face, 0, FRAME_INSET, PANE_INSET, 1 - FRAME_INSET, outerDepth).emit();
                 emitter.square(face, 0, INNER_FRAME_INSET, PANE_INSET, 1 - INNER_FRAME_INSET, innerDepth).emit();
-                emitter.square(top ? Direction.UP : Direction.DOWN, 0, FRAME_INSET,
-                        FRAME_INSET, 1 - FRAME_INSET, 0).emit();
+                emitter.square(cap, 0, FRAME_INSET, FRAME_INSET, 1 - FRAME_INSET, 0).emit();
             }
             case EAST -> {
                 emitter.square(face, 1 - PANE_INSET, FRAME_INSET, 1, 1 - FRAME_INSET, outerDepth).emit();
                 emitter.square(face, 1 - PANE_INSET, INNER_FRAME_INSET, 1, 1 - INNER_FRAME_INSET, innerDepth).emit();
-                emitter.square(top ? Direction.UP : Direction.DOWN, 1 - FRAME_INSET, FRAME_INSET,
-                        1, 1 - FRAME_INSET, 0).emit();
+                emitter.square(cap, 1 - FRAME_INSET, FRAME_INSET, 1, 1 - FRAME_INSET, 0).emit();
             }
         }
     }

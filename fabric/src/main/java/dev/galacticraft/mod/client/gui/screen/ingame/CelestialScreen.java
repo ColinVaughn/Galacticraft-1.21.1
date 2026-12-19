@@ -412,49 +412,54 @@ public class CelestialScreen extends Screen implements ClientSatelliteAccessor.S
                 continue;
             }
 
-            double halfIconSize = entry.getValue().z * 0.5D; // Z-value holds size on-screen
-            if (mouseX >= entry.getValue().x - halfIconSize && mouseX <= entry.getValue().x + halfIconSize && mouseY >= entry.getValue().y - halfIconSize && mouseY <= entry.getValue().y + halfIconSize) {
-                if (this.selectedBody != bodyClicked || !this.isZoomed()) {
-                    if (this.isSelected() && this.selectedBody != bodyClicked) {
-                        if (this.isZoomed()) {
-                            this.selectionState = EnumSelection.SELECTED;
-                        }
-                    }
-
-                    if (bodyClicked != this.selectedBody) {
-                        this.lastSelectedBody = this.selectedBody;
-                        this.animateGrandchildren = 0;
-                        if (!this.isGrandchildBody(this.selectedBody) || this.selectedBody.parentValue(this.celestialBodies) != bodyClicked) {
-                            // Only unzoom if the new selected body is not the child of the previously selected body
-                            this.selectionState = EnumSelection.UNSELECTED;
-                        }
-                    } else {
-                        this.doneZooming = false;
-                        this.planetZoom = 0.0F;
-                    }
-
-                    this.selectedBody = bodyClicked;
-                    this.ticksSinceSelectionF = 0.0F;
-                    this.selectionState = EnumSelection.values()[this.selectionState.ordinal() + 1];
-
-                    if (this.selectionState == EnumSelection.UNSELECTED) {
-                        this.preSelectZoom = this.zoom;
-                        this.preSelectPosition = this.position;
-                    }
-
-                    if (this.isGrandchildBody(bodyClicked)) {
-                        this.selectionState = EnumSelection.ZOOMED;
-                    }
-
-                    if (this.isZoomed()) {
-                        this.ticksSinceMenuOpenF = 0.0F;
-                    }
-
-                    return true;
-                }
+            if (isOverIcon(mouseX, mouseY, entry.getValue()) && (this.selectedBody != bodyClicked || !this.isZoomed())) {
+                this.selectClickedBody(bodyClicked);
+                return true;
             }
         }
         return false;
+    }
+
+    private static boolean isOverIcon(double mouseX, double mouseY, Vec3 iconPos) {
+        double halfIconSize = iconPos.z * 0.5D; // Z-value holds size on-screen
+        return mouseX >= iconPos.x - halfIconSize && mouseX <= iconPos.x + halfIconSize && mouseY >= iconPos.y - halfIconSize && mouseY <= iconPos.y + halfIconSize;
+    }
+
+    private void selectClickedBody(CelestialBody<?, ?> bodyClicked) {
+        if (this.isSelected() && this.selectedBody != bodyClicked) {
+            if (this.isZoomed()) {
+                this.selectionState = EnumSelection.SELECTED;
+            }
+        }
+
+        if (bodyClicked != this.selectedBody) {
+            this.lastSelectedBody = this.selectedBody;
+            this.animateGrandchildren = 0;
+            if (!this.isGrandchildBody(this.selectedBody) || this.selectedBody.parentValue(this.celestialBodies) != bodyClicked) {
+                // Only unzoom if the new selected body is not the child of the previously selected body
+                this.selectionState = EnumSelection.UNSELECTED;
+            }
+        } else {
+            this.doneZooming = false;
+            this.planetZoom = 0.0F;
+        }
+
+        this.selectedBody = bodyClicked;
+        this.ticksSinceSelectionF = 0.0F;
+        this.selectionState = EnumSelection.values()[this.selectionState.ordinal() + 1];
+
+        if (this.selectionState == EnumSelection.UNSELECTED) {
+            this.preSelectZoom = this.zoom;
+            this.preSelectPosition = this.position;
+        }
+
+        if (this.isGrandchildBody(bodyClicked)) {
+            this.selectionState = EnumSelection.ZOOMED;
+        }
+
+        if (this.isZoomed()) {
+            this.ticksSinceMenuOpenF = 0.0F;
+        }
     }
 
     @Override

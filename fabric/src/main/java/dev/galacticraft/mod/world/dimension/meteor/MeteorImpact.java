@@ -151,24 +151,29 @@ public final class MeteorImpact {
                 int columnDepth = Mth.ceil(depth * (1.0 - normalised * normalised));
                 if (columnDepth <= 0 && horizontal > columnRadius * 0.85) continue;
 
-                boolean floorRecorded = false;
-                for (int dy = -columnDepth; dy <= clearance; dy++) {
-                    cursor.set(impact.getX() + dx, impact.getY() + dy, impact.getZ() + dz);
-                    if (level.isOutsideBuildHeight(cursor)) continue;
-
-                    BlockState state = level.getBlockState(cursor);
-                    if (state.isAir()) continue;
-                    if (state.getDestroySpeed(level, cursor) < 0.0f) continue; // bedrock and friends
-
-                    if (!floorRecorded) {
-                        floor.add(cursor.immutable());
-                        floorRecorded = true;
-                    }
-                    level.setBlock(cursor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                }
+                excavateColumn(level, impact, dx, dz, columnDepth, clearance, cursor, floor);
             }
         }
         return floor;
+    }
+
+    private static void excavateColumn(ServerLevel level, BlockPos impact, int dx, int dz, int columnDepth, int clearance,
+                                       BlockPos.MutableBlockPos cursor, List<BlockPos> floor) {
+        boolean floorRecorded = false;
+        for (int dy = -columnDepth; dy <= clearance; dy++) {
+            cursor.set(impact.getX() + dx, impact.getY() + dy, impact.getZ() + dz);
+            if (level.isOutsideBuildHeight(cursor)) continue;
+
+            BlockState state = level.getBlockState(cursor);
+            if (state.isAir()) continue;
+            if (state.getDestroySpeed(level, cursor) < 0.0f) continue; // bedrock and friends
+
+            if (!floorRecorded) {
+                floor.add(cursor.immutable());
+                floorRecorded = true;
+            }
+            level.setBlock(cursor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 
     /**

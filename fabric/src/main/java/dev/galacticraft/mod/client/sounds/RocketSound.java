@@ -118,43 +118,50 @@ public class RocketSound extends AbstractTickableSoundInstance {
             return;
         }
         if (this.rocket.isAlive() && rocket.level() == mc.level) {
-            if (this.rocket.getLaunchStage() == LaunchStage.IGNITED) {
-                if (!ignition) {
-                    this.pitch = 0.0F;
-                    ignition = true;
-                }
-                if (this.rocket.getTimeBeforeLaunch() < this.rocket.getPreLaunchWait()) {
-                    if (this.pitch < 1.0F) {
-                        this.pitch += 0.0025F;
-                    }
-
-                    if (this.pitch > 1.0F) {
-                        this.pitch = 1.0F;
-                    }
-                }
-            } else if (this.rocket.getLaunchStage() == LaunchStage.LAUNCHED) {
-                pitch = 1.0F;
-            } else {
-                stopRocket();
-            }
-
-            if (this.rocket.getLaunchStage().ordinal() >= LaunchStage.IGNITED.ordinal()) {
-                if (this.rocket.getY() > Constant.SPACE_HEIGHT) {
-                    this.volume = 0F;
-                    if (this.rocket.getLaunchStage() != LaunchStage.FAILED) {
-                        stopRocket();
-                    }
-                } else if (this.rocket.getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT) {
-                    this.volume = 1.0F - ((float) (this.rocket.getY() - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT)) / ((float) (Constant.SPACE_HEIGHT - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT));
-                } else {
-                    this.volume = 1.0F;
-                }
-            }
+            updateStagePitch();
+            updateAltitudeVolume();
 
             if (relative) setSoundLocation(0, 0, 0);
             else setSoundLocation(rocket.getX(), rocket.getY(), rocket.getZ());
         } else {
             stopRocket();
+        }
+    }
+
+    private void updateStagePitch() {
+        if (this.rocket.getLaunchStage() == LaunchStage.IGNITED) {
+            if (!ignition) {
+                this.pitch = 0.0F;
+                ignition = true;
+            }
+            if (this.rocket.getTimeBeforeLaunch() < this.rocket.getPreLaunchWait()) {
+                if (this.pitch < 1.0F) {
+                    this.pitch += 0.0025F;
+                }
+
+                if (this.pitch > 1.0F) {
+                    this.pitch = 1.0F;
+                }
+            }
+        } else if (this.rocket.getLaunchStage() == LaunchStage.LAUNCHED) {
+            pitch = 1.0F;
+        } else {
+            stopRocket();
+        }
+    }
+
+    private void updateAltitudeVolume() {
+        if (this.rocket.getLaunchStage().ordinal() >= LaunchStage.IGNITED.ordinal()) {
+            if (this.rocket.getY() > Constant.SPACE_HEIGHT) {
+                this.volume = 0F;
+                if (this.rocket.getLaunchStage() != LaunchStage.FAILED) {
+                    stopRocket();
+                }
+            } else if (this.rocket.getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT) {
+                this.volume = 1.0F - ((float) (this.rocket.getY() - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT)) / ((float) (Constant.SPACE_HEIGHT - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT));
+            } else {
+                this.volume = 1.0F;
+            }
         }
     }
 

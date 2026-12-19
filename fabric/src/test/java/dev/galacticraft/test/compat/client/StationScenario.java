@@ -40,18 +40,25 @@ import dev.galacticraft.mod.client.gui.screen.ingame.CelestialSelectionScreen;
 import dev.galacticraft.mod.content.GCCelestialBodies;
 import dev.galacticraft.mod.content.block.entity.ParachestBlockEntity;
 import dev.galacticraft.mod.content.entity.ParachestEntity;
+import dev.galacticraft.mod.content.entity.vehicle.RocketCargoLogic;
 import dev.galacticraft.mod.content.item.GCItems;
 import dev.galacticraft.mod.network.c2s.SatelliteUpdatePayload;
+import dev.galacticraft.mod.screen.ParachestMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -69,6 +76,8 @@ public final class StationScenario implements ClientScenario {
     private volatile BlockPos anchor;
     private CelestialSelectionScreen screen;
     private Vec3 release;
+    private BlockPos landing;
+    private int serverChestSize, serverMenuSlots;
 
     @Override
     public boolean tick(Minecraft client, int ticks) {
@@ -143,7 +152,10 @@ public final class StationScenario implements ClientScenario {
                     var player = server.getPlayerList().getPlayers().getFirst();
                     player.getInventory().clearContent();
                     var stored = GCServerPlayer.get(player);
-                    stored.setRocketStacks(NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.DIAMOND, 5), ItemStack.EMPTY, ItemStack.EMPTY));
+                    // Less than a full row of cargo gives a parachest with no cargo rows, which hid #29.
+                    var hold = NonNullList.withSize(RocketCargoLogic.storageSlots(1, 3) + 2, ItemStack.EMPTY);
+                    hold.set(0, new ItemStack(Items.DIAMOND, 5));
+                    stored.setRocketStacks(hold);
                     stored.setLaunchpadStack(new ItemStack(GCBlocks.ROCKET_LAUNCH_PAD, 9));
                     ItemStack rocket = GCItems.ROCKET.getDefaultInstance();
                     rocket.set(GCDataComponents.ROCKET_FUEL, FUEL);
@@ -185,7 +197,7 @@ public final class StationScenario implements ClientScenario {
                 ++wait;
                 var server = client.getSingleplayerServer();
                 var station = clientStation(client, ownId).config().getWorld();
-                BlockPos landing = anchor.offset(1, 1, 1);
+                landing = anchor.offset(1, 1, 1);
                 String result = onServer(client, () -> {
                     var level = server.getLevel(station);
                     if (!level.getBlockState(landing).is(GCBlocks.PARACHEST)) return null;
@@ -207,11 +219,41 @@ public final class StationScenario implements ClientScenario {
                 if (++wait < 10) return false;
                 Screenshot.grab(client.gameDirectory, "station-parachest-landed.png", client.getMainRenderTarget(), ignored -> {});
                 ClientScenarios.LOGGER.info("Station parachest released at {} from the station anchor", release);
+                var server = client.getSingleplayerServer();
+                var station = clientStation(client, ownId).config().getWorld();
+                int[] sizes = onServer(client, () -> {
+                    var level = server.getLevel(station);
+                    var player = server.getPlayerList().getPlayers().getFirst();
+                    level.getBlockState(landing).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(landing), Direction.UP, landing, false));
+                    var chest = (ParachestBlockEntity) level.getBlockEntity(landing);
+                    return new int[]{chest.getContainerSize(), player.containerMenu.slots.size()};
+                });
+                serverChestSize = sizes[0];
+                serverMenuSlots = sizes[1];
+                next(7);
+            }
+            case 7 -> {
+                if (!(client.player.containerMenu instanceof ParachestMenu menu)) {
+                    check(++wait < 100, "opening the landed parachest never opened its menu on the client");
+                    return false;
+                }
+                int clientChestSize = ((Container) client.level.getBlockEntity(landing)).getContainerSize();
+                check(clientChestSize == serverChestSize, "the client's parachest has " + clientChestSize + " slots, the server's " + serverChestSize);
+                check(menu.slots.size() == serverMenuSlots, "the client's parachest menu has " + menu.slots.size() + " slots, the server's " + serverMenuSlots);
+                check(menu.slots.stream().anyMatch(slot -> slot.container == menu.getContainer() && slot.getItem().is(Items.DIAMOND)),
+                        "the hold never showed up in the client's parachest menu");
+                ClientScenarios.LOGGER.info("Station parachest opened: {} chest slots, {} menu slots on both sides", clientChestSize, menu.slots.size());
+                client.player.closeContainer();
                 return true;
             }
             default -> { }
         }
         return false;
+    }
+
+    @Override
+    public boolean ticksOver(Screen screen) {
+        return stage == 7 && screen instanceof AbstractContainerScreen<?>;
     }
 
     private void next(int stage) {

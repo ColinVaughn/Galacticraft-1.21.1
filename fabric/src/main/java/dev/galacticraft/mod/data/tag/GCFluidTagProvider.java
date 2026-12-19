@@ -58,6 +58,9 @@ public class GCFluidTagProvider extends FabricTagProvider.FluidTagProvider {
                 .add(GCFluids.FLOWING_SULFURIC_ACID);
         this.getOrCreateTagBuilder(GCFluidTags.SULFURIC_ACID_COMMON)
                 .addTag(GCFluidTags.SULFURIC_ACID);
+        this.getOrCreateTagBuilder(GCFluidTags.BACTERIAL_SLUDGE)
+                .add(GCFluids.BACTERIAL_SLUDGE)
+                .add(GCFluids.FLOWING_BACTERIAL_SLUDGE);
 
         this.getOrCreateTagBuilder(GCFluidTags.LIQUID_OXYGEN)
                 .add(GCFluids.LIQUID_OXYGEN);

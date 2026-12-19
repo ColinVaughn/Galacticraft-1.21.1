@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.phys.AABB;
 import java.util.Optional;
 
@@ -22,17 +24,28 @@ public final class JupiterLanding {
             for (int dx = -ring; dx <= ring; dx++) for (int dz = -ring; dz <= ring; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
                 int cx = x + dx * 32, cz = z + dz * 32;
-                int predicted = generator.getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, level, random);
-                if (predicted < 208 || predicted > 240) continue;
-                level.getChunk(cx >> 4, cz >> 4);
-                BlockPos site = new BlockPos(cx, level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz), cz);
-                if (level.getBlockState(site.below()).is(GCBlocks.ROCKET_LAUNCH_PAD)) site = site.below();
-                if (hasSupport(level, site) && clear(level, site, 5, 9, true)) {
-                    installPad(level, site);
-                    return Optional.of(site);
-                }
+                BlockPos site = prepareSurfaceSite(level, generator, random, cx, cz);
+                if (site != null) return Optional.of(site);
             }
         }
+        return prepareCloudPlatform(level, x, z);
+    }
+
+    /** Null when the site is unsupported or blocked. */
+    private static BlockPos prepareSurfaceSite(ServerLevel level, ChunkGenerator generator, RandomState random, int cx, int cz) {
+        int predicted = generator.getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, level, random);
+        if (predicted < 208 || predicted > 240) return null;
+        level.getChunk(cx >> 4, cz >> 4);
+        BlockPos site = new BlockPos(cx, level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz), cz);
+        if (level.getBlockState(site.below()).is(GCBlocks.ROCKET_LAUNCH_PAD)) site = site.below();
+        if (hasSupport(level, site) && clear(level, site, 5, 9, true)) {
+            installPad(level, site);
+            return site;
+        }
+        return null;
+    }
+
+    private static Optional<BlockPos> prepareCloudPlatform(ServerLevel level, int x, int z) {
         for (int y = 240; y <= 288; y += 16) {
             for (int shift = 0; shift <= 4; shift++) {
                 BlockPos site = new BlockPos(x + shift * 32, y, z);

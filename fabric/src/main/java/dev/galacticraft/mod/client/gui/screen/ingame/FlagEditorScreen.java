@@ -871,21 +871,7 @@ final class FlagEditorScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
             int left = getX(), top = getY(), s = this.scale;
-            int[] pixels = canvas.copyPixels();
-            for (int y = 0; y < FlagCanvas.HEIGHT; y++) {
-                int x = 0;
-                while (x < FlagCanvas.WIDTH) {
-                    int color = pixels[y * FlagCanvas.WIDTH + x];
-                    int end = x + 1;
-                    if (color == FlagCanvas.CLEAR) {
-                        graphics.fill(left + x * s, top + y * s, left + end * s, top + (y + 1) * s, checker(x, y));
-                    } else {
-                        while (end < FlagCanvas.WIDTH && pixels[y * FlagCanvas.WIDTH + end] == color) end++;
-                        graphics.fill(left + x * s, top + y * s, left + end * s, top + (y + 1) * s, color);
-                    }
-                    x = end;
-                }
-            }
+            this.drawPixels(graphics, left, top, s);
             if (grid && s >= 3) {
                 for (int x = 1; x < FlagCanvas.WIDTH; x++) {
                     graphics.fill(left + x * s, top, left + x * s + 1, top + getHeight(), guide(x, FlagCanvas.WIDTH));
@@ -909,14 +895,36 @@ final class FlagEditorScreen extends Screen {
                 this.cursorY = this.cellY(mouseY);
             }
             if (this.isHoveredOrFocused() && stroke == null) {
-                int size = tool.freehand() || tool.shaped() ? brushSize : 1;
-                int from = -(size - 1) / 2;
-                this.outlineCells(graphics, this.cursorX + from, this.cursorY + from, size, 0xFFFFFFFF);
-                if (mirrorX) this.outlineCells(graphics, FlagCanvas.WIDTH - 1 - this.cursorX + from, this.cursorY + from, size, 0x80FFFFFF);
-                if (mirrorY) this.outlineCells(graphics, this.cursorX + from, FlagCanvas.HEIGHT - 1 - this.cursorY + from, size, 0x80FFFFFF);
-                if (mirrorX && mirrorY) {
-                    this.outlineCells(graphics, FlagCanvas.WIDTH - 1 - this.cursorX + from, FlagCanvas.HEIGHT - 1 - this.cursorY + from, size, 0x80FFFFFF);
+                this.drawBrushCursor(graphics);
+            }
+        }
+
+        private void drawPixels(GuiGraphics graphics, int left, int top, int s) {
+            int[] pixels = canvas.copyPixels();
+            for (int y = 0; y < FlagCanvas.HEIGHT; y++) {
+                int x = 0;
+                while (x < FlagCanvas.WIDTH) {
+                    int color = pixels[y * FlagCanvas.WIDTH + x];
+                    int end = x + 1;
+                    if (color == FlagCanvas.CLEAR) {
+                        graphics.fill(left + x * s, top + y * s, left + end * s, top + (y + 1) * s, checker(x, y));
+                    } else {
+                        while (end < FlagCanvas.WIDTH && pixels[y * FlagCanvas.WIDTH + end] == color) end++;
+                        graphics.fill(left + x * s, top + y * s, left + end * s, top + (y + 1) * s, color);
+                    }
+                    x = end;
                 }
+            }
+        }
+
+        private void drawBrushCursor(GuiGraphics graphics) {
+            int size = tool.freehand() || tool.shaped() ? brushSize : 1;
+            int from = -(size - 1) / 2;
+            this.outlineCells(graphics, this.cursorX + from, this.cursorY + from, size, 0xFFFFFFFF);
+            if (mirrorX) this.outlineCells(graphics, FlagCanvas.WIDTH - 1 - this.cursorX + from, this.cursorY + from, size, 0x80FFFFFF);
+            if (mirrorY) this.outlineCells(graphics, this.cursorX + from, FlagCanvas.HEIGHT - 1 - this.cursorY + from, size, 0x80FFFFFF);
+            if (mirrorX && mirrorY) {
+                this.outlineCells(graphics, FlagCanvas.WIDTH - 1 - this.cursorX + from, FlagCanvas.HEIGHT - 1 - this.cursorY + from, size, 0x80FFFFFF);
             }
         }
 

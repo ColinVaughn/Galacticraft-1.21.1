@@ -24,6 +24,7 @@ package dev.galacticraft.mod.data.loot;
 
 import com.google.common.collect.Sets;
 import dev.galacticraft.mod.content.GCRegistry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.resources.ResourceKey;
@@ -63,39 +64,48 @@ public abstract class GCEntityLootSubProvider extends EntityLootSubProvider {
                             EntityType<?> entityType2 = entityType.value();
                             if (entityType2.isEnabled(this.allowed)) {
                                 if (canHaveLootTable(entityType2)) {
-                                    Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType2);
-                                    ResourceKey<LootTable> key = entityType2.getDefaultLootTable();
-                                    if (!key.equals(BuiltInLootTables.EMPTY) && entityType2.isEnabled(this.required) && (map == null || !map.containsKey(key))) {
-                                        throw new IllegalStateException(String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", key, entityType.key().location()));
-                                    }
-
-                                    if (map != null) {
-                                        map.forEach((lootTableId, lootTableBuilder) -> {
-                                            if (!set.add(lootTableId)) {
-                                                throw new IllegalStateException(String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", lootTableId, entityType.key().location()));
-                                            } else {
-                                                biConsumer.accept(lootTableId, lootTableBuilder);
-                                            }
-                                        });
-                                    }
+                                    this.emitLootTables(entityType, set, biConsumer);
                                 } else {
-                                    Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType2);
-                                    if (map != null) {
-                                        throw new IllegalStateException(
-                                                String.format(
-                                                        Locale.ROOT,
-                                                        "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                                        map.keySet().stream().map(ResourceKey::toString).collect(Collectors.joining(",")),
-                                                        entityType.key().location()
-                                                )
-                                        );
-                                    }
+                                    this.rejectLootTables(entityType);
                                 }
                             }
                         }
                 );
         if (!this.map.isEmpty()) {
             throw new IllegalStateException("Created loot tables for entities not supported by datapack: " + this.map.keySet());
+        }
+    }
+
+    private void emitLootTables(Holder.Reference<EntityType<?>> entityType, Set<ResourceKey<LootTable>> set, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
+        EntityType<?> entityType2 = entityType.value();
+        Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType2);
+        ResourceKey<LootTable> key = entityType2.getDefaultLootTable();
+        if (!key.equals(BuiltInLootTables.EMPTY) && entityType2.isEnabled(this.required) && (map == null || !map.containsKey(key))) {
+            throw new IllegalStateException(String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", key, entityType.key().location()));
+        }
+
+        if (map != null) {
+            map.forEach((lootTableId, lootTableBuilder) -> {
+                if (!set.add(lootTableId)) {
+                    throw new IllegalStateException(String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", lootTableId, entityType.key().location()));
+                } else {
+                    biConsumer.accept(lootTableId, lootTableBuilder);
+                }
+            });
+        }
+    }
+
+    private void rejectLootTables(Holder.Reference<EntityType<?>> entityType) {
+        Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType.value());
+        if (map != null) {
+            throw new IllegalStateException(
+                    String.format(
+                            Locale.ROOT,
+                            "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
+                            map.keySet().stream().map(ResourceKey::toString).collect(Collectors.joining(",")),
+                            entityType.key().location()
+                    )
+            );
         }
     }
 

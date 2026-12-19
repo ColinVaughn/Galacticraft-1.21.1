@@ -108,6 +108,18 @@ public class SpiderQueenModel extends EntityModel<SpiderBoss> {
         leftMandible.yRot = (-5.0F - attack * 20.0F) * DEG;
         rightMandible.yRot = (5.0F + attack * 20.0F) * DEG;
 
+        applyWalkCycle(cycle, stride, attack);
+
+        int special = entity.getSpecialAttack();
+        float specialTicks = entity.getSpecialAttackTicks();
+        float climbBlend = entity.getClimbBlend(ageInTicks - entity.tickCount);
+        if (climbBlend > 0.0F) {
+            applyClimb(ageInTicks, climbBlend);
+        }
+        applySpecialAttack(special, specialTicks, ageInTicks);
+    }
+
+    private void applyWalkCycle(float cycle, float stride, float attack) {
         for (int i = 0; i < 4; i++) {
             float phase = (i & 1) == 0 ? 0.0F : Mth.PI;
             float step = Mth.cos(cycle + phase) * stride;
@@ -123,45 +135,30 @@ public class SpiderQueenModel extends EntityModel<SpiderBoss> {
             leftLegs[i].zRot = 0.0F;
             rightLegs[i].zRot = 0.0F;
         }
+    }
 
-        int special = entity.getSpecialAttack();
-        float specialTicks = entity.getSpecialAttackTicks();
-        float climbBlend = entity.getClimbBlend(ageInTicks - entity.tickCount);
-        if (climbBlend > 0.0F) {
-            float climbCycle = ageInTicks * 0.55F;
-            thorax.y -= climbBlend;
-            thorax.xRot -= 18.0F * DEG * climbBlend;
-            head.xRot -= 15.0F * DEG * climbBlend;
-            abdomen.xRot += 10.0F * DEG * climbBlend;
-            for (int i = 0; i < 4; i++) {
-                float grip = Mth.sin(climbCycle + i * Mth.PI * 0.5F);
-                leftLegs[i].xRot += (15.0F + grip * 18.0F) * DEG * climbBlend;
-                rightLegs[i].xRot += (15.0F - grip * 18.0F) * DEG * climbBlend;
-                leftLegs[i].zRot = -15.0F * DEG * climbBlend;
-                rightLegs[i].zRot = 15.0F * DEG * climbBlend;
-                leftShins[i].xRot -= (12.0F + grip * 12.0F) * DEG * climbBlend;
-                rightShins[i].xRot -= (12.0F - grip * 12.0F) * DEG * climbBlend;
-            }
+    private void applyClimb(float ageInTicks, float climbBlend) {
+        float climbCycle = ageInTicks * 0.55F;
+        thorax.y -= climbBlend;
+        thorax.xRot -= 18.0F * DEG * climbBlend;
+        head.xRot -= 15.0F * DEG * climbBlend;
+        abdomen.xRot += 10.0F * DEG * climbBlend;
+        for (int i = 0; i < 4; i++) {
+            float grip = Mth.sin(climbCycle + i * Mth.PI * 0.5F);
+            leftLegs[i].xRot += (15.0F + grip * 18.0F) * DEG * climbBlend;
+            rightLegs[i].xRot += (15.0F - grip * 18.0F) * DEG * climbBlend;
+            leftLegs[i].zRot = -15.0F * DEG * climbBlend;
+            rightLegs[i].zRot = 15.0F * DEG * climbBlend;
+            leftShins[i].xRot -= (12.0F + grip * 12.0F) * DEG * climbBlend;
+            rightShins[i].xRot -= (12.0F - grip * 12.0F) * DEG * climbBlend;
         }
+    }
+
+    private void applySpecialAttack(int special, float specialTicks, float ageInTicks) {
         if (special == SpiderBoss.POUNCE_WINDUP) {
-            float crouch = Mth.clamp(specialTicks / 20.0F, 0.0F, 1.0F);
-            thorax.y += 2.0F * crouch;
-            head.xRot += 12.0F * DEG * crouch;
-            abdomen.xRot -= 12.0F * DEG * crouch;
-            leftMandible.yRot -= 20.0F * DEG * crouch;
-            rightMandible.yRot += 20.0F * DEG * crouch;
-            for (int i = 0; i < 4; i++) {
-                leftLegs[i].zRot = 18.0F * DEG * crouch;
-                rightLegs[i].zRot = -18.0F * DEG * crouch;
-            }
+            applyPounceWindup(specialTicks);
         } else if (special == SpiderBoss.POUNCE_AIR) {
-            thorax.y -= 1.5F;
-            head.xRot -= 18.0F * DEG;
-            abdomen.xRot += 15.0F * DEG;
-            for (int i = 0; i < 4; i++) {
-                leftLegs[i].xRot = -25.0F * DEG;
-                rightLegs[i].xRot = -25.0F * DEG;
-            }
+            applyPounceAir();
         } else if (special == SpiderBoss.POUNCE_RECOVER) {
             thorax.y += (1.0F - specialTicks / 12.0F);
         } else if (special == SpiderBoss.VENOM_WINDUP) {
@@ -176,32 +173,63 @@ public class SpiderQueenModel extends EntityModel<SpiderBoss> {
             abdomen.xRot -= 18.0F * DEG * recoil;
             head.xRot += 15.0F * DEG * recoil;
         } else if (special == SpiderBoss.NEST_BUILD || special == SpiderBoss.NEST_HEAL) {
-            float weave = Mth.sin(ageInTicks * (special == SpiderBoss.NEST_BUILD ? 0.7F : 0.2F));
-            float crouch = special == SpiderBoss.NEST_BUILD
-                    ? Mth.clamp(specialTicks / 40.0F, 0.0F, 1.0F) : 1.0F;
-            thorax.y += 2.0F * crouch + weave * 0.25F;
-            head.xRot += 18.0F * DEG * crouch;
-            abdomen.xRot += (25.0F + weave * 12.0F) * DEG * crouch;
-            abdomen.yRot += weave * 8.0F * DEG;
-            leftMandible.yRot -= 12.0F * DEG * crouch;
-            rightMandible.yRot += 12.0F * DEG * crouch;
-            for (int i = 0; i < 4; i++) {
-                float legWeave = Mth.sin(ageInTicks * 0.65F + i * Mth.PI * 0.5F);
-                leftLegs[i].zRot = (15.0F + legWeave * 6.0F) * DEG * crouch;
-                rightLegs[i].zRot = (-15.0F - legWeave * 6.0F) * DEG * crouch;
-                leftShins[i].xRot -= 10.0F * DEG * crouch;
-                rightShins[i].xRot -= 10.0F * DEG * crouch;
-            }
+            applyNest(special, specialTicks, ageInTicks);
         } else if (special == SpiderBoss.EGG_WINDUP) {
-            float lay = Mth.clamp(specialTicks / 30.0F, 0.0F, 1.0F);
-            float pulse = Mth.sin(ageInTicks * 0.8F) * lay;
-            thorax.y += 2.0F * lay + pulse * 0.2F;
-            abdomen.xRot -= (20.0F + pulse * 8.0F) * DEG * lay;
-            head.xRot += 15.0F * DEG * lay;
-            for (int i = 0; i < 4; i++) {
-                leftLegs[i].zRot = 15.0F * DEG * lay;
-                rightLegs[i].zRot = -15.0F * DEG * lay;
-            }
+            applyEggWindup(specialTicks, ageInTicks);
+        }
+    }
+
+    private void applyPounceWindup(float specialTicks) {
+        float crouch = Mth.clamp(specialTicks / 20.0F, 0.0F, 1.0F);
+        thorax.y += 2.0F * crouch;
+        head.xRot += 12.0F * DEG * crouch;
+        abdomen.xRot -= 12.0F * DEG * crouch;
+        leftMandible.yRot -= 20.0F * DEG * crouch;
+        rightMandible.yRot += 20.0F * DEG * crouch;
+        for (int i = 0; i < 4; i++) {
+            leftLegs[i].zRot = 18.0F * DEG * crouch;
+            rightLegs[i].zRot = -18.0F * DEG * crouch;
+        }
+    }
+
+    private void applyPounceAir() {
+        thorax.y -= 1.5F;
+        head.xRot -= 18.0F * DEG;
+        abdomen.xRot += 15.0F * DEG;
+        for (int i = 0; i < 4; i++) {
+            leftLegs[i].xRot = -25.0F * DEG;
+            rightLegs[i].xRot = -25.0F * DEG;
+        }
+    }
+
+    private void applyNest(int special, float specialTicks, float ageInTicks) {
+        float weave = Mth.sin(ageInTicks * (special == SpiderBoss.NEST_BUILD ? 0.7F : 0.2F));
+        float crouch = special == SpiderBoss.NEST_BUILD
+                ? Mth.clamp(specialTicks / 40.0F, 0.0F, 1.0F) : 1.0F;
+        thorax.y += 2.0F * crouch + weave * 0.25F;
+        head.xRot += 18.0F * DEG * crouch;
+        abdomen.xRot += (25.0F + weave * 12.0F) * DEG * crouch;
+        abdomen.yRot += weave * 8.0F * DEG;
+        leftMandible.yRot -= 12.0F * DEG * crouch;
+        rightMandible.yRot += 12.0F * DEG * crouch;
+        for (int i = 0; i < 4; i++) {
+            float legWeave = Mth.sin(ageInTicks * 0.65F + i * Mth.PI * 0.5F);
+            leftLegs[i].zRot = (15.0F + legWeave * 6.0F) * DEG * crouch;
+            rightLegs[i].zRot = (-15.0F - legWeave * 6.0F) * DEG * crouch;
+            leftShins[i].xRot -= 10.0F * DEG * crouch;
+            rightShins[i].xRot -= 10.0F * DEG * crouch;
+        }
+    }
+
+    private void applyEggWindup(float specialTicks, float ageInTicks) {
+        float lay = Mth.clamp(specialTicks / 30.0F, 0.0F, 1.0F);
+        float pulse = Mth.sin(ageInTicks * 0.8F) * lay;
+        thorax.y += 2.0F * lay + pulse * 0.2F;
+        abdomen.xRot -= (20.0F + pulse * 8.0F) * DEG * lay;
+        head.xRot += 15.0F * DEG * lay;
+        for (int i = 0; i < 4; i++) {
+            leftLegs[i].zRot = 15.0F * DEG * lay;
+            rightLegs[i].zRot = -15.0F * DEG * lay;
         }
     }
 

@@ -206,6 +206,13 @@ public class GCCreativeModeTabs {
                 output.accept(MARS_TIN_ORE);
                 output.accept(DESH_ORE);
 
+                // SLIMELINGS
+                output.accept(RED_SLIMELING_EGG);
+                output.accept(BLUE_SLIMELING_EGG);
+                output.accept(YELLOW_SLIMELING_EGG);
+                output.accept(SLIMELING_INVENTORY_BAG);
+                output.accept(CREEPER_EGG);
+
             }).build();
 
     public static final CreativeModeTab VENUS_GROUP = CreativeModeTab
@@ -687,6 +694,7 @@ public class GCCreativeModeTabs {
                 output.accept(DESH_SWORD);
                 output.accept(DESH_SHOVEL);
                 output.accept(DESH_PICKAXE);
+                output.accept(STICKY_DESH_PICKAXE);
                 output.accept(DESH_AXE);
                 output.accept(DESH_HOE);
 
@@ -738,6 +746,7 @@ public class GCCreativeModeTabs {
                 output.accept(CRUDE_OIL_BUCKET);
                 output.accept(FUEL_BUCKET);
                 output.accept(SULFURIC_ACID_BUCKET);
+                output.accept(BACTERIAL_SLUDGE_BUCKET);
 
                 // PICTURES
                 output.accept(EARTH_PICTURE);

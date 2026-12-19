@@ -79,28 +79,8 @@ public class GCPlayerInventoryMenu extends AbstractContainerMenu {
             ItemStack stackFrom = slotFrom.getItem();
             stack = stackFrom.copy();
 
-            // Index of Indexes :)
-            // 0-1 (2): GC, oxygen mask/gear slots;
-            // 2-3 (2): GC, oxygen tank slots;
-            // 4-7 (6): GC, accessory slots;
-            // 8-11 (4): GC, thermal armor slots;
-            // 12-38 (27): MC, non-hotbar inventory slots;
-            // 39-47 (9): MC, hotbar slots.
-            if (index < 12) {
-                if (!this.moveItemStackTo(stackFrom, 39, 48, false) &&
-                    !this.moveItemStackTo(stackFrom, 12, 39, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (index < 39) {
-                if (!this.moveItemStackTo(stackFrom, 0, 12, false) &&
-                    !this.moveItemStackTo(stackFrom, 39, 48, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (index < 48) {
-                if (!this.moveItemStackTo(stackFrom, 0, 12, false) &&
-                    !this.moveItemStackTo(stackFrom, 12, 39, false)) {
-                    return ItemStack.EMPTY;
-                }
+            if (!this.moveToShiftClickTarget(stackFrom, index)) {
+                return ItemStack.EMPTY;
             }
 
             slotFrom.onQuickCraft(stackFrom, stack);
@@ -122,5 +102,33 @@ public class GCPlayerInventoryMenu extends AbstractContainerMenu {
         }
 
         return stack;
+    }
+
+    /** False when the slot's stack has a target range and none of it fit there. */
+    private boolean moveToShiftClickTarget(ItemStack stackFrom, int index) {
+        // Index of Indexes :)
+        // 0-1 (2): GC, oxygen mask/gear slots;
+        // 2-3 (2): GC, oxygen tank slots;
+        // 4-7 (6): GC, accessory slots;
+        // 8-11 (4): GC, thermal armor slots;
+        // 12-38 (27): MC, non-hotbar inventory slots;
+        // 39-47 (9): MC, hotbar slots.
+        if (index < 12) {
+            if (!this.moveItemStackTo(stackFrom, 39, 48, false) &&
+                !this.moveItemStackTo(stackFrom, 12, 39, false)) {
+                return false;
+            }
+        } else if (index < 39) {
+            if (!this.moveItemStackTo(stackFrom, 0, 12, false) &&
+                !this.moveItemStackTo(stackFrom, 39, 48, false)) {
+                return false;
+            }
+        } else if (index < 48) {
+            if (!this.moveItemStackTo(stackFrom, 0, 12, false) &&
+                !this.moveItemStackTo(stackFrom, 12, 39, false)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

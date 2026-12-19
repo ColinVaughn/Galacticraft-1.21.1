@@ -152,30 +152,8 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
             ItemStack stackFrom = slotFrom.getItem();
             stack = stackFrom.copy();
 
-            // Index of Indexes :)
-            // 0-1 (2): GC, oxygen mask/gear slots;
-            // 2 (1): GC, oxygen tank slots;
-            // 3 (1): GC, thermal armor slot;
-            // 4-30 (27): MC, non-hotbar inventory slots;
-            // 31-39 (9): MC, hotbar slots;
-            // 40 (1): GC, wolf armor slot.
-            if (index < 4 || index == 40) {
-                if (!this.moveItemStackTo(stackFrom, 31, 40, false) &&
-                    !this.moveItemStackTo(stackFrom, 4, 31, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (index < 31) {
-                if (!this.moveItemStackTo(stackFrom, 0, 4, false) &&
-                    (this.wolfArmorSlot == null || !this.moveItemStackTo(stackFrom, 40, 41, false)) &&
-                    !this.moveItemStackTo(stackFrom, 31, 40, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (index < 40) {
-                if (!this.moveItemStackTo(stackFrom, 0, 4, false) &&
-                    (this.wolfArmorSlot == null || !this.moveItemStackTo(stackFrom, 40, 41, false)) &&
-                    !this.moveItemStackTo(stackFrom, 4, 31, false)) {
-                    return ItemStack.EMPTY;
-                }
+            if (!this.moveToShiftClickTarget(stackFrom, index)) {
+                return ItemStack.EMPTY;
             }
 
             slotFrom.onQuickCraft(stackFrom, stack);
@@ -197,5 +175,35 @@ public class GCPetInventoryMenu extends AbstractContainerMenu {
         }
 
         return stack;
+    }
+
+    /** False when the slot's stack has a target range and none of it fit there. */
+    private boolean moveToShiftClickTarget(ItemStack stackFrom, int index) {
+        // Index of Indexes :)
+        // 0-1 (2): GC, oxygen mask/gear slots;
+        // 2 (1): GC, oxygen tank slots;
+        // 3 (1): GC, thermal armor slot;
+        // 4-30 (27): MC, non-hotbar inventory slots;
+        // 31-39 (9): MC, hotbar slots;
+        // 40 (1): GC, wolf armor slot.
+        if (index < 4 || index == 40) {
+            if (!this.moveItemStackTo(stackFrom, 31, 40, false) &&
+                !this.moveItemStackTo(stackFrom, 4, 31, false)) {
+                return false;
+            }
+        } else if (index < 31) {
+            if (!this.moveItemStackTo(stackFrom, 0, 4, false) &&
+                (this.wolfArmorSlot == null || !this.moveItemStackTo(stackFrom, 40, 41, false)) &&
+                !this.moveItemStackTo(stackFrom, 31, 40, false)) {
+                return false;
+            }
+        } else if (index < 40) {
+            if (!this.moveItemStackTo(stackFrom, 0, 4, false) &&
+                (this.wolfArmorSlot == null || !this.moveItemStackTo(stackFrom, 40, 41, false)) &&
+                !this.moveItemStackTo(stackFrom, 4, 31, false)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

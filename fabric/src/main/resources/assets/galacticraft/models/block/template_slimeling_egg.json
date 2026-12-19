@@ -1,0 +1,658 @@
+{
+	"parent": "minecraft:block/block",
+	"ambientocclusion": false,
+	"textures": {
+		"particle": "#egg"
+	},
+	"elements": [
+		{
+			"name": "foot",
+			"from": [
+				5,
+				0,
+				5
+			],
+			"to": [
+				11,
+				1,
+				11
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						10,
+						7,
+						11
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						1,
+						10,
+						7,
+						11
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						1,
+						10,
+						7,
+						11
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						1,
+						10,
+						7,
+						11
+					],
+					"texture": "#egg"
+				},
+				"down": {
+					"uv": [
+						9,
+						9,
+						15,
+						15
+					],
+					"texture": "#egg",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"name": "body",
+			"from": [
+				4,
+				1,
+				4
+			],
+			"to": [
+				12,
+				6,
+				12
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						5,
+						8,
+						10
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						0,
+						5,
+						8,
+						10
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						0,
+						5,
+						8,
+						10
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						0,
+						5,
+						8,
+						10
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_bottom_n",
+			"from": [
+				4,
+				1,
+				4
+			],
+			"to": [
+				12,
+				1,
+				5
+			],
+			"faces": {
+				"down": {
+					"uv": [
+						8,
+						8,
+						16,
+						9
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_bottom_s",
+			"from": [
+				4,
+				1,
+				11
+			],
+			"to": [
+				12,
+				1,
+				12
+			],
+			"faces": {
+				"down": {
+					"uv": [
+						8,
+						15,
+						16,
+						16
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_bottom_w",
+			"from": [
+				4,
+				1,
+				5
+			],
+			"to": [
+				5,
+				1,
+				11
+			],
+			"faces": {
+				"down": {
+					"uv": [
+						8,
+						9,
+						9,
+						15
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_bottom_e",
+			"from": [
+				11,
+				1,
+				5
+			],
+			"to": [
+				12,
+				1,
+				11
+			],
+			"faces": {
+				"down": {
+					"uv": [
+						15,
+						9,
+						16,
+						15
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_top_n",
+			"from": [
+				4,
+				6,
+				4
+			],
+			"to": [
+				12,
+				6,
+				5
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						8,
+						0,
+						16,
+						1
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_top_s",
+			"from": [
+				4,
+				6,
+				11
+			],
+			"to": [
+				12,
+				6,
+				12
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						8,
+						7,
+						16,
+						8
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_top_w",
+			"from": [
+				4,
+				6,
+				5
+			],
+			"to": [
+				5,
+				6,
+				11
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						8,
+						1,
+						9,
+						7
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "body_top_e",
+			"from": [
+				11,
+				6,
+				5
+			],
+			"to": [
+				12,
+				6,
+				11
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						15,
+						1,
+						16,
+						7
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "shoulder",
+			"from": [
+				5,
+				6,
+				5
+			],
+			"to": [
+				11,
+				9,
+				11
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						2,
+						7,
+						5
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						1,
+						2,
+						7,
+						5
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						1,
+						2,
+						7,
+						5
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						1,
+						2,
+						7,
+						5
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "shoulder_top_n",
+			"from": [
+				5,
+				9,
+				5
+			],
+			"to": [
+				11,
+				9,
+				6
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						9,
+						1,
+						15,
+						2
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "shoulder_top_s",
+			"from": [
+				5,
+				9,
+				10
+			],
+			"to": [
+				11,
+				9,
+				11
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						9,
+						6,
+						15,
+						7
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "shoulder_top_w",
+			"from": [
+				5,
+				9,
+				6
+			],
+			"to": [
+				6,
+				9,
+				10
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						9,
+						2,
+						10,
+						6
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "shoulder_top_e",
+			"from": [
+				10,
+				9,
+				6
+			],
+			"to": [
+				11,
+				9,
+				10
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						14,
+						2,
+						15,
+						6
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "crown",
+			"from": [
+				6,
+				9,
+				6
+			],
+			"to": [
+				10,
+				11,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						0,
+						6,
+						2
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						2,
+						0,
+						6,
+						2
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						2,
+						0,
+						6,
+						2
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						2,
+						0,
+						6,
+						2
+					],
+					"texture": "#egg"
+				},
+				"up": {
+					"uv": [
+						10,
+						2,
+						14,
+						6
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "embryo",
+			"from": [
+				6,
+				2,
+				6
+			],
+			"to": [
+				10,
+				5,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						11,
+						4,
+						14
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						0,
+						11,
+						4,
+						14
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						0,
+						11,
+						4,
+						14
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						0,
+						11,
+						4,
+						14
+					],
+					"texture": "#egg"
+				},
+				"up": {
+					"uv": [
+						4,
+						11,
+						8,
+						15
+					],
+					"texture": "#egg"
+				},
+				"down": {
+					"uv": [
+						4,
+						11,
+						8,
+						15
+					],
+					"texture": "#egg"
+				}
+			}
+		},
+		{
+			"name": "embryo_head",
+			"from": [
+				7,
+				5,
+				6
+			],
+			"to": [
+				9,
+				7,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						14,
+						4,
+						16
+					],
+					"texture": "#egg"
+				},
+				"east": {
+					"uv": [
+						0,
+						14,
+						2,
+						16
+					],
+					"texture": "#egg"
+				},
+				"south": {
+					"uv": [
+						0,
+						14,
+						2,
+						16
+					],
+					"texture": "#egg"
+				},
+				"west": {
+					"uv": [
+						0,
+						14,
+						2,
+						16
+					],
+					"texture": "#egg"
+				},
+				"up": {
+					"uv": [
+						0,
+						14,
+						2,
+						16
+					],
+					"texture": "#egg"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						2,
+						16
+					],
+					"texture": "#egg"
+				}
+			}
+		}
+	]
+}

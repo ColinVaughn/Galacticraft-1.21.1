@@ -65,35 +65,42 @@ public class SpiderlingEntity extends Monster {
                 || target instanceof Player player && player.isCreative()) {
             this.setTarget(null);
             this.blockedTicks = 0;
-            if (this.isBurrowing() && this.level().noCollision(this)) {
-                this.setBurrowing(false);
-            } else if (this.isBurrowing() && ++this.burrowTicks > 40) {
-                this.discard();
-            }
+            this.surfaceOrExpire();
             return;
         }
         double distance = this.distanceToSqr(target);
         if (distance > 1024.0D) {
             this.setTarget(null);
-            if (this.isBurrowing() && this.level().noCollision(this)) {
-                this.setBurrowing(false);
-            } else if (this.isBurrowing() && ++this.burrowTicks > 40) {
-                this.discard();
-            }
+            this.surfaceOrExpire();
             return;
         }
         if (!this.isBurrowing()) {
-            boolean stalled = !this.getSensing().hasLineOfSight(target)
-                    && distance > 1.0D && distance >= this.lastTargetDistance - 0.02D;
-            this.blockedTicks = stalled ? this.blockedTicks + 1 : 0;
-            this.lastTargetDistance = distance;
-            if (this.blockedTicks >= 25) {
-                this.setBurrowing(true);
-                this.getNavigation().stop();
-            }
+            this.trackBlocked(target, distance);
             return;
         }
+        this.tickBurrow(target, distance);
+    }
 
+    private void surfaceOrExpire() {
+        if (this.isBurrowing() && this.level().noCollision(this)) {
+            this.setBurrowing(false);
+        } else if (this.isBurrowing() && ++this.burrowTicks > 40) {
+            this.discard();
+        }
+    }
+
+    private void trackBlocked(LivingEntity target, double distance) {
+        boolean stalled = !this.getSensing().hasLineOfSight(target)
+                && distance > 1.0D && distance >= this.lastTargetDistance - 0.02D;
+        this.blockedTicks = stalled ? this.blockedTicks + 1 : 0;
+        this.lastTargetDistance = distance;
+        if (this.blockedTicks >= 25) {
+            this.setBurrowing(true);
+            this.getNavigation().stop();
+        }
+    }
+
+    private void tickBurrow(LivingEntity target, double distance) {
         this.burrowTicks++;
         this.getNavigation().stop();
         Vec3 toward = target.position().add(0.0D, 0.35D, 0.0D).subtract(this.position());

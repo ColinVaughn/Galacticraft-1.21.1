@@ -110,30 +110,8 @@ public class ParachestEntity extends Entity {
     public void tick() {
         if (!this.placedChest) {
             if (this.onGround() && !this.level().isClientSide) {
-                for (int i = 0; i < 100; i++) {
-                    final int x = Mth.floor(this.getX());
-                    final int y = Mth.floor(this.getY());
-                    final int z = Mth.floor(this.getZ());
-
-                    if (tryPlaceAtPos(new BlockPos(x, y + i, z))) {
-                        return;
-                    }
-                }
-
-                for (int size = 1; size < 5; ++size) {
-                    for (int xOff = -size; xOff <= size; xOff++) {
-                        for (int yOff = -size; yOff <= size; yOff++) {
-                            for (int zOff = -size; zOff <= size; zOff++) {
-                                final int x = Mth.floor(this.getX()) + xOff;
-                                final int y = Mth.floor(this.getY()) + yOff;
-                                final int z = Mth.floor(this.getZ()) + zOff;
-
-                                if (tryPlaceAtPos(new BlockPos(x, y, z))) {
-                                    return;
-                                }
-                            }
-                        }
-                    }
+                if (tryPlaceAbove() || tryPlaceAround()) {
+                    return;
                 }
 
                 if (this.cargo != null) {
@@ -155,6 +133,38 @@ public class ParachestEntity extends Entity {
         if (!this.level().isClientSide && this.tickCount % 5 == 0) {
             this.entityData.set(COLOR, (byte) this.color.getId());
         }
+    }
+
+    private boolean tryPlaceAbove() {
+        for (int i = 0; i < 100; i++) {
+            final int x = Mth.floor(this.getX());
+            final int y = Mth.floor(this.getY());
+            final int z = Mth.floor(this.getZ());
+
+            if (tryPlaceAtPos(new BlockPos(x, y + i, z))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean tryPlaceAround() {
+        for (int size = 1; size < 5; ++size) {
+            for (int xOff = -size; xOff <= size; xOff++) {
+                for (int yOff = -size; yOff <= size; yOff++) {
+                    for (int zOff = -size; zOff <= size; zOff++) {
+                        final int x = Mth.floor(this.getX()) + xOff;
+                        final int y = Mth.floor(this.getY()) + yOff;
+                        final int z = Mth.floor(this.getZ()) + zOff;
+
+                        if (tryPlaceAtPos(new BlockPos(x, y, z))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private boolean tryPlaceAtPos(BlockPos pos) {

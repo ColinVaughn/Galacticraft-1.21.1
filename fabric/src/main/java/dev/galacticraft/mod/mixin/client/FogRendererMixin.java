@@ -88,6 +88,10 @@ public class FogRendererMixin {
             fogRed = 0.41F;
             fogGreen = 0.78F;
             fogBlue = 0.25F;
+        } else if (player.isEyeInFluid(GCFluidTags.BACTERIAL_SLUDGE)) {
+            fogRed = 0.03F;
+            fogGreen = 0.25F;
+            fogBlue = 0.04F;
         }
     }
 
@@ -135,6 +139,8 @@ public class FogRendererMixin {
                 return -8.0F;
             } else if (player.isEyeInFluid(GCFluidTags.SULFURIC_ACID)) {
                 return -8.0F;
+            } else if (player.isEyeInFluid(GCFluidTags.BACTERIAL_SLUDGE)) {
+                return -8.0F;
             }
         } else if (player != null && player.getVehicle() instanceof RocketEntity) {
             if (player.getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT + 200) {
@@ -165,6 +171,8 @@ public class FogRendererMixin {
                 return 12.0F;
             } else if (player.isEyeInFluid(GCFluidTags.SULFURIC_ACID)) {
                 return 12.0F;
+            } else if (player.isEyeInFluid(GCFluidTags.BACTERIAL_SLUDGE)) {
+                return 6.0F;
             }
         }
         Player player = Minecraft.getInstance().player;

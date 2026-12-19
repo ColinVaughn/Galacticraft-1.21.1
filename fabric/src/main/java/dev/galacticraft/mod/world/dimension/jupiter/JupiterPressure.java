@@ -53,16 +53,7 @@ public final class JupiterPressure {
         else if (++state.unsafeTicks >= GRACE_TICKS && state.unsafeTicks % 20 == 0) {
             player.hurt(player.damageSources().source(GCDamageTypes.PRESSURE), Math.min(12, 1 + (pressure - rating) / 3));
         }
-        if (state.ascentTicks > 0 && !player.isPassenger()) {
-            state.ascentTicks--;
-            if (player.verticalCollision && !player.onGround() && player.getDeltaMovement().y <= 0) state.ascentTicks = 0;
-            else {
-                player.setDeltaMovement(player.getDeltaMovement().x * 0.8, 0.8, player.getDeltaMovement().z * 0.8);
-                player.hurtMarked = true;
-                player.fallDistance = 0;
-                if (player.getY() >= 240) state.ascentTicks = 0;
-            }
-        }
+        tickAscent(player, state);
         if (player.tickCount % 20 != 0) return;
         if (item != null && pressure > cabinRating) {
             long drain = 8 + (long) Math.ceil(pressure * 4);
@@ -74,6 +65,19 @@ public final class JupiterPressure {
         NetworkManager.sendToPlayer(player, new JupiterPressurePayload(pressure, rating, (float) energy / capacity, state.unsafeTicks));
         if (!safe) player.displayClientMessage(Component.translatable("message.galacticraft.jupiter.overpressure", String.format(java.util.Locale.ROOT, "%.1f", pressure), (int) rating), true);
         else if (item != null && energy < capacity / 10) player.displayClientMessage(Component.translatable("message.galacticraft.jupiter.low_charge"), true);
+    }
+
+    private static void tickAscent(ServerPlayer player, Exposure state) {
+        if (state.ascentTicks > 0 && !player.isPassenger()) {
+            state.ascentTicks--;
+            if (player.verticalCollision && !player.onGround() && player.getDeltaMovement().y <= 0) state.ascentTicks = 0;
+            else {
+                player.setDeltaMovement(player.getDeltaMovement().x * 0.8, 0.8, player.getDeltaMovement().z * 0.8);
+                player.hurtMarked = true;
+                player.fallDistance = 0;
+                if (player.getY() >= 240) state.ascentTicks = 0;
+            }
+        }
     }
 
     public static void armAscent(ItemStack stack) {

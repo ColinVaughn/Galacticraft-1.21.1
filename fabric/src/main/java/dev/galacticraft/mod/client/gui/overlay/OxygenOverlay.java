@@ -23,6 +23,7 @@
 package dev.galacticraft.mod.client.gui.overlay;
 
 import com.mojang.blaze3d.platform.Window;
+import dev.galacticraft.impl.internal.accessor.LivingEntityOxygenAccessor;
 import dev.galacticraft.machinelib.client.api.util.GraphicsUtil;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.content.GCAccessorySlots;
@@ -56,54 +57,12 @@ public class OxygenOverlay {
                     && gear.getItem(GCAccessorySlots.OXYGEN_GEAR_SLOT).is(GCItemTags.OXYGEN_GEAR);
             boolean hasMaskAndGear = hasEquippedSetup || mc.player.galacticraft$hasMaskAndGear();
             if (nonBreathable || hasMaskAndGear) {
-                boolean hasOxygen = false;
-                Container inv = mc.player.galacticraft$getOxygenTanks();
-                final int outline = 0x99FFFFFF;
                 final int y = 4;
-                final int n = inv.getContainerSize();
-                for (int i = n; i > 0; i--) {
-                    int x = mc.getWindow().getGuiScaledWidth() - ((Constant.ScreenTexture.OXYGEN_TANK_WIDTH + y) * i);
+                boolean hasOxygen = drawOxygenTanks(graphics, mc, y);
 
-                    long amount = 0;
-                    long capacity = 1;
-
-                    var stack = inv.getItem(n - i);
-                    if (stack.getItem() instanceof OxygenTankItem) {
-                        var storage = OxygenTankItem.getStorage(stack);
-                        amount = storage.getAmount();
-                        capacity = storage.getCapacity();
-                    }
-                    hasOxygen = hasOxygen || amount > 0;
-
-                    graphics.fill(x - 1, y - 1, x + Constant.ScreenTexture.OXYGEN_TANK_WIDTH + 1, y + Constant.ScreenTexture.OXYGEN_TANK_HEIGHT + 1, outline);
-                    GraphicsUtil.drawCapacitor(graphics, x, y, capacity, amount, true);
-                }
-
-                if (nonBreathable && !((hasMaskAndGear && hasOxygen) || mc.level.isBreathable(mc.player.blockPosition().above()))) {
-                    final Window scaledresolution = mc.getWindow();
-                    final int width = scaledresolution.getGuiScaledWidth();
-                    final int height = scaledresolution.getGuiScaledHeight();
-                    final int textWidth = mc.font.width(WARNING_TEXT);
-                    final int topY = height / 8 - 16;
-                    final float offset = 0.25F * (float) (width - 2 * textWidth + 2);
-
-                    graphics.pose().pushPose();
-                    graphics.pose().scale(2.0F, 2.0F, 0.0F);
-                    graphics.pose().translate(offset, 0.0F, 0.0F);
-
-                    graphics.blit(Constant.ScreenTexture.WARNING_SIGN, -11, topY, 0.0F, 0.0F, 7, 7, 8, 8);
-                    graphics.drawString(mc.font, WARNING_TEXT, 0, topY, FastColor.ARGB32.color(255, 255, 0, 0), false);
-                    graphics.blit(Constant.ScreenTexture.WARNING_SIGN, textWidth + 3, topY, 0.0F, 0.0F, 7, 7, 8, 8);
-
-                    if (mc.player.isAlive()) {
-                        graphics.pose().translate(-offset, 0.0F, 0.0F);
-
-                        final int alpha = (int) (200 * (Math.sin(tickCount) * 0.5F + 0.5F)) + 5;
-                        graphics.drawString(mc.font, INVALID_SETUP, width / 4 - mc.font.width(INVALID_SETUP) / 2, height / 8,
-                                FastColor.ARGB32.color(alpha, alpha, alpha, alpha), false);
-                    }
-
-                    graphics.pose().popPose();
+                boolean headBreathable = ((LivingEntityOxygenAccessor) mc.player).galacticraft$isEyePositionBreathable();
+                if (nonBreathable && !((hasMaskAndGear && hasOxygen) || headBreathable)) {
+                    drawSuffocationWarning(graphics, mc);
                 } else if (nonBreathable && (!hasMaskAndGear || !hasOxygen)) {
                     // Less obtrusive warning for if the player currently has oxygen, but has an invalid oxygen setup
                     graphics.pose().pushPose();
@@ -115,6 +74,58 @@ public class OxygenOverlay {
                 }
             }
         }
+    }
+
+    private static boolean drawOxygenTanks(GuiGraphics graphics, Minecraft mc, int y) {
+        boolean hasOxygen = false;
+        Container inv = mc.player.galacticraft$getOxygenTanks();
+        final int outline = 0x99FFFFFF;
+        final int n = inv.getContainerSize();
+        for (int i = n; i > 0; i--) {
+            int x = mc.getWindow().getGuiScaledWidth() - ((Constant.ScreenTexture.OXYGEN_TANK_WIDTH + y) * i);
+
+            long amount = 0;
+            long capacity = 1;
+
+            var stack = inv.getItem(n - i);
+            if (stack.getItem() instanceof OxygenTankItem) {
+                var storage = OxygenTankItem.getStorage(stack);
+                amount = storage.getAmount();
+                capacity = storage.getCapacity();
+            }
+            hasOxygen = hasOxygen || amount > 0;
+
+            graphics.fill(x - 1, y - 1, x + Constant.ScreenTexture.OXYGEN_TANK_WIDTH + 1, y + Constant.ScreenTexture.OXYGEN_TANK_HEIGHT + 1, outline);
+            GraphicsUtil.drawCapacitor(graphics, x, y, capacity, amount, true);
+        }
+        return hasOxygen;
+    }
+
+    private static void drawSuffocationWarning(GuiGraphics graphics, Minecraft mc) {
+        final Window scaledresolution = mc.getWindow();
+        final int width = scaledresolution.getGuiScaledWidth();
+        final int height = scaledresolution.getGuiScaledHeight();
+        final int textWidth = mc.font.width(WARNING_TEXT);
+        final int topY = height / 8 - 16;
+        final float offset = 0.25F * (float) (width - 2 * textWidth + 2);
+
+        graphics.pose().pushPose();
+        graphics.pose().scale(2.0F, 2.0F, 0.0F);
+        graphics.pose().translate(offset, 0.0F, 0.0F);
+
+        graphics.blit(Constant.ScreenTexture.WARNING_SIGN, -11, topY, 0.0F, 0.0F, 7, 7, 8, 8);
+        graphics.drawString(mc.font, WARNING_TEXT, 0, topY, FastColor.ARGB32.color(255, 255, 0, 0), false);
+        graphics.blit(Constant.ScreenTexture.WARNING_SIGN, textWidth + 3, topY, 0.0F, 0.0F, 7, 7, 8, 8);
+
+        if (mc.player.isAlive()) {
+            graphics.pose().translate(-offset, 0.0F, 0.0F);
+
+            final int alpha = (int) (200 * (Math.sin(tickCount) * 0.5F + 0.5F)) + 5;
+            graphics.drawString(mc.font, INVALID_SETUP, width / 4 - mc.font.width(INVALID_SETUP) / 2, height / 8,
+                    FastColor.ARGB32.color(alpha, alpha, alpha, alpha), false);
+        }
+
+        graphics.pose().popPose();
     }
 
     public static void clientTick() {

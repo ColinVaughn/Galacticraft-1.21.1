@@ -90,34 +90,16 @@ public class VenusWeatherRenderer {
                 for (int x = px - r; x <= px + r; ++x) {
                     mutablePos.set(x, camY, z);
                     int yHeight = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 4 - (int) (4.8F * strength);
-                    int y = py - r;
-                    int ymax = py + r;
-
-                    if (y < yHeight) {
-                        y = yHeight;
-                    }
-
-                    if (ymax < yHeight) {
-                        ymax = yHeight;
-                    }
-
-                    int yBase = yHeight;
-
-                    if (yHeight < py) {
-                        yBase = py;
-                    }
+                    int y = Math.max(py - r, yHeight);
+                    int ymax = Math.max(py + r, yHeight);
+                    int yBase = Math.max(yHeight, py);
 
                     if (y != ymax) {
                         RandomSource random = RandomSource.create(x * x * 3121L + x * 45238971L ^ z * z * 418711L + z * 13761L);
 
                         if (drawFlag != 0) {
-                            if (drawFlag >= 0 && buffer != null) {
-                                BufferUploader.drawWithShader(buffer.buildOrThrow());
-                            }
-
+                            buffer = beginRainBuffer(drawFlag, buffer);
                             drawFlag = 0;
-                            RenderSystem.setShaderTexture(0, RAIN_TEXTURES);
-                            buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                         }
 
                         int index = indexZ + x - px + 16;
@@ -159,5 +141,14 @@ public class VenusWeatherRenderer {
             RenderSystem.disableBlend();
             context.lightmapTextureManager().turnOffLightLayer();
         }
+    }
+
+    private static BufferBuilder beginRainBuffer(int drawFlag, BufferBuilder buffer) {
+        if (drawFlag >= 0 && buffer != null) {
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+        }
+
+        RenderSystem.setShaderTexture(0, RAIN_TEXTURES);
+        return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
 }

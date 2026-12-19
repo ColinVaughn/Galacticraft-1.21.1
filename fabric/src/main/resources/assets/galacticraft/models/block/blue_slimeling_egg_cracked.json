@@ -1,0 +1,6 @@
+{
+	"parent": "galacticraft:block/template_slimeling_egg",
+	"textures": {
+		"egg": "galacticraft:block/blue_slimeling_egg_cracked"
+	}
+}
