@@ -1,0 +1,60 @@
+name: CurseForge
+
+# Uploads the jars of an existing GitHub release. Release runs this; start it by hand to retry an upload.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      loader:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version, such as 5.4.29
+        type: string
+        required: true
+      loader:
+        description: Jars to upload
+        type: choice
+        options: [ Both, Fabric, NeoForge ]
+        default: Both
+
+permissions:
+  contents: read
+
+jobs:
+  # One job per loader, so re-running failed jobs never uploads the same file twice.
+  upload:
+    if: ${{ github.repository == 'ColinVaughn/Galacticraft-1.21.1' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: ${{ fromJSON(inputs.loader == 'Both' && '["Fabric", "NeoForge"]' || format('["{0}"]', inputs.loader)) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download jar and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOADER: ${{ matrix.loader }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release download "v$VERSION" --pattern "Galacticraft-${LOADER,,}-*.jar" --dir release
+          gh release view "v$VERSION" --json body --jq .body > release/notes.md
+
+      - name: Upload to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          LOADER: ${{ matrix.loader }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          minecraft=$(sed -n 's/^minecraft.version=//p' gradle.properties | tr -d '\r')
+          dependencies=(architectury-api badpackets)
+          if [[ $LOADER == Fabric ]]; then dependencies+=(fabric-api); fi
+          bash .github/scripts/curseforge-upload.sh release/*.jar "$LOADER" "$VERSION" "$minecraft" release/notes.md "${dependencies[@]}"

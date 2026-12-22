@@ -2,6 +2,7 @@
 # Usage: curseforge-upload.sh <jar> <Fabric|NeoForge> <mod version> <minecraft version> <changelog file> <required project slugs...>
 # Needs CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID.
 set -euo pipefail
+shopt -s inherit_errexit
 
 jar=$1 loader=$2 version=$3 minecraft=$4 changelog=$5
 shift 5
@@ -11,15 +12,18 @@ get() {
   curl --fail-with-body -sS --retry 3 -H "X-Api-Token: $CURSEFORGE_TOKEN" "$api/$1"
 }
 
-types=$(get game/version-types)
-versions=$(get game/versions)
+# Kept in files because the version list is too long for a command-line argument.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+get game/version-types > "$work/types.json"
+get game/versions > "$work/versions.json"
 
 # The same version name also exists for other games and for Bukkit, so match on the type as well.
 version_id() {
   local id
-  id=$(jq -rn --argjson types "$types" --argjson versions "$versions" --arg type "$1" --arg name "$2" '
-    [$types[] | select(.slug | startswith($type)) | .id] as $ids
-    | first($versions[] | select((.gameVersionTypeID | IN($ids[])) and (.name | ascii_downcase) == ($name | ascii_downcase)) | .id)')
+  id=$(jq -rn --slurpfile types "$work/types.json" --slurpfile versions "$work/versions.json" --arg type "$1" --arg name "$2" '
+    [$types[0][] | select(.slug | startswith($type)) | .id] as $ids
+    | first($versions[0][] | select((.gameVersionTypeID | IN($ids[])) and (.name | ascii_downcase) == ($name | ascii_downcase)) | .id)')
   if [[ -z $id ]]; then
     echo "::error::CurseForge has no $1 version named $2" >&2
     return 1

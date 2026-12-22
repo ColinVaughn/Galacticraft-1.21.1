@@ -21,7 +21,6 @@ jobs:
     outputs:
       release: ${{ steps.check.outputs.release }}
       version: ${{ steps.check.outputs.version }}
-      minecraft: ${{ steps.check.outputs.minecraft }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -33,10 +32,8 @@ jobs:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
         run: |
-          property() { sed -n "s/^$1=//p" gradle.properties | tr -d '\r'; }
-          version=$(property mod.version)
+          version=$(sed -n 's/^mod.version=//p' gradle.properties | tr -d '\r')
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "minecraft=$(property minecraft.version)" >> "$GITHUB_OUTPUT"
 
           awk -v heading="## $version - " '/^## /{found = index($0, heading) == 1; next} found' CHANGELOG.md | sed '/./,$!d' > notes.md
           if [[ ! -s notes.md ]]; then
@@ -119,35 +116,10 @@ jobs:
           gh release create "v$VERSION" Galacticraft-*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Galacticraft $VERSION" --notes-file notes.md
 
-  # One job per loader, so re-running failed jobs never uploads the same file twice.
   curseforge:
-    needs: [ check, build, github ]
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - loader: Fabric
-            dependencies: fabric-api architectury-api badpackets
-          - loader: NeoForge
-            dependencies: architectury-api badpackets
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Download jars and notes
-        uses: actions/download-artifact@v7
-        with:
-          path: release
-          merge-multiple: true
-
-      - name: Upload to CurseForge
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          LOADER: ${{ matrix.loader }}
-          VERSION: ${{ needs.check.outputs.version }}
-          MINECRAFT: ${{ needs.check.outputs.minecraft }}
-          DEPENDENCIES: ${{ matrix.dependencies }}
-        run: |
-          bash .github/scripts/curseforge-upload.sh release/Galacticraft-"${LOADER,,}"-*.jar "$LOADER" "$VERSION" "$MINECRAFT" release/notes.md $DEPENDENCIES
+    needs: [ check, github ]
+    uses: ./.github/workflows/curseforge.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      loader: Both
+    secrets: inherit
