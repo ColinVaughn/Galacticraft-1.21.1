@@ -24,6 +24,12 @@ architectury {
 }
 
 repositories {
+    maven {
+        name = "bundled"
+        url = uri(rootProject.file("libs/maven"))
+        metadataSources { mavenPom(); artifact() }
+        content { includeGroup("dev.galacticraft") }
+    }
     mavenLocal()
     maven("https://repo.terradevelopment.net/repository/maven-releases/") {
         content { includeGroup("dev.galacticraft") }

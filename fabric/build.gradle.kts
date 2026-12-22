@@ -225,6 +225,12 @@ configurations["testRuntimeClasspath"].extendsFrom(common)
 configurations["testRuntimeClasspath"].extendsFrom(configurations["architecturyTransformerRuntimeClasspath"])
 
 repositories {
+    maven {
+        name = "bundled"
+        url = uri(rootProject.file("libs/maven"))
+        metadataSources { mavenPom(); artifact() }
+        content { includeGroup("dev.galacticraft") }
+    }
     mavenLocal()
     if (localMachineLib != null) {
         ivy {
@@ -484,7 +490,7 @@ tasks.processResources {
         "fabricVersion" to rootProject.property("fabric.version"),
         "minecraftVersion" to rootProject.property("minecraft.version"),
         "architecturyVersion" to rootProject.property("architectury.version"),
-        "machineLibVersion" to rootProject.property("machinelib.version"),
+        "machineLibVersion" to rootProject.property("machinelib.version").toString().substringBefore('+'),
         "energyVersion" to rootProject.property("energy.version")
     )
     inputs.properties(properties)
@@ -500,6 +506,7 @@ tasks.test {
     exclude("dev/galacticraft/mod/gametest/ComputerCraftLookup*")
     exclude("dev/galacticraft/mod/gametest/ThermooEvents*")
     workingDir = rootProject.file("run")
+    doFirst { workingDir.mkdirs() }
 }
 
 tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapJar") {

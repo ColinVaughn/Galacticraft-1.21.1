@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.galacticraft</groupId>
+  <artifactId>dynamicdimensions-neoforge</artifactId>
+  <version>0.10.0+ecfbdf69-dirty</version>
+  <name>Dynamic Dimensions</name>
+  <inceptionYear>2021</inceptionYear>
+  <organization>
+    <name>Team Galacticraft</name>
+    <url>https://github.com/TeamGalacticraft</url>
+  </organization>
+  <licenses>
+    <license>
+      <name>MIT</name>
+      <url>https://github.com/TeamGalacticraft/DynamicDimensions/blob/main/LICENSE</url>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:git:git://github.com/TeamGalacticraft/DynamicDimensions.git</connection>
+    <developerConnection>scm:git:git@github.com:TeamGalacticraft/DynamicDimensions.git</developerConnection>
+    <url>https://github.com/TeamGalacticraft/DynamicDimensions</url>
+  </scm>
+  <issueManagement>
+    <system>github</system>
+    <url>https://github.com/TeamGalacticraft/DynamicDimensions/issues</url>
+  </issueManagement>
+  <dependencies>
+    <dependency>
+      <groupId>lol.bai</groupId>
+      <artifactId>badpackets</artifactId>
+      <version>neo-0.8.2</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>

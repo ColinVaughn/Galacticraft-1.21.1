@@ -220,6 +220,12 @@ configurations["testRuntimeClasspath"].extendsFrom(common)
 configurations["testRuntimeClasspath"].extendsFrom(configurations["architecturyTransformerRuntimeClasspath"])
 
 repositories {
+    maven {
+        name = "bundled"
+        url = uri(rootProject.file("libs/maven"))
+        metadataSources { mavenPom(); artifact() }
+        content { includeGroup("dev.galacticraft") }
+    }
     mavenLocal()
     if (localMachineLib != null) {
         ivy {
@@ -409,7 +415,7 @@ tasks.processResources {
         "minecraftVersion" to rootProject.property("minecraft.version"),
         "neoForgeVersion" to rootProject.property("neoforge.version"),
         "architecturyVersion" to rootProject.property("architectury.version"),
-        "machineLibVersion" to rootProject.property("machinelib.version"),
+        "machineLibVersion" to rootProject.property("machinelib.version").toString().substringBefore('+'),
         "dynamicDimensionsVersion" to (localDynamicDimensionsVersion ?: rootProject.property("dynamicdimensions.version")),
         "badPacketsVersion" to rootProject.property("badpackets.version")
     )

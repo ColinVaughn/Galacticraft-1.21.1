@@ -234,3 +234,6 @@ supabase/.temp/
 
 # Dev-run logs
 neoforge/logs/
+
+# Dependency builds that no public Maven serves
+!/libs/maven/**/*.jar

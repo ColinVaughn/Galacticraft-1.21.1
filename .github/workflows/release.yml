@@ -1,0 +1,153 @@
+name: Release
+
+# Releases mod.version once its changelog section is dated ("## 5.4.29 - 2026-12-21").
+# Needs the secret CURSEFORGE_TOKEN and the variable CURSEFORGE_PROJECT_ID.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: ${{ github.repository == 'ColinVaughn/Galacticraft-1.21.1' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+      minecraft: ${{ steps.check.outputs.minecraft }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check for an unreleased version
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          property() { sed -n "s/^$1=//p" gradle.properties | tr -d '\r'; }
+          version=$(property mod.version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$(property minecraft.version)" >> "$GITHUB_OUTPUT"
+
+          awk -v heading="## $version - " '/^## /{found = index($0, heading) == 1; next} found' CHANGELOG.md | sed '/./,$!d' > notes.md
+          if [[ ! -s notes.md ]]; then
+            echo "::notice::$version has no dated changelog section, so it is not released."
+            exit 0
+          fi
+          released=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$released"; then
+            echo "::notice::v$version is already released."
+            exit 0
+          fi
+          if [[ -z $CURSEFORGE_TOKEN || -z $CURSEFORGE_PROJECT_ID ]]; then
+            echo "::error::Set the CURSEFORGE_TOKEN secret and the CURSEFORGE_PROJECT_ID variable, then re-run this workflow."
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release notes
+        if: ${{ steps.check.outputs.release == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+
+  build:
+    needs: check
+    if: ${{ needs.check.outputs.release == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: temurin
+
+      # Without the run number the jars are named after the commit, like local release builds.
+      - name: Build and test
+        run: env -u GITHUB_RUN_NUMBER ./gradlew build
+
+      - name: Collect jars
+        run: |
+          mkdir dist
+          commit=${GITHUB_SHA::8}
+          for loader in fabric neoforge; do
+            cp "$loader/build/libs/Galacticraft-$loader-$VERSION+$commit.jar" dist/
+          done
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: dist/
+          if-no-files-found: error
+
+  github:
+    needs: [ check, build ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download jars and notes
+        uses: actions/download-artifact@v7
+        with:
+          merge-multiple: true
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          gh release create "v$VERSION" Galacticraft-*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Galacticraft $VERSION" --notes-file notes.md
+
+  # One job per loader, so re-running failed jobs never uploads the same file twice.
+  curseforge:
+    needs: [ check, build, github ]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - loader: Fabric
+            dependencies: fabric-api architectury-api badpackets
+          - loader: NeoForge
+            dependencies: architectury-api badpackets
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Download jars and notes
+        uses: actions/download-artifact@v7
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Upload to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          LOADER: ${{ matrix.loader }}
+          VERSION: ${{ needs.check.outputs.version }}
+          MINECRAFT: ${{ needs.check.outputs.minecraft }}
+          DEPENDENCIES: ${{ matrix.dependencies }}
+        run: |
+          bash .github/scripts/curseforge-upload.sh release/Galacticraft-"${LOADER,,}"-*.jar "$LOADER" "$VERSION" "$MINECRAFT" release/notes.md $DEPENDENCIES
