@@ -10,7 +10,6 @@ import dev.galacticraft.mod.client.render.ShaderPackSkyLayer;
 import dev.galacticraft.mod.client.render.dimension.duststorm.ClientDustStorms;
 import dev.galacticraft.mod.client.telescope.TelescopeView;
 import dev.galacticraft.mod.world.dimension.SpaceTravel;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.resources.ResourceKey;
@@ -28,7 +27,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The flight bodies viewed from a surface, with the local daylight clock and atmospheric extinction. */
 public final class SurfaceCelestialRenderer {
     // Only a fallback for stars SkyScale doesn't know (addon stars).
     static final double SUN_RADIUS = 42;
@@ -57,7 +55,7 @@ public final class SurfaceCelestialRenderer {
         return render(context.world(), context.positionMatrix(), context.tickCounter().getGameTimeDeltaPartialTick(true), false);
     }
 
-    public static void renderEarthPlanets(ClientLevel world, Matrix4f view, Camera camera, float partialTick) {
+    public static void renderEarthPlanets(ClientLevel world, Matrix4f view, float partialTick) {
         if (world.dimension() != Level.OVERWORLD || !TelescopeView.isActive() || GCRenderTypes.getSpacePlanetShader() == null) return;
         ShaderPackSkyLayer.overlay(() -> render(world, view, partialTick, true));
     }
@@ -90,6 +88,8 @@ public final class SurfaceCelestialRenderer {
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1, 1, 1, 1);
         FogRenderer.setupNoFog();
+        // Callers keep drawing with the current shader, and the planet shader would turn that into suns.
+        var previous = RenderSystem.getShader();
         RenderSystem.setShader(() -> shader);
         shader.safeGetUniform("ViewMat").set(view);
         shader.safeGetUniform("HorizonFade").set(1F);
@@ -113,6 +113,7 @@ public final class SurfaceCelestialRenderer {
             // These uniforms are shared with flight, including the retained world during a seamless handoff.
             shader.safeGetUniform("HorizonFade").set(0F);
             shader.safeGetUniform("Opacity").set(1F);
+            RenderSystem.setShader(() -> previous);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.enableCull();
             RenderSystem.disableBlend();

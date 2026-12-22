@@ -39,6 +39,7 @@
     "MobMixin",
     "MultiNoiseBiomeSourceParameterListPresetAccessor",
     "PlayerMixin",
+    "ZeroGravityFlyingKickMixin",
     "ServerLevelMixin",
     "SculkSensorVibrationUserMixin",
     "ServerPlayerMixin",

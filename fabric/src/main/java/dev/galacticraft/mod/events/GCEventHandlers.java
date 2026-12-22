@@ -41,6 +41,7 @@ import dev.galacticraft.mod.misc.footprint.FootprintManager;
 import dev.galacticraft.mod.network.s2c.FootprintRemovedPacket;
 import dev.galacticraft.mod.statistics.GlobalStatisticsReporter;
 import dev.galacticraft.mod.tag.GCEntityTypeTags;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
 import dev.galacticraft.mod.world.dimension.duststorm.MarsDustStormManager;
 import dev.galacticraft.mod.world.dimension.meteor.MeteorShowerManager;
 import dev.galacticraft.mod.world.dimension.solarflare.MercurySolarFlareManager;
@@ -64,8 +65,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GCEventHandlers {
-    // Galacticraft Legacy treated Y=30 as an invisible plane that returned entities
-    // falling from an orbit dimension to the body below.
     static final double SATELLITE_REENTRY_HEIGHT = 30.0D;
 
     public static void init() {
@@ -91,8 +90,12 @@ public class GCEventHandlers {
             ((CelestialTeleporter) landable.teleporter(body.config()).value()).onEnterAtmosphere(destination, player, body, fromBody);
             // Skipped if the teleporter refused the trip and left the player where they were.
             if (player.level() == destination) {
-                if (body.config() instanceof SatelliteConfig station) DestinationArrival.dropParkedCargoAtStation(player, station.getStationPos());
-                else DestinationArrival.returnParkedCargo(player);
+                if (body.config() instanceof SatelliteConfig station) {
+                    DestinationArrival.dropParkedCargoAtStation(player, station.getStationPos());
+                    // Without gravity they would hang above the platform.
+                    player.setDeltaMovement(0.0, -0.1, 0.0);
+                    player.hurtMarked = true;
+                } else DestinationArrival.returnParkedCargo(player);
             }
             CelestialEvents.AFTER_TRAVEL.invoker().afterTravel(player, body, fromBody);
         } else {
@@ -102,6 +105,7 @@ public class GCEventHandlers {
 
     public static void onWorldTick(ServerLevel level) {
         tickSatelliteReentryPlane(level);
+        if (ZeroGravity.isZeroG(level)) level.players().forEach(Entity::resetFallDistance);
         level.players().forEach(dev.galacticraft.mod.world.dimension.jupiter.JupiterPressure::tick);
         dev.galacticraft.mod.world.dimension.jupiter.JupiterStorms.tick(level);
         dev.galacticraft.mod.world.dimension.jupiter.JupiterFauna.tick(level);
@@ -148,11 +152,6 @@ public class GCEventHandlers {
         return y <= SATELLITE_REENTRY_HEIGHT;
     }
 
-    /**
-     * Attempts to return an entity falling from a satellite to its parent body.
-     *
-     * @return whether a destination teleporter accepted the entity
-     */
     public static boolean tryReenterAtmosphere(Entity entity) {
         if (!entity.getType().is(GCEntityTypeTags.CAN_REENTER_ATMOSPHERE)
                 || !(entity.level() instanceof ServerLevel level)) {

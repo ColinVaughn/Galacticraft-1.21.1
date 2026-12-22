@@ -36,13 +36,8 @@ public final class SatelliteWorldMigration {
     }
 
     /**
-     * Rebinds a station generator's legacy inline biome to the server biome registry.
-     *
-     * Old satellite data was encoded without registry-aware ops, so its space biome
-     * decodes as a direct holder. Chunks generated from that holder cannot serialize to
-     * disk or the network because it has no registry ID.
-     *
-     * @return the original level stem when no repair was needed, otherwise a repaired copy
+     * Old satellite data stored its space biome inline. Chunks generated from such a holder cannot be saved or sent
+     * because it has no registry ID.
      */
     public static @NotNull LevelStem repairLegacyBiomeHolder(@NotNull LevelStem options, @NotNull RegistryAccess registryAccess) {
         if (!(options.generator() instanceof SatelliteChunkGenerator generator) || generator.getBiome().unwrapKey().isPresent()) {
@@ -53,15 +48,8 @@ public final class SatelliteWorldMigration {
         return new LevelStem(options.type(), generator.withBiome(spaceBiome));
     }
 
-    /**
-     * Replaces the zero-gravity value written by older Galacticraft versions.
-     *
-     * New stations have Earth-relative gravity, but the old value remains in
-     * {@code satellites.dat} until it is explicitly migrated.
-     *
-     * @return the gravity value that should be used for the loaded satellite
-     */
+    /** Older versions saved 0, and later 1, in {@code satellites.dat}. */
     public static float repairLegacyGravity(float gravity) {
-        return gravity == 0.0F ? SatelliteType.DEFAULT_GRAVITY : gravity;
+        return gravity == 0.0F || gravity == 1.0F ? SatelliteType.DEFAULT_GRAVITY : gravity;
     }
 }

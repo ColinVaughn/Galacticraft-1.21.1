@@ -40,6 +40,7 @@ public final class SurfaceSkyClientTest implements ClientModInitializer {
             new View("moon-earth-night", GCDimensions.MOON, 18000, true),
             new View("moon-sun", GCDimensions.MOON, 3000, false),
             new View("mercury-sun", GCDimensions.MERCURY, 3000, false),
+            new View("mercury-noon", GCDimensions.MERCURY, 6000, false),
             new View("mars-sun", GCDimensions.MARS, 3000, false),
             new View("mars-sunset", GCDimensions.MARS, 12000, false),
             new View("venus-sun", GCDimensions.VENUS, 3000, false),

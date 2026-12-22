@@ -51,12 +51,18 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -71,6 +77,8 @@ import java.util.function.Supplier;
 /** NeoForge forbids a test class in the screen's own package, so the screen's state is read through reflection. */
 public final class StationScenario implements ClientScenario {
     private static final long FUEL = 45_740;
+    private static final Vec3 OPEN_SPACE = new Vec3(60.5, 150, 60.5);
+    private static final Vec3 FLOOR = new Vec3(24.5, 150, 24.5);
     private int stage, wait;
     private volatile ResourceLocation ownId, rivalId;
     private volatile BlockPos anchor;
@@ -78,9 +86,13 @@ public final class StationScenario implements ClientScenario {
     private Vec3 release;
     private BlockPos landing;
     private int serverChestSize, serverMenuSlots;
+    private ItemEntity floatingItem;
+    private Vec3 drift;
+    private double ground, top;
 
     @Override
     public boolean tick(Minecraft client, int ticks) {
+        if (stage >= 5) keepAlive(client);
         switch (stage) {
             case 0 -> {
                 var server = client.getSingleplayerServer();
@@ -101,7 +113,6 @@ public final class StationScenario implements ClientScenario {
                 next(1);
             }
             case 1 -> {
-                // The new stations reach the client a little later.
                 if (++wait < 40) return false;
                 openScreen(client);
                 // Picked from the map: nothing in the owner list has been clicked.
@@ -114,7 +125,6 @@ public final class StationScenario implements ClientScenario {
                 for (char c : "Alpha Base".toCharArray()) this.screen.charTyped(c, 0);
                 this.screen.mouseClicked(lhs() + 200, this.screen.height - lhs() - 20, 0);
                 check(selected() == own && renaming(), "a click outside the rename dialog dropped it");
-                // Apply
                 this.screen.mouseClicked(this.screen.width / 2.0 - 90 + 17 + 30, this.screen.height / 2.0 - 38 + 59 + 6, 0);
                 check(!renaming(), "Apply did not close the rename dialog");
                 client.setScreen(null);
@@ -244,7 +254,102 @@ public final class StationScenario implements ClientScenario {
                         "the hold never showed up in the client's parachest menu");
                 ClientScenarios.LOGGER.info("Station parachest opened: {} chest slots, {} menu slots on both sides", clientChestSize, menu.slots.size());
                 client.player.closeContainer();
-                return true;
+                check(client.player.onGround(), "the player hangs over the platform at " + client.player.position());
+                var station = client.level.dimension();
+                moveTo(client, station, OPEN_SPACE);
+                next(8);
+            }
+            case 8 -> {
+                var player = client.player;
+                var options = client.options;
+                switch (++wait) {
+                    case 10 -> drift = player.getDeltaMovement();
+                    case 20 -> {
+                        // The last tick of standing leaves up to one tick of gravity behind.
+                        check(player.getDeltaMovement().length() < 0.0051 && player.getDeltaMovement().equals(drift) && !player.onGround(), "a player at rest in open space moves: " + player.getDeltaMovement() + " at " + player.position() + " with health " + player.getHealth());
+                        onServer(client, () -> {
+                            var level = server(client).getLevel(player.level().dimension());
+                            var item = new ItemEntity(level, player.getX() + 8, player.getY(), player.getZ(), new ItemStack(Items.DIAMOND), 0.1, 0.1, 0.0);
+                            item.setNeverPickUp();
+                            level.addFreshEntity(item);
+                            floatingItem = item;
+                            return null;
+                        });
+                        options.keyUp.setDown(true);
+                    }
+                    case 40 -> {
+                        options.keyUp.setDown(false);
+                        options.keyJump.setDown(true);
+                    }
+                    case 60 -> options.keyJump.setDown(false);
+                    case 61 -> {
+                        drift = player.getDeltaMovement();
+                        float speed = player.getDestroySpeed(Blocks.STONE.defaultBlockState());
+                        check(speed == 1.0F, "mining by hand while floating has speed " + speed);
+                    }
+                    case 100 -> {
+                        ClientScenarios.LOGGER.info("Floating at {} after 20 ticks each of forward and up, {} later", drift, player.getDeltaMovement());
+                        check(Math.abs(drift.z - 0.1) < 0.011 && Math.abs(drift.y - 0.064) < 0.007, "unexpected thrust: " + drift);
+                        check(player.getDeltaMovement().distanceTo(drift) < 1.0E-6, "the drift slowed to " + player.getDeltaMovement());
+                        check(player.walkAnimation.speed() < 0.01, "legs walk while floating");
+                        check(!onServer(client, () -> floatingItem.level().getDefaultBreathable()), "a new station has breathable air until the world is reloaded");
+                        var item = onServer(client, () -> floatingItem.getDeltaMovement());
+                        check(Math.abs(item.x - 0.1) < 0.002, "a floating item slowed to " + item);
+                        double gap = onServer(client, () -> server(client).getPlayerList().getPlayers().getFirst().position().distanceTo(player.position()));
+                        check(gap < 1, "the server lost the player by " + gap + " blocks");
+                        options.keyShift.setDown(true);
+                    }
+                    case 115 -> {
+                        check(player.getPose() == Pose.STANDING && !player.isCrouching(), "the player crouches while floating");
+                        check(player.getDeltaMovement().y < drift.y - 0.04, "sneaking does not push down: " + player.getDeltaMovement());
+                        options.keyShift.setDown(false);
+                        buildFloor(client);
+                        moveTo(client, player.level().dimension(), FLOOR);
+                        next(9);
+                    }
+                    default -> { }
+                }
+            }
+            case 9 -> {
+                var player = client.player;
+                switch (++wait) {
+                    case 60 -> {
+                        check(player.onGround(), "the player never sank to the floor");
+                        ground = player.getY();
+                        client.options.keyJump.setDown(true);
+                    }
+                    case 90 -> {
+                        check(player.onGround() && player.getY() < ground + 0.01, "jump went off before it was released");
+                        check(player.getPose() == Pose.CROUCHING, "charging a jump does not crouch");
+                        client.options.keyJump.setDown(false);
+                    }
+                    case 93 -> drift = player.getDeltaMovement();
+                    case 180 -> {
+                        ClientScenarios.LOGGER.info("Charged jump left the floor at {} and is {} blocks up at {}", drift, player.getY() - ground, player.getDeltaMovement());
+                        check(player.getY() > ground + 20, "a full jump into open space only rose " + (player.getY() - ground));
+                        fillWithAir(client);
+                        moveTo(client, player.level().dimension(), FLOOR);
+                        next(10);
+                    }
+                    default -> { }
+                }
+            }
+            case 10 -> {
+                var player = client.player;
+                if (++wait == 30) {
+                    check(player.onGround(), "no gravity in breathable air");
+                    ground = top = player.getY();
+                    client.options.keyJump.setDown(true);
+                }
+                if (wait == 60) client.options.keyJump.setDown(false);
+                if (wait > 60) top = Math.max(top, player.getY());
+                if (wait > 70 && player.onGround()) {
+                    ClientScenarios.LOGGER.info("Charged jump in breathable air: {} blocks, back down after {} ticks", top - ground, wait - 60);
+                    check(top - ground > 5 && top - ground < 10, "a full jump in breathable air rose " + (top - ground));
+                    check(player.getHealth() == player.getMaxHealth(), "the landing hurt");
+                    return true;
+                }
+                check(wait < 400, "the jump in breathable air never came down");
             }
             default -> { }
         }
@@ -320,6 +425,48 @@ public final class StationScenario implements ClientScenario {
 
     private static SatelliteConfig serverStation(Minecraft client, ResourceLocation id) {
         return ((SatelliteAccessor) client.getSingleplayerServer()).galacticraft$getSatellites().get(id).config();
+    }
+
+    private static MinecraftServer server(Minecraft client) {
+        return client.getSingleplayerServer();
+    }
+
+    private static void moveTo(Minecraft client, ResourceKey<Level> dimension, Vec3 pos) {
+        onServer(client, () -> {
+            var player = server(client).getPlayerList().getPlayers().getFirst();
+            player.teleportTo(server(client).getLevel(dimension), pos.x, pos.y, pos.z, 0, 0);
+            player.setDeltaMovement(0, pos.equals(OPEN_SPACE) ? 0 : -0.1, 0);
+            player.hurtMarked = true;
+            return null;
+        });
+    }
+
+    private static void keepAlive(Minecraft client) {
+        onServer(client, () -> {
+            var player = server(client).getPlayerList().getPlayers().getFirst();
+            player.setHealth(player.getMaxHealth());
+            return null;
+        });
+    }
+
+    private static void buildFloor(Minecraft client) {
+        var dimension = client.level.dimension();
+        onServer(client, () -> {
+            var center = BlockPos.containing(FLOOR).below();
+            BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 0, 2)).forEach(pos -> server(client).getLevel(dimension).setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+            return null;
+        });
+    }
+
+    private static void fillWithAir(Minecraft client) {
+        var floor = BlockPos.containing(FLOOR);
+        var air = BlockPos.betweenClosedStream(floor.offset(-2, 0, -2), floor.offset(2, 20, 2)).map(BlockPos::immutable).toList();
+        var dimension = client.level.dimension();
+        onServer(client, () -> {
+            air.forEach(pos -> server(client).getLevel(dimension).setBreathable(pos, true));
+            return null;
+        });
+        air.forEach(pos -> client.level.setBreathable(pos, true));
     }
 
     private static <T> T onServer(Minecraft client, Supplier<T> task) {

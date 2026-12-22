@@ -38,6 +38,7 @@ import dev.galacticraft.mod.content.item.CannedFoodItem;
 import dev.galacticraft.mod.content.item.ParachuteItem;
 import dev.galacticraft.mod.content.item.ParachuteLogic;
 import dev.galacticraft.mod.world.atmosphere.AtmosphericDensity;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -159,8 +160,7 @@ public abstract class LivingEntityMixin extends Entity implements CryogenicAcces
     @Override
     public void galacticraft$setParachuteOpen(boolean open) {
         this.galacticraft$parachuteOpen = open;
-        // Only the server may publish the state; a client that wrote to synced data would keep a wrong
-        // value until the server happened to send a change for that field.
+        // A client write to synced data would stick until the server next changed the field.
         if (!this.level().isClientSide()) {
             this.entityData.set(IS_PARACHUTE_OPEN_ID, open);
         }
@@ -171,17 +171,11 @@ public abstract class LivingEntityMixin extends Entity implements CryogenicAcces
         return this.galacticraft$parachuteOpen || this.entityData.get(IS_PARACHUTE_OPEN_ID);
     }
 
-    /**
-     * Opens and flies an equipped parachute, as in Galacticraft Legacy. Runs on both sides from the same
-     * inputs - the gear inventory is synced, and each side knows the fall it is simulating - so the
-     * client slows the player it controls without waiting for the server to agree.
-     */
+    // Runs on both sides so the client slows the player it controls without waiting for the server.
     @Inject(method = "tick", at = @At("TAIL"))
     private void gc$tickParachute(CallbackInfo ci) {
         boolean wasOpen = this.galacticraft$parachuteOpen;
-        // Cheap out before touching the gear inventory: someone who is not falling at all cannot open a
-        // closed canopy. An open one is still checked every tick, since it holds its own fall distance at
-        // zero and only closes on the way out of this method.
+        // An open canopy holds fall distance at zero, so it still has to be checked every tick.
         if (!wasOpen && this.fallDistance <= 0.0F) return;
 
         LivingEntity entity = (LivingEntity) (Object) this;
@@ -224,11 +218,7 @@ public abstract class LivingEntityMixin extends Entity implements CryogenicAcces
                 || (entity instanceof Player player && player.getAbilities().flying);
     }
 
-    /**
-     * A canopy that is already holding the wearer up absorbs the landing outright. Zeroing fall distance
-     * every tick almost covers this, but a client that delivers a burst of movement packets in one server
-     * tick can still bank enough distance to hurt.
-     */
+    // A burst of movement packets in one server tick can still bank enough distance to hurt.
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
     private void gc$parachuteAbsorbsFallDamage(float fallDistance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (this.galacticraft$parachuteOpen) {
@@ -299,7 +289,6 @@ public abstract class LivingEntityMixin extends Entity implements CryogenicAcces
 
     @Inject(method = "onClimbable", at = @At("TAIL"), cancellable = true)
     private void galacticraft$onClimbable(CallbackInfoReturnable<Boolean> cir) {
-        // Make the back side of tin ladders climbable
         BlockPos blockPos = this.blockPosition();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockState blockState = this.level().getBlockState(blockPos.relative(direction));
@@ -309,5 +298,10 @@ public abstract class LivingEntityMixin extends Entity implements CryogenicAcces
                 return;
             }
         }
+    }
+
+    @ModifyArg(method = "calculateEntityAnimation", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;updateWalkAnimation(F)V"))
+    private float gc$keepLimbsStillInFreefall(float distance) {
+        return (Object) this instanceof Player player && ZeroGravity.isFreefalling(player) ? 0.0F : distance;
     }
 }

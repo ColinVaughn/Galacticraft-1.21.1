@@ -132,7 +132,7 @@ public class LevelRendererMixin implements SpaceflightTerrainAccess {
             ShaderPackSkyLayer.frame(() -> {
                 original.call(renderer, view, projection, delta, camera, fog, fogCallback);
                 if (!fog) dev.galacticraft.mod.client.render.dimension.PlanetSurfaceRenderer.render(level, view, camera, delta);
-                if (!fog) dev.galacticraft.mod.client.render.dimension.SurfaceCelestialRenderer.renderEarthPlanets(level, view, camera, delta);
+                if (!fog) dev.galacticraft.mod.client.render.dimension.SurfaceCelestialRenderer.renderEarthPlanets(level, view, delta);
             });
         }
     }
@@ -208,7 +208,7 @@ public class LevelRendererMixin implements SpaceflightTerrainAccess {
     public void gc$renderSky(Matrix4f matrix4f, Matrix4f projectionMatrix, float tickDelta, Camera camera, boolean thickFog, Runnable fogCallback, CallbackInfo ci) {
         Player player = Minecraft.getInstance().player;
         if (player != null && player.getVehicle() instanceof RocketEntity && player.getVehicle().getY() > Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT && player.level().dimension() == Level.OVERWORLD) {
-            ShaderPackSkyLayer.sky(() -> this.worldRenderer.renderOverworldSky(player, matrix4f, projectionMatrix, tickDelta, camera, thickFog, fogCallback));
+            ShaderPackSkyLayer.sky(() -> this.worldRenderer.renderOverworldSky(player, matrix4f, projectionMatrix, tickDelta, camera));
             ci.cancel();
         }
     }

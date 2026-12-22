@@ -171,7 +171,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
                     this.lastHurtBySuffocationTimestamp = this.tickCount;
                     entity.hurt(this.damageSources().source(SUFFOCATION), 2.0f);
                 } else if (this.tickCount - this.lastHurtBySuffocationTimestamp > 20) {
-                    // A small amount of depressurization damage
                     this.lastHurtBySuffocationTimestamp = this.tickCount;
                     entity.hurt(this.damageSources().source(SUFFOCATION), 1.0f);
                 }
@@ -192,7 +191,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
 
     @ModifyExpressionValue(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;canBreatheUnderwater()Z"), require = 0)
     private boolean galacticraft_drowningDamage(boolean original) {
-        // Return whether the player should take drowning damage
         return original || !this.galacticraft$isEyeInNonBreathableFluid();
     }
 
@@ -257,13 +255,14 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
     @Unique
     private int galacticraft_lastThermalDamageTick = 0;
 
-    /** Applies heat or cold damage when an exposed entity is outside survivable limits. */
     @Inject(method = "baseTick", at = @At("TAIL"))
     private void galacticraft_thermalCheck(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         Level level = entity.level();
         if (level.isClientSide() || entity.galacticraft$oxygenConsumptionRate() == 0) return;
         if (entity instanceof Player player && (player.getAbilities().invulnerable || player.isSpectator())) return;
+        // Tamables all get a thermal slot, so space-native pets would otherwise count as unpadded.
+        if (!(entity instanceof Player) && this.galacticraft$breathesInSpace()) return;
         if (entity.tickCount - this.galacticraft_lastThermalDamageTick < 20
                 || (entity.tickCount + entity.getId()) % 20 != 0) return;
 
@@ -274,7 +273,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
                 || entity.getInBlockState().getBlock() instanceof CryogenicChamberBlock
                 || entity.getInBlockState().getBlock() instanceof CryogenicChamberPart) return;
 
-        // Sealed breathable spaces suppress thermal damage.
         if (this.galacticraft$isEyePositionBreathable()) return;
 
         int temperature = PlanetTemperature.temperatureAt(body, entity);
@@ -335,9 +333,7 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
         }
         this.galacticraft$oxygenUseCacheTick = this.tickCount;
 
-        // Creative and spectator players are already exempt from suffocation, so spending their
-        // tank buys them nothing and destroys an item they are carrying. Guarding here rather than
-        // at each call site covers every route into the only place a player's tank is drained.
+        // They never suffocate, so draining the tank would only waste it.
         if ((LivingEntity) (Object) this instanceof Player player
                 && (player.getAbilities().invulnerable || player.isSpectator())) {
             return this.galacticraft$cachedOxygenUse = true;
@@ -481,7 +477,6 @@ public abstract class LivingEntityMixin extends Entity implements GearInventoryP
         return Galacticraft.CONFIG.playerOxygenConsumptionRate();
     }
 
-    /** Mobs that need no air: those with the attribute, and those evolved for space where they stood. */
     @Unique
     private boolean galacticraft$breathesInSpace() {
         return SpaceEvolution.breathesInSpace((LivingEntity) (Object) this);

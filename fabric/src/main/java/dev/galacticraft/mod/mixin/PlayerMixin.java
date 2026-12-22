@@ -22,9 +22,11 @@
 
 package dev.galacticraft.mod.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.accessor.CryogenicAccessor;
 import dev.galacticraft.mod.content.entity.vehicle.AdvancedVehicle;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,6 +34,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements CryogenicAccessor {
@@ -56,5 +59,15 @@ public abstract class PlayerMixin extends LivingEntity implements CryogenicAcces
         if (this.getVehicle() instanceof AdvancedVehicle || this.getY() >= Constant.REENTRY_HEIGHT) {
             ci.cancel();
         }
+    }
+
+    @ModifyExpressionValue(method = "updatePlayerPose", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z"))
+    private boolean gc$standWhileFloating(boolean sneaking) {
+        return sneaking && !ZeroGravity.isAirborne((Player) (Object) this);
+    }
+
+    @Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)
+    private void gc$noElytraInFreefall(CallbackInfoReturnable<Boolean> cir) {
+        if (ZeroGravity.isFreefalling((Player) (Object) this)) cir.setReturnValue(false);
     }
 }

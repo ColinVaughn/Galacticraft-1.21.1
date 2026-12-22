@@ -52,7 +52,6 @@ public class VenusSkyRenderer {
 
         this.starBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
 
-        // Bind stars to display list
         this.starBuffer.bind();
         this.starBuffer.upload(StarManager.buildStarField(10842L, 24000, 11000, 210.0));
         VertexBuffer.unbind();
@@ -109,7 +108,8 @@ public class VenusSkyRenderer {
         RenderSystem.depthMask(false);
         FogRenderer.levelFogColor();
         RenderSystem.setShaderColor(f1, f2, f3, 1.0F);
-        ShaderInstance shader = RenderSystem.getShader();
+        // The current shader may still be the planet shader, which would draw this as a sun.
+        ShaderInstance shader = GameRenderer.getPositionShader();
         this.skyBuffer.bind();
         this.skyBuffer.drawWithShader(poseStack.last().pose(), context.projectionMatrix(), shader);
         VertexBuffer.unbind();
@@ -163,7 +163,6 @@ public class VenusSkyRenderer {
             b = afloat[2] * starBrightness / 20.0F;
             a = 0.0F;
 
-            // Render sun aura
             f10 = 20.0F;
             Matrix4f last = poseStack.last().pose();
             buffer.addVertex(last, -f10, 100.0F, -f10).setColor(r, g, b, a)
@@ -189,7 +188,6 @@ public class VenusSkyRenderer {
             b = afloat[2] * starBrightness;
             a = 0.0F;
 
-            // Render larger sun aura
             f10 = 40.0F;
             buffer.addVertex(last, -f10, 100.0F, -f10).setColor(r, g, b, a)
                     .addVertex(last, 0, 100.0F, -f10 * 1.5F).setColor(r, g, b, a)
@@ -214,12 +212,10 @@ public class VenusSkyRenderer {
         poseStack.translate(f7, f8, f9);
         poseStack.mulPose(Axis.YN.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(-level.getTimeOfDay(partialTicks) * 360.0F));
-        // Render sun
         Matrix4f last2 = poseStack.last().pose();
         if (!SurfaceCelestialRenderer.render(context)) {
             if (!ShaderPackCompat.ownsSkyDraws()) {
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-                // Some blanking to conceal the stars
                 f10 = this.sunSize / 3.5F;
                 buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                 buffer.addVertex(last2, -f10, 99.9F, -f10)
@@ -242,7 +238,6 @@ public class VenusSkyRenderer {
             });
 
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            // Render earth
             f10 = 0.5F;
             poseStack.scale(0.6F, 0.6F, 0.6F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(40.0F));
@@ -274,6 +269,7 @@ public class VenusSkyRenderer {
             f9 = -((float) (horizon + 65.0D));
             f10 = -f8;
             Matrix4f last3 = poseStack.last().pose();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             buffer.addVertex(last3, -f8, f9, f8).setColor(0, 0, 0, 1.0F)
                     .addVertex(last3, f8, f9, f8).setColor(0, 0, 0, 1.0F)

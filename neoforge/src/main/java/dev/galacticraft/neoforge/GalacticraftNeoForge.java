@@ -68,6 +68,7 @@ import dev.galacticraft.mod.content.item.InfiniteOxygenTankItem;
 import dev.galacticraft.mod.content.item.OxygenTankItem;
 import dev.galacticraft.mod.storage.ItemFluidTransfer;
 import dev.galacticraft.mod.storage.ItemStoragePull;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
 import dev.galacticraft.mod.content.item.CreativeTabPlatformHooks;
 import dev.galacticraft.neoforge.fluid.InfiniteOxygenFluidHandler;
 import dev.galacticraft.neoforge.fluid.CanisterFluidHandler;
@@ -112,13 +113,13 @@ import dev.galacticraft.mod.events.SleepPlatformHooks;
 import dev.galacticraft.mod.events.GCSleepEventHandlers;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.common.ItemAbilities;
 
 import java.util.Set;
 import net.minecraft.world.level.storage.LevelResource;
 
-/** NeoForge loader adapter for the shared Galacticraft initialization. */
 @Mod(GalacticraftCommon.MOD_ID)
 public final class GalacticraftNeoForge {
     public GalacticraftNeoForge(IEventBus modBus, ModContainer container) {
@@ -164,6 +165,9 @@ public final class GalacticraftNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onPlayerWakeUp);
         NeoForge.EVENT_BUS.addListener(this::onBlockToolModification);
         NeoForge.EVENT_BUS.addListener(this::extinguishPlacedBlock);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.BreakSpeed event) -> {
+            if (ZeroGravity.isAirborne(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * 5.0F);
+        });
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
             if (dev.galacticraft.mod.content.block.special.TreasureChestBlock.refusesBreak(event.getLevel(), event.getPos(), event.getPlayer())) {
                 event.setCanceled(true);
@@ -284,10 +288,7 @@ public final class GalacticraftNeoForge {
         }
     }
 
-    /**
-     * Temporarily unfreezes the vanilla value registries that acquire holders during eager content
-     * construction. Each registry is frozen again by its {@code RegisterEvent}.
-     */
+    // Each registry is frozen again by its RegisterEvent.
     private static void prepareEagerContentConstruction() {
         unfreeze(BuiltInRegistries.BLOCK);
         unfreeze(BuiltInRegistries.ITEM);
@@ -322,7 +323,6 @@ public final class GalacticraftNeoForge {
         if (registry instanceof MappedRegistry<?> mapped) mapped.unfreeze();
     }
 
-    /** Initializes the API entrypoint work normally invoked from Fabric metadata. */
     private void initializeApi() {
         GCApiCommands.registerCommands();
         GcApiEntityAttributes.init();
@@ -352,10 +352,7 @@ public final class GalacticraftNeoForge {
         Constant.LOGGER.info("World Save Directory: {}", GalacticraftAPI.currentWorldSaveDirectory);
     }
 
-    /**
-     * Registers datapack registries before world registry access is built. NeoForge does not read
-     * Fabric's {@code DynamicRegistries} registrations.
-     */
+    // NeoForge does not read Fabric's DynamicRegistries registrations.
     private void registerDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(AddonRegistries.CELESTIAL_BODY, CelestialBody.DIRECT_CODEC, CelestialBody.DIRECT_CODEC);
         event.dataPackRegistry(AddonRegistries.GALAXY, Galaxy.DIRECT_CODEC, Galaxy.DIRECT_CODEC);
@@ -398,20 +395,17 @@ public final class GalacticraftNeoForge {
     }
 
     private void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
-        // The table is shared with Fabric so the two loaders cannot disagree about where mobs spawn.
         for (GCSpawnPlacements.Placement<?> placement : GCSpawnPlacements.all()) {
             register(event, placement);
         }
     }
 
-    // Separate method so the wildcard is captured into a type variable; the entity type and its
-    // predicate have to agree on one mob type.
+    // Captures the wildcard into a type variable.
     private static <T extends Mob> void register(RegisterSpawnPlacementsEvent event, GCSpawnPlacements.Placement<T> placement) {
         event.register(placement.type(), placement.placement(), placement.heightmap(), placement.predicate(),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
-    /** Registers Galacticraft's non-MachineLib storages through native NeoForge capabilities. */
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, blockEntity, direction) -> {
             var pad = dev.galacticraft.mod.content.block.special.telepad.TelepadFrameBlock.energyInput(level, pos, state, direction);

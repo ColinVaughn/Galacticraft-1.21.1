@@ -40,19 +40,17 @@ import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Checks mixin parity between loaders, catching missing NeoForge registrations that compilation
- * cannot detect, including accessors that would fail only at runtime.
- */
+/** A mixin missing from the NeoForge config compiles but silently does nothing. */
 class MixinConfigParityTest {
     /** Mixins deliberately left out of NeoForge: excluded from its build, or replaced by a Neo* counterpart. */
     private static final Set<String> FABRIC_ONLY = Set.of(
             "ModelProviderMixin",
+            "ZeroGravityMiningMixin",
             "client.AbstractContainerScreenMixin",
             "client.BlockModelMixin",
             "client.BlockModelMixin$DeserializerMixin",
             "client.MinecraftMixin",
-            // Known NeoForge omission; retain it here while guarding other registrations.
+            // Known omission.
             "client.ClientLevelDataMixin");
 
     @Test

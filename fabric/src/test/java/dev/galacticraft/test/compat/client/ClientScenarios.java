@@ -62,6 +62,7 @@ public final class ClientScenarios {
             case "kinetic" -> new KineticGeneratorScenario();
             case "station" -> new StationScenario();
             case "marslanding" -> new MarsLandingScenario();
+            case "mercurysun" -> new MercurySunScenario();
             default -> throw new IllegalArgumentException("No compat client check named " + name);
         };
     }

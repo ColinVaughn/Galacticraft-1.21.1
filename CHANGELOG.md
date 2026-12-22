@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.4.29 - 2026-12-21
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Fixes
+
+- Slimelings no longer take cold or heat damage on other planets.
+- Slimelings jump at their 1.12.2 height on every planet.
+- Newly hatched Slimelings have a full-size hitbox, so they are easier to click.
+- Space stations have zero gravity again: float with the movement keys, jump and sneak, or hold and release jump to leap off the ground.
+- New space stations no longer have breathable air until the world is reloaded.
+
 ## 5.4.28 - 2026-12-18
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

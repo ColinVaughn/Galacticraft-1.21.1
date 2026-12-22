@@ -91,7 +91,8 @@ import java.util.OptionalLong;
 
 public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements Satellite<SatelliteConfig>, Tiered<SatelliteConfig> {
     public static final SatelliteType INSTANCE = new SatelliteType(SatelliteConfig.CODEC);
-    public static final float DEFAULT_GRAVITY = 1.0F;
+    /** A normal jump rises about nine blocks. */
+    public static final float DEFAULT_GRAVITY = 0.0625F;
     public static final ChunkProgressListener EMPTY_PROGRESS_LISTENER = new ChunkProgressListener() {
         @Override
         public void updateSpawnPos(ChunkPos spawnPos) {
@@ -146,7 +147,6 @@ public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements
                 0, // ambientLight
                 new DimensionType.MonsterSettings(false, false, UniformInt.of(0, 7), 0)
         );
-        // Shared stations are placed at per-player anchors after the level exists.
         SatelliteChunkGenerator chunkGenerator = new SatelliteChunkGenerator(server.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(GCBiomes.SPACE), structure, !shared);
         SatelliteOwnershipData ownershipData = SatelliteOwnershipData.create(player.getUUID(), player.getScoreboardName(), new LinkedList<>(), false);
         CelestialPosition<?, ?> position = new CelestialPosition<>(OrbitalCelestialPositionType.INSTANCE, new OrbitalCelestialPositionConfig(1550, 10.0f, 0.0F, false));
@@ -161,6 +161,8 @@ public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements
                 : DynamicDimensionRegistry.from(server).createDynamicDimension(dimId, chunkGenerator, type);
 
         CelestialBody<SatelliteConfig, SatelliteType> satellite = create(id, server, parent, position, display, ring, chunkGenerator, type, ownershipData, "", celestialBodyRegistry, worldKey, stationPos);
+        // The level was built before its body existed, so it assumed the air was breathable.
+        if (level != null) level.setDefaultBreathable(satellite.atmosphere().breathable());
 
         if (shared) {
             if (level != null) {
@@ -172,7 +174,6 @@ public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements
         return satellite;
     }
 
-    /** Choose a spaced anchor for a station in a shared dimension. */
     private static BlockPos computeSharedStationPos(MinecraftServer server, ResourceKey<Level> worldKey) {
         int index = 0;
         for (CelestialBody<SatelliteConfig, SatelliteType> sat : ((SatelliteAccessor) server).galacticraft$getSatellites().values()) {
@@ -190,10 +191,8 @@ public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements
         return new BlockPos(x, 60, z);
     }
 
-    /** Places the station structure at a shared anchor. */
     private static void placeStationStructure(ServerLevel level, StructureTemplate structure, BlockPos anchor) {
         Vec3i size = structure.getSize();
-        // Load every structure chunk before placement.
         for (int cx = anchor.getX() >> 4; cx <= (anchor.getX() + size.getX()) >> 4; cx++) {
             for (int cz = anchor.getZ() >> 4; cz <= (anchor.getZ() + size.getZ()) >> 4; cz++) {
                 level.getChunk(cx, cz);
@@ -205,7 +204,6 @@ public class SatelliteType extends CelestialBodyType<SatelliteConfig> implements
         structure.placeInWorld(level, anchor, anchor, settings, level.getRandom(), Block.UPDATE_CLIENTS);
     }
 
-    /** Registers the satellite body after its backing dimension has been prepared. */
     @ApiStatus.Internal
     public static CelestialBody<SatelliteConfig, SatelliteType> create(ResourceLocation id, MinecraftServer server, ResourceKey<CelestialBody<?, ?>> parentResourceKey, CelestialPosition<?, ?> position, CelestialDisplay<?, ?> display, CelestialRingDisplay<?, ?> ring,
                                                                        ChunkGenerator generator, DimensionType type, SatelliteOwnershipData ownershipData, String name, Registry<CelestialBody<?, ?>> celestialBodyRegistry, ResourceKey<Level> worldKey, BlockPos stationPos) {

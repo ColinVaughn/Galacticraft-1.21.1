@@ -87,6 +87,7 @@
       "dev.galacticraft.mod.gametest.RocketManualLandingTestSuite",
       "dev.galacticraft.mod.gametest.SpaceflightGameTestSuite",
       "dev.galacticraft.mod.gametest.SatelliteWorldMigrationTestSuite",
+      "dev.galacticraft.mod.gametest.ZeroGravityTestSuite",
       "dev.galacticraft.mod.gametest.VacuumTorchTestSuite",
       "dev.galacticraft.mod.gametest.VehiclePersistenceTestSuite",
       "dev.galacticraft.mod.content.block.entity.machine.OxygenBubbleDistributorGameTest",

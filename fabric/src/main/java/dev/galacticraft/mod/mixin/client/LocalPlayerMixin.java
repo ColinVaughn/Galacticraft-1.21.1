@@ -27,11 +27,13 @@ import com.mojang.authlib.GameProfile;
 import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.api.entity.ControllableEntity;
 import dev.galacticraft.api.entity.IgnoreShift;
+import dev.galacticraft.mod.client.ZeroGravityController;
 import dev.galacticraft.mod.content.entity.vehicle.AdvancedVehicle;
 import dev.galacticraft.mod.content.entity.vehicle.RocketEntity;
 import dev.galacticraft.mod.content.entity.vehicle.AbstractLanderEntity;
 import dev.galacticraft.mod.content.item.RocketItem;
 import dev.galacticraft.mod.network.c2s.ControlEntityPayload;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CameraType;
@@ -42,8 +44,6 @@ import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -55,7 +55,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Environment(EnvType.CLIENT)
 @Mixin(LocalPlayer.class)
-public abstract class LocalPlayerMixin extends AbstractClientPlayer {
+public abstract class LocalPlayerMixin extends AbstractClientPlayer implements ZeroGravityController.Holder {
     @Shadow
     @Final
     protected Minecraft minecraft;
@@ -64,6 +64,9 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
 
     @Unique
     private boolean galacticraft$landingViewSet;
+
+    @Unique
+    private final ZeroGravityController galacticraft$zeroGravity = new ZeroGravityController();
 
     public LocalPlayerMixin(ClientLevel clientLevel, GameProfile gameProfile) {
         super(clientLevel, gameProfile);
@@ -89,7 +92,7 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
         if (this.isPassenger() && this.getVehicle() instanceof IgnoreShift) {
             return false;
         }
-        return this.isHoldingRocket() || original;
+        return this.isHoldingRocket() || original && !ZeroGravity.isAirborne(this);
     }
 
     @ModifyReturnValue(method = "isShiftKeyDown", at = @At("RETURN"))
@@ -97,17 +100,35 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
         if (this.isPassenger() && this.getVehicle() instanceof IgnoreShift) {
             return false;
         }
-        return this.isHoldingRocket() || original;
+        return this.isHoldingRocket() || original || this.galacticraft$zeroGravity.isCrouching();
+    }
+
+    @Override
+    public ZeroGravityController galacticraft$zeroGravity() {
+        return this.galacticraft$zeroGravity;
+    }
+
+    // Charging a jump crouches the player but must not cost the run-up.
+    @ModifyReturnValue(method = "isMovingSlowly", at = @At("RETURN"))
+    private boolean gc$keepRunUp(boolean original) {
+        return original && (this.isVisuallyCrawling() || this.input.shiftKeyDown || !this.galacticraft$zeroGravity.isCrouching());
+    }
+
+    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;aiStep()V"))
+    private void gc$slowAfterLanding(CallbackInfo ci) {
+        if (!this.galacticraft$zeroGravity.isLanding()) return;
+        this.input.leftImpulse *= 0.5F;
+        this.input.forwardImpulse *= 0.5F;
+    }
+
+    @ModifyReturnValue(method = "isAutoJumpEnabled", at = @At("RETURN"))
+    private boolean gc$noAutoJumpInZeroGravity(boolean original) {
+        return original && !ZeroGravity.isZeroG(this.level());
     }
 
     @Unique
     private boolean isHoldingRocket() {
         return this.getVehicle() == null && (this.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof RocketItem || this.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof RocketItem);
-    }
-
-    @Inject(method = "move", at = @At("TAIL"))
-    private void gc$footprints(MoverType type, Vec3 motion, CallbackInfo ci) {
-
     }
 
     @Inject(method = "startRiding", at = @At("TAIL"), cancellable = true)

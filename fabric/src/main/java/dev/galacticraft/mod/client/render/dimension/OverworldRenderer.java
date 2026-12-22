@@ -38,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
-// TODO: Allow support for more planets
 public class OverworldRenderer extends SpaceSkyRenderer {
     @Nullable
     private VertexBuffer skyBuffer;
@@ -69,7 +68,7 @@ public class OverworldRenderer extends SpaceSkyRenderer {
         return bufferBuilder.buildOrThrow();
     }
 
-    public void renderOverworldSky(Player player, Matrix4f matrix4f, Matrix4f projectionMatrix, float partialTicks, Camera camera, boolean bl, Runnable runnable) {
+    public void renderOverworldSky(Player player, Matrix4f matrix4f, Matrix4f projectionMatrix, float partialTicks, Camera camera) {
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(matrix4f);
         Tesselator tesselator = Tesselator.getInstance();
@@ -81,9 +80,9 @@ public class OverworldRenderer extends SpaceSkyRenderer {
 
         FogRenderer.levelFogColor();
         RenderSystem.depthMask(false);
-        RenderSystem.setShaderColor(x, y, z, 1.0F); // Top half of the sky
+        RenderSystem.setShaderColor(x, y, z, 1.0F);
         this.skyBuffer.bind();
-        this.skyBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, RenderSystem.getShader());
+        this.skyBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
         VertexBuffer.unbind();
         RenderSystem.enableBlend();
 
@@ -94,7 +93,6 @@ public class OverworldRenderer extends SpaceSkyRenderer {
         poseStack.pushPose();
         poseStack.mulPose(Axis.ZP.rotationDegrees(this.minecraft.level.getTimeOfDay(partialTicks) * 360.0F));
 
-        // Draw stars
 
         double playerHeight = player.getY();
         float fade = Math.min(((float) playerHeight - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / ((float) Constant.SPACE_HEIGHT - Constant.OVERWORLD_SKYPROVIDER_STARTHEIGHT), 1.0F);
@@ -103,7 +101,6 @@ public class OverworldRenderer extends SpaceSkyRenderer {
         float starBrightness = Math.max(level.getStarBrightness(partialTicks), fade);
         this.starManager.render(poseStack, projectionMatrix, level, partialTicks, starBrightness);
 
-        // Draw sun's halo
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
@@ -119,7 +116,6 @@ public class OverworldRenderer extends SpaceSkyRenderer {
                 .addVertex(matrix, -size, 100.0F, size).setUv(0.0F, 1.0F);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
 
-        // Draw sun
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.min(5 * fade, 1.0F));
         RenderSystem.setShaderTexture(0, Constant.CelestialBody.SOL_FROM_MOON);
@@ -132,7 +128,6 @@ public class OverworldRenderer extends SpaceSkyRenderer {
                 .addVertex(matrix, -size, 100.0F, size).setUv(0.0F, 1.0F);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
 
-        // Draw moon's halo
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
         );
@@ -153,7 +148,6 @@ public class OverworldRenderer extends SpaceSkyRenderer {
                 .addVertex(matrix, -size, -100.0F, -size).setUv(u1, v1);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
 
-        // Draw moon
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         size /= 4.0F;

@@ -38,6 +38,8 @@
     "ModelProviderMixin",
     "MultiNoiseBiomeSourceParameterListPresetAccessor",
     "PlayerMixin",
+    "ZeroGravityMiningMixin",
+    "ZeroGravityFlyingKickMixin",
     "ServerLevelMixin",
     "SculkSensorVibrationUserMixin",
     "ServerPlayerMixin",

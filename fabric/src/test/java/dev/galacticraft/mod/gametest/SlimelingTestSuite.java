@@ -27,10 +27,12 @@ import dev.galacticraft.mod.content.GCEntityTypes;
 import dev.galacticraft.mod.content.block.special.SlimelingEggBlock;
 import dev.galacticraft.mod.content.entity.mars.SlimelingEntity;
 import dev.galacticraft.mod.content.item.GCItems;
+import dev.galacticraft.mod.world.dimension.GCDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -245,6 +247,25 @@ public final class SlimelingTestSuite implements GalacticraftGameTest {
         } else {
             context.succeed();
         }
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void jumpsLikeLegacyOnEveryPlanet(GameTestHelper context) {
+        var server = context.getLevel().getServer();
+        double earth = jumpSpeed(context.getLevel());
+        double moon = jumpSpeed(server.getLevel(GCDimensions.MOON));
+        double mars = jumpSpeed(server.getLevel(GCDimensions.MARS));
+        context.assertTrue(Math.abs(earth - 0.48) < 1.0E-3, "Earth jump should be 0.48, got " + earth);
+        context.assertTrue(Math.abs(moon - 0.28) < 1.0E-3, "Moon jump should bottom out at 0.28, got " + moon);
+        context.assertTrue(Math.abs(mars - 0.48 * Math.sqrt(0.38)) < 1.0E-3, "Mars jump should shrink with gravity, got " + mars);
+        context.succeed();
+    }
+
+    private static double jumpSpeed(ServerLevel level) {
+        SlimelingEntity slimeling = GCEntityTypes.SLIMELING.create(level);
+        slimeling.setPos(0.5, level.getMaxBuildHeight() - 8, 0.5);
+        slimeling.jumpFromGround();
+        return slimeling.getDeltaMovement().y;
     }
 
     private static void floor(GameTestHelper context) {

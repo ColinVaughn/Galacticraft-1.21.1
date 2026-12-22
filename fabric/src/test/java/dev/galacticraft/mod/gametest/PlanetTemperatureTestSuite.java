@@ -26,6 +26,8 @@ package dev.galacticraft.mod.gametest;
 import com.mojang.authlib.GameProfile;
 import dev.galacticraft.api.accessor.LevelBodyAccessor;
 import dev.galacticraft.mod.compat.thermoo.ThermooCompat;
+import dev.galacticraft.mod.content.GCEntityTypes;
+import dev.galacticraft.mod.content.entity.damage.GCDamageTypes;
 import dev.galacticraft.mod.content.item.GCItems;
 import dev.galacticraft.mod.world.atmosphere.PlanetTemperature;
 import dev.galacticraft.mod.world.dimension.GCDimensions;
@@ -36,6 +38,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -84,6 +89,34 @@ public final class PlanetTemperatureTestSuite implements GalacticraftGameTest {
         pad(player, 4);
         context.assertTrue(PlanetTemperature.paddingFraction(player) == 1.0F, "fully padded");
         context.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void slimelingsShrugOffTheMoonNight(GameTestHelper context) {
+        onTheMoon(context, (moon, player, eyes) -> {
+            long previous = moon.getDayTime();
+            moon.setDayTime(coldestTime(moon));
+            try {
+                context.assertTrue(freezes(moon, EntityType.WOLF, player), "an unpadded wolf should freeze (control)");
+                context.assertTrue(!freezes(moon, GCEntityTypes.SLIMELING, player), "a Slimeling should not freeze");
+            } finally {
+                moon.setDayTime(previous);
+            }
+        });
+    }
+
+    private static boolean freezes(ServerLevel level, EntityType<? extends TamableAnimal> type, ServerPlayer at) {
+        TamableAnimal animal = type.create(level);
+        animal.setPos(at.position());
+        boolean frozen = false;
+        for (int i = 0; i < 60; i++) {
+            animal.tickCount++;
+            animal.invulnerableTime = 0;
+            animal.baseTick();
+            DamageSource last = animal.getLastDamageSource();
+            frozen |= last != null && last.is(GCDamageTypes.COLD);
+        }
+        return frozen;
     }
 
     /** Needs -PthermooRuntime. */

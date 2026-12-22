@@ -25,9 +25,16 @@ package dev.galacticraft.mod.mixin;
 import dev.galacticraft.mod.accessor.GCLevelAccessor;
 import dev.galacticraft.mod.machine.OxygenBubbleManager;
 import dev.galacticraft.mod.machine.SealerManager;
+import dev.galacticraft.mod.world.dimension.ZeroGravity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.Consumer;
 
 @Mixin(Level.class)
 public class LevelMixin implements GCLevelAccessor {
@@ -44,5 +51,10 @@ public class LevelMixin implements GCLevelAccessor {
     @Override
     public OxygenBubbleManager galacticraft$getBubbleManager() {
         return bubbleManager;
+    }
+
+    @Inject(method = "guardEntityTick", at = @At("TAIL"))
+    private void gc$floatInZeroGravity(Consumer<?> tick, Entity entity, CallbackInfo ci) {
+        ZeroGravity.undoDrag(entity);
     }
 }

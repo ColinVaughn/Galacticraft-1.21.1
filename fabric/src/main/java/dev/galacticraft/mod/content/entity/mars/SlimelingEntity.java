@@ -24,6 +24,7 @@ package dev.galacticraft.mod.content.entity.mars;
 
 import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.api.entity.attribute.GcApiEntityAttributes;
+import dev.galacticraft.api.universe.celestialbody.CelestialBody;
 import dev.galacticraft.mod.content.GCEntityTypes;
 import dev.galacticraft.mod.content.GCSounds;
 import dev.galacticraft.mod.content.item.GCItems;
@@ -88,7 +89,6 @@ public class SlimelingEntity extends TamableAnimal {
     public static final float MAX_ATTACK_POWER = 1.0F;
     public static final int RED = 0xFF0000, BLUE = 0x0000FF, YELLOW = 0xFFFF00;
 
-    /** Entity events: 4 plays the attack lunge, 101 the happy bounce after a feeding. */
     public static final byte EVENT_ATTACK = 4, EVENT_HAPPY = 101;
 
     public static final byte ACTION_SIT = 0, ACTION_RENAME = 1, ACTION_GROW = 2, ACTION_BREED = 3,
@@ -110,7 +110,6 @@ public class SlimelingEntity extends TamableAnimal {
     private boolean fed;
     private int wrongOwnerCooldown;
 
-    // Client-side animation clocks, in ticks of tickCount.
     public int attackAnimStart = -100, happyAnimStart = -100;
 
     public SlimelingEntity(EntityType<? extends SlimelingEntity> type, Level level) {
@@ -162,13 +161,6 @@ public class SlimelingEntity extends TamableAnimal {
         builder.define(HAS_BAG, false);
     }
 
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
-        super.onSyncedDataUpdated(accessor);
-        if (GROWTH.equals(accessor)) this.refreshDimensions();
-    }
-
-
     public int getGrowth() {
         return this.entityData.get(GROWTH);
     }
@@ -179,14 +171,21 @@ public class SlimelingEntity extends TamableAnimal {
         this.updateMaxHealth();
     }
 
-    /** Fraction of full size, 0.5 at hatching to 1.0 when fully grown. */
     public float getSizeScale() {
         return 0.5F + 0.5F * this.getGrowth() / (float) MAX_GROWTH;
     }
 
     @Override
     public float getAgeScale() {
-        return this.getSizeScale();
+        // Only the model grows; the hitbox is always full size.
+        return 1.0F;
+    }
+
+    @Override
+    protected float getJumpPower() {
+        double gravity = CelestialBody.modifyGravity(this.level(), 1.0D);
+        double factor = gravity <= 0.0D ? 2.5D : Mth.clamp(1.0D / Math.sqrt(gravity), 0.75D, 2.5D);
+        return (float) Math.max(0.48D / factor, 0.28D) * this.getBlockJumpFactor() + this.getJumpBoostPower();
     }
 
     @Override
@@ -282,7 +281,6 @@ public class SlimelingEntity extends TamableAnimal {
         }
     }
 
-
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
@@ -365,7 +363,6 @@ public class SlimelingEntity extends TamableAnimal {
         }
     }
 
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) return false;
@@ -409,7 +406,6 @@ public class SlimelingEntity extends TamableAnimal {
         }
     }
 
-
     @Override
     public boolean isFood(ItemStack stack) {
         return false;
@@ -436,7 +432,6 @@ public class SlimelingEntity extends TamableAnimal {
         return baby;
     }
 
-    /** Averages the two hues around the color wheel at full saturation. */
     public static int mixColors(int a, int b) {
         double hueA = hue(a), hueB = hue(b);
         if (hueA - hueB > 180.0D) hueB += 360.0D;
@@ -457,7 +452,6 @@ public class SlimelingEntity extends TamableAnimal {
         h *= 60.0D;
         return h < 0 ? h + 360.0D : h;
     }
-
 
     @Override
     protected void playHurtSound(DamageSource source) {

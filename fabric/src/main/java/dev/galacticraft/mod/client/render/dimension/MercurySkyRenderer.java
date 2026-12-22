@@ -37,11 +37,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
-/** Renders Mercury's airless sky with a large Sun and daylight-visible stars. */
 public class MercurySkyRenderer {
     public static final MercurySkyRenderer INSTANCE = new MercurySkyRenderer();
 
-    // Minimum starfield brightness on the airless day side.
     private static final float MIN_STAR_BRIGHTNESS = 0.55F;
 
     private final Minecraft minecraft = Minecraft.getInstance();
@@ -51,7 +49,7 @@ public class MercurySkyRenderer {
     private final float sunSize;
 
     public MercurySkyRenderer() {
-        this.sunSize = 45.0F; // large close-orbit Sun
+        this.sunSize = 45.0F;
 
         this.starBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
 
@@ -111,7 +109,8 @@ public class MercurySkyRenderer {
         RenderSystem.depthMask(false);
         FogRenderer.levelFogColor();
         RenderSystem.setShaderColor(f1, f2, f3, 1.0F);
-        ShaderInstance shader = RenderSystem.getShader();
+        // The current shader may still be the planet shader, which would draw this as a sun.
+        ShaderInstance shader = GameRenderer.getPositionShader();
         this.skyBuffer.bind();
         this.skyBuffer.drawWithShader(poseStack.last().pose(), context.projectionMatrix(), shader);
         VertexBuffer.unbind();
@@ -122,7 +121,6 @@ public class MercurySkyRenderer {
         float f9;
         float f10;
 
-        // Airless: keep the starfield lit even on the day side.
         float displayStars = Math.max(MIN_STAR_BRIGHTNESS, level.getStarBrightness(partialTicks));
 
         if (displayStars > 0.0F) {
@@ -144,7 +142,6 @@ public class MercurySkyRenderer {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YN.rotationDegrees(90.0F));
             poseStack.mulPose(Axis.XN.rotationDegrees(level.getTimeOfDay(partialTicks) * 360.0F));
-            // Sun aura tint.
             afloat[0] = 255 / 255.0F;
             afloat[1] = 245 / 255.0F;
             afloat[2] = 220 / 255.0F;
@@ -153,7 +150,7 @@ public class MercurySkyRenderer {
             f7 = afloat[1];
             f8 = afloat[2];
 
-            // Aura uses real daylight, not the forced star brightness.
+            // The aura uses real daylight, not the forced star brightness.
             float sunFactor = 1.0F - level.getStarBrightness(partialTicks);
 
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -168,7 +165,6 @@ public class MercurySkyRenderer {
             b = afloat[2] * sunFactor / 20.0F;
             a = 0.0F;
 
-            // Inner sun aura.
             f10 = 40.0F;
             Matrix4f last = poseStack.last().pose();
             buffer.addVertex(last, -f10, 100.0F, -f10).setColor(r, g, b, a)
@@ -194,7 +190,6 @@ public class MercurySkyRenderer {
             b = afloat[2] * sunFactor;
             a = 0.0F;
 
-            // Outer sun aura.
             f10 = 75.0F;
             buffer.addVertex(last, -f10, 100.0F, -f10).setColor(r, g, b, a)
                     .addVertex(last, 0, 100.0F, -f10 * 1.5F).setColor(r, g, b, a)
@@ -222,9 +217,7 @@ public class MercurySkyRenderer {
         Matrix4f last2 = poseStack.last().pose();
         if (!SurfaceCelestialRenderer.render(context)) {
             if (!ShaderPackCompat.ownsSkyDraws()) {
-                // Sun disk.
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-                // Blanking quad hides stars behind the disk.
                 f10 = this.sunSize / 3.5F;
                 buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                 buffer.addVertex(last2, -f10, 99.9F, -f10)
@@ -264,6 +257,7 @@ public class MercurySkyRenderer {
             f9 = -((float) (horizon + 65.0D));
             f10 = -f8;
             Matrix4f last3 = poseStack.last().pose();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             buffer.addVertex(last3, -f8, f9, f8).setColor(0, 0, 0, 1.0F)
                     .addVertex(last3, f8, f9, f8).setColor(0, 0, 0, 1.0F)

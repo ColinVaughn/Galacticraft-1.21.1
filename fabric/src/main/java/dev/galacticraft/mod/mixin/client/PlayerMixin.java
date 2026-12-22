@@ -23,16 +23,21 @@
 package dev.galacticraft.mod.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.galacticraft.mod.client.ZeroGravityController;
 import dev.galacticraft.mod.misc.cape.CapeMode;
 import dev.galacticraft.mod.misc.cape.CapesClientState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 @Environment(EnvType.CLIENT)
@@ -61,5 +66,20 @@ public abstract class PlayerMixin {
         }
 
         return original;
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
+    private void gc$floatInFreefall(Vec3 input, CallbackInfo ci) {
+        if ((Object) this instanceof LocalPlayer player && ((ZeroGravityController.Holder) player).galacticraft$zeroGravity().beforeTravel(player)) ci.cancel();
+    }
+
+    @Inject(method = "travel", at = @At("RETURN"))
+    private void gc$pushOffStation(Vec3 input, CallbackInfo ci) {
+        if ((Object) this instanceof LocalPlayer player) ((ZeroGravityController.Holder) player).galacticraft$zeroGravity().afterTravel(player);
+    }
+
+    @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
+    private void gc$chargeJumpInstead(CallbackInfo ci) {
+        if ((Object) this instanceof LocalPlayer player && ZeroGravityController.controls(player)) ci.cancel();
     }
 }
