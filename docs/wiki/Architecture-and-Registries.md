@@ -1,6 +1,6 @@
 # Datapack structure
 
-Use a namespace of your own for new entries. The examples use `examplepack` and `galacticraft-test`; replace those names consistently in paths and references.
+Put new entries in your own namespace. The examples use `examplepack` and `galacticraft-test`.
 
 ## Pack layout
 
@@ -16,9 +16,7 @@ my-pack/
         ion_engine_module.json
 ```
 
-Put `pack.mcmeta` and `data/` at the ZIP root. Minecraft 1.21.1 uses singular directory names such as `recipe`, `loot_table`, and `advancement`.
-
-The [quickstart](Datapack-Quickstart) includes metadata for both the datapack and its resource pack.
+In a ZIP, `pack.mcmeta` and `data/` go at the top level. Minecraft 1.21.1 uses singular folder names: `recipe`, `loot_table`, `advancement`. The [ion engine tutorial](Datapack-Quickstart) has both `pack.mcmeta` files.
 
 ## Galacticraft directories
 
@@ -26,7 +24,7 @@ The [quickstart](Datapack-Quickstart) includes metadata for both the datapack an
 | --- | --- |
 | Celestial bodies, including planets and stars | `data/<namespace>/galacticraft/celestial_body/<name>.json` |
 | Galaxies | `data/<namespace>/galacticraft/galaxy/<name>.json` |
-| Physical flight and sky bodies | `data/<namespace>/galacticraft/spaceflight/<name>.json` |
+| Position in space and in the sky | `data/<namespace>/galacticraft/spaceflight/<name>.json` |
 | Arrival behavior | `data/<namespace>/galacticraft/celestial_teleporter/<name>.json` |
 | Rocket cones | `data/<namespace>/galacticraft/rocket_cone/<name>.json` |
 | Rocket bodies | `data/<namespace>/galacticraft/rocket_body/<name>.json` |
@@ -34,18 +32,16 @@ The [quickstart](Datapack-Quickstart) includes metadata for both the datapack an
 | Rocket boosters | `data/<namespace>/galacticraft/rocket_booster/<name>.json` |
 | Rocket engines | `data/<namespace>/galacticraft/rocket_engine/<name>.json` |
 | Rocket upgrades | `data/<namespace>/galacticraft/rocket_upgrade/<name>.json` |
-| Schematic acquisition hints | `data/<namespace>/galacticraft/research_source/<name>.json` |
+| Hints for finding a schematic | `data/<namespace>/galacticraft/research_source/<name>.json` |
 | Oxygen-producing block states | `data/<namespace>/oxygen/blocks.json` |
 
-Keep the second directory name, `galacticraft`, when adding entries under your namespace. For example, `data/examplepack/galacticraft/rocket_engine/ion.json` defines `examplepack:ion` in the engine registry.
+The `galacticraft` folder comes after your namespace: `data/examplepack/galacticraft/rocket_engine/ion.json` defines the engine `examplepack:ion`.
 
 ## Types and entries
 
-A part or celestial body usually contains a `type` and a `config` object. `type` selects behavior already supplied by a mod. `config` provides its settings.
+Part and celestial body files have a `type`, which picks behavior registered by a mod, and a `config` with its settings. The ion engine has the type `galacticraft:basic`. Each rocket slot has its own `galacticraft:basic` with [different settings](Rocket-Parts).
 
-The ion engine uses `galacticraft:basic`. Its own entry ID is `examplepack:ion`. Each rocket slot has its own registry, so `galacticraft:basic` has different required settings for engines, bodies, and fins. See [rocket parts](Rocket-Parts).
-
-Galaxies and flight entries use their own formats without an outer `type`/`config` wrapper.
+Galaxy and flight files have no `type` or `config` at the top level.
 
 ## IDs used by a part
 
@@ -57,16 +53,16 @@ Galaxies and flight entries use their own formats without an outer `type`/`confi
 | Part file | `data/examplepack/galacticraft/rocket_engine/ion.json` |
 | Model resource | `galacticraft:models/misc/rocket_engine_tier_2.json` |
 
-A part ID includes its namespace and filename path. A research ID also includes the slot name. Keep IDs stable once players have saved parts or research.
+The research ID has the slot name in it; the part ID does not. Rockets and unlocked research are saved by ID, so renaming a file breaks them in existing worlds.
 
 ## Updating a pack
 
 | Change | Apply it with |
 | --- | --- |
-| Parts, bodies, galaxies, flight entries, dimensions, or dimension types | Reopen the world or restart the server |
+| Parts, bodies, galaxies, flight entries, teleporters, dimensions, or dimension types | Reopen the world or restart the server |
 | Recipes, loot, advancements, tags, oxygen data, or research hints | `/reload` |
-| Client models, textures, or translations | Reload client resources with F3+T |
+| Models, textures, or translations | F3+T on the client |
 
-Install datapacks in the world's `datapacks/` folder and resource packs through the client's Resource Packs menu. The same JSON formats are used on Fabric and NeoForge.
+The files are the same on Fabric and NeoForge.
 
-To replace a stock entry, use its original namespace and path. To extend a stock tag, use the tag's namespace and `"replace": false`; see [hazard tags](Skies-and-Hazards).
+To replace a stock entry, put a file at the same path under `data/galacticraft/`. To add to a stock tag, do the same with `"replace": false`, as in the [dust storm example](Skies-and-Hazards#hazard-tags).

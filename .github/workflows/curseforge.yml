@@ -44,7 +44,8 @@ jobs:
           LOADER: ${{ matrix.loader }}
           VERSION: ${{ inputs.version }}
         run: |
-          gh release download "v$VERSION" --pattern "Galacticraft-${LOADER,,}-*.jar" --dir release
+          # Releases up to 5.4.29 have no Nova in the jar name.
+          gh release download "v$VERSION" --pattern "Galacticraft*-${LOADER,,}-*.jar" --dir release
           gh release view "v$VERSION" --json body --jq .body > release/notes.md
 
       - name: Upload to CurseForge

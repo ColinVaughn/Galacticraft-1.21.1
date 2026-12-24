@@ -22,8 +22,10 @@
 
 package dev.galacticraft.mod.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.mod.client.gui.screen.ingame.CelestialSelectionScreen;
+import dev.galacticraft.mod.client.gui.screen.ingame.OxygenHudScreen;
 import dev.galacticraft.mod.client.gui.overlay.SensorGlassesOverlay;
 import dev.galacticraft.mod.content.entity.vehicle.Buggy;
 import dev.galacticraft.mod.content.entity.vehicle.RocketEntity;
@@ -44,6 +46,7 @@ public class GCKeyBinds {
     public static final KeyMapping TOGGLE_SENSOR_GLASSES_MODE = new KeyMapping(Translations.Keybindings.SENSOR_GLASSES_MODE, GLFW.GLFW_KEY_K, KeyMapping.CATEGORY_MISC);
     public static final KeyMapping TOGGLE_BURROWER_TUNNEL = new KeyMapping(Translations.Keybindings.BURROWER_TUNNEL, GLFW.GLFW_KEY_G, KeyMapping.CATEGORY_MISC);
     public static final KeyMapping TOGGLE_ROCKET_LANDING = new KeyMapping(Translations.Keybindings.ROCKET_LANDING, GLFW.GLFW_KEY_V, KeyMapping.CATEGORY_MISC);
+    public static final KeyMapping MOVE_OXYGEN_HUD = new KeyMapping(Translations.Keybindings.MOVE_OXYGEN_HUD, InputConstants.UNKNOWN.getValue(), KeyMapping.CATEGORY_MISC);
 
     public static void register() {
         KeyBindingHelper.registerKeyBinding(OPEN_CELESTIAL_SCREEN);
@@ -51,6 +54,7 @@ public class GCKeyBinds {
         KeyBindingHelper.registerKeyBinding(TOGGLE_SENSOR_GLASSES_MODE);
         KeyBindingHelper.registerKeyBinding(TOGGLE_BURROWER_TUNNEL);
         KeyBindingHelper.registerKeyBinding(TOGGLE_ROCKET_LANDING);
+        KeyBindingHelper.registerKeyBinding(MOVE_OXYGEN_HUD);
     }
 
     public static void handleKeybinds(Minecraft client) {
@@ -77,6 +81,9 @@ public class GCKeyBinds {
         }
         while (TOGGLE_ROCKET_LANDING.consumeClick()) {
             handleRocketLandingToggle(client);
+        }
+        while (MOVE_OXYGEN_HUD.consumeClick()) {
+            client.setScreen(new OxygenHudScreen());
         }
     }
 

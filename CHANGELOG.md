@@ -1,5 +1,26 @@
 # Changelog
 
+## 5.4.30 - 2026-12-23
+
+Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.
+
+### Additions
+
+- The oxygen display can be moved. Bind Move Oxygen Display in Controls and drag the tanks where you want them, or set the position in the config.
+- A message on the title screen says when an old Galacticraft - Boobcat Edition jar is still in the mods folder.
+- Every option in the config file is now in the config screen, including meteor showers, dust storms, solar flares, volcanoes, the Moon and Jupiter effects, the Astro Miner limit and the telescope travel rule.
+
+### Changes
+
+- Renamed to Galacticraft Nova. The mod ID is unchanged, so existing worlds, servers, configs and addons keep working. Delete the old Galacticraft jar when updating.
+
+### Fixes
+
+- Space stations show the planet they orbit instead of always showing Earth and the Moon. Stations added to other planets by datapacks need no extra setup.
+- Jupiter's pressure readout no longer overlaps the oxygen tanks.
+- The Space Station Allowed Bodies tooltip now says that a planet also needs a station recipe.
+- The Reset buttons for the wire transfer limits and Energy Storage Module storage in the config screen now restore the real defaults.
+
 ## 5.4.29 - 2026-12-21
 
 Minecraft 1.21.1. Separate builds are provided for Fabric and NeoForge. Java 21 is required.

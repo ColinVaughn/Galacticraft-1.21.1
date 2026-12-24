@@ -22,9 +22,11 @@
 
 package dev.galacticraft.mod.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.networking.NetworkManager;
 import dev.galacticraft.mod.client.gui.overlay.SensorGlassesOverlay;
 import dev.galacticraft.mod.client.gui.screen.ingame.CelestialSelectionScreen;
+import dev.galacticraft.mod.client.gui.screen.ingame.OxygenHudScreen;
 import dev.galacticraft.mod.content.entity.vehicle.Buggy;
 import dev.galacticraft.mod.content.entity.vehicle.RocketEntity;
 import dev.galacticraft.mod.network.c2s.OpenRocketPayload;
@@ -48,6 +50,8 @@ public final class GCKeyBinds {
             Translations.Keybindings.BURROWER_TUNNEL, GLFW.GLFW_KEY_G, KeyMapping.CATEGORY_MISC);
     public static final KeyMapping TOGGLE_ROCKET_LANDING = new KeyMapping(
             Translations.Keybindings.ROCKET_LANDING, GLFW.GLFW_KEY_V, KeyMapping.CATEGORY_MISC);
+    public static final KeyMapping MOVE_OXYGEN_HUD = new KeyMapping(
+            Translations.Keybindings.MOVE_OXYGEN_HUD, InputConstants.UNKNOWN.getValue(), KeyMapping.CATEGORY_MISC);
 
     public static void handleKeybinds(Minecraft client) {
         if (client.level == null || client.player == null || client.screen != null) return;
@@ -68,6 +72,9 @@ public final class GCKeyBinds {
                         NetworkManager.sendToServer(new dev.galacticraft.mod.network.c2s.CloudDiverActionPayload((byte) 1));
             if (client.player.getVehicle() instanceof LunarBurrowerEntity worm && worm.getControllingPassenger() == client.player)
                 NetworkManager.sendToServer(ToggleBurrowerTunnelPayload.INSTANCE);
+        }
+        while (MOVE_OXYGEN_HUD.consumeClick()) {
+            client.setScreen(new OxygenHudScreen());
         }
         while (TOGGLE_ROCKET_LANDING.consumeClick()) {
                     if (client.player.getVehicle() instanceof dev.galacticraft.mod.content.entity.vehicle.CloudDiverEntity)

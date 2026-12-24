@@ -197,7 +197,7 @@ subprojects {
 
     tasks.withType<Jar>().configureEach {
         from(rootProject.file("LICENSE")) {
-            rename { "${it}_${rootProject.property("mod.name")}" }
+            rename { "${it}_${rootProject.property("mod.archive")}" }
         }
         manifest {
             attributes(
@@ -208,7 +208,7 @@ subprojects {
                 "Implementation-Version" to project.version,
                 "Implementation-Vendor" to "Team Galacticraft",
                 "Implementation-Timestamp" to LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME),
-                "Maven-Artifact" to "${project.group}:${rootProject.property("mod.name")}-${project.name}:${project.version}"
+                "Maven-Artifact" to "${project.group}:${rootProject.property("mod.archive")}-${project.name}:${project.version}"
             )
         }
     }

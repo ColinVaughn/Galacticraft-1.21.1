@@ -1,4 +1,4 @@
-**Galacticraft datapacks**
+**Galacticraft Nova datapacks**
 
 - [Home](Home)
 - [Datapack structure](Architecture-and-Registries)
@@ -14,4 +14,4 @@
 - [Skies and hazards](Skies-and-Hazards)
 - [Models and resources](Rendering-and-Resources)
 - [Oxygen blocks](Other-Integration-Points)
-- [Testing and troubleshooting](Testing-and-Troubleshooting)
+- [Troubleshooting](Testing-and-Troubleshooting)

@@ -4,6 +4,7 @@ import com.mojang.serialization.JsonOps;
 import dev.galacticraft.dynamicdimensions.api.DynamicDimensionRegistry;
 import dev.galacticraft.mod.content.GCBlocks;
 import dev.galacticraft.mod.world.dimension.GCDimensionTypes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -250,10 +251,21 @@ public final class JupiterGenerationTestSuite implements GalacticraftGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
     public void researchFacilitiesHangFromBuoyancyCellsWithFourCaches(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).atY(60);
+        // Entity lookups skip chunks that are still loading, and the facility reaches into the neighbors.
+        var chunks = ChunkPos.rangeClosed(new ChunkPos(origin), 1).toList();
+        chunks.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(chunks.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition())),
+                        "The facility's chunks never loaded"))
+                .thenExecute(() -> checkResearchFacility(helper, level, origin))
+                .thenSucceed();
+    }
+
+    private static void checkResearchFacility(GameTestHelper helper, ServerLevel level, BlockPos origin) {
         try {
             helper.assertTrue(place(level, GCFeatures.JUPITER_RESEARCH_FACILITY, origin), "Research facility refused open atmosphere");
             // Control: the site is now occupied.
@@ -277,7 +289,6 @@ public final class JupiterGenerationTestSuite implements GalacticraftGameTest {
                 if (!level.getBlockState(pos).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
             }
         }
-        helper.succeed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE)

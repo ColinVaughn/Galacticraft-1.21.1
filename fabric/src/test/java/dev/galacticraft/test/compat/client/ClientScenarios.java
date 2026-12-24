@@ -58,10 +58,11 @@ public final class ClientScenarios {
             case "jade" -> new JadeScenario();
             case "map" -> new MapScenario();
             case "dynamiclights" -> new DynamicLightsScenario();
-            case "distanthorizons" -> new DistantHorizonsScenario();
             case "kinetic" -> new KineticGeneratorScenario();
             case "station" -> new StationScenario();
             case "marslanding" -> new MarsLandingScenario();
+            case "oxygenhud" -> new OxygenHudScenario();
+            case "oldjar" -> new OldJarScenario();
             case "mercurysun" -> new MercurySunScenario();
             default -> throw new IllegalArgumentException("No compat client check named " + name);
         };
@@ -75,6 +76,7 @@ public final class ClientScenarios {
         if (finished || client.getOverlay() != null) return;
         if (scenario == null) scenario = create(name);
         if (!created && client.screen != null) {
+            if (!scenario.readyForWorld(client)) return;
             created = true;
             client.options.pauseOnLostFocus = false;
             client.createWorldOpenFlows().createFreshLevel("compat-" + name + "-" + System.currentTimeMillis(),

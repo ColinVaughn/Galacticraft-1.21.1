@@ -1,32 +1,51 @@
-[![](https://img.shields.io/github/actions/workflow/status/TeamGalacticraft/Galacticraft/build.yml?style=flat-square&logo=github)][actions]
-[![](https://img.shields.io/github/issues/TeamGalacticraft/Galacticraft?style=flat-square&logo=github)](https://github.com/TeamGalacticraft/Galacticraft/issues)
-[![](https://img.shields.io/github/issues-pr/TeamGalacticraft/Galacticraft?logo=github&style=flat-square)](https://github.com/TeamGalacticraft/Galacticraft/pulls)
-[![](https://img.shields.io/discord/775251052517523467.svg?colorB=5865F2&label=discord&style=flat-square&logo=discord&logoColor=azure)][discord]
-[![](https://img.shields.io/twitch/status/galacticraftdev.svg?style=flat-square&logo=twitch&logoColor=azure)][twitch]
+# Galacticraft Nova
 
-# Galacticraft - Boobcat Edition
+[![](https://img.shields.io/github/actions/workflow/status/ColinVaughn/Galacticraft-1.21.1/build.yml?style=flat-square&logo=github)](https://github.com/ColinVaughn/Galacticraft-1.21.1/actions/workflows/build.yml)
+[![](https://img.shields.io/github/issues/ColinVaughn/Galacticraft-1.21.1?style=flat-square&logo=github)](https://github.com/ColinVaughn/Galacticraft-1.21.1/issues)
 
-> Separate builds are provided for Fabric and NeoForge.
+An unofficial fork of [Team Galacticraft's](https://github.com/TeamGalacticraft/Galacticraft) Minecraft 1.21.1 branch, for Fabric and NeoForge. It was called Galacticraft - Boobcat Edition up to version 5.4.29.
 
-> **A fork by [Boobcat](https://github.com/ColinVaughn), based on [Team Galacticraft's](https://github.com/TeamGalacticraft/Galacticraft) 1.21.1 branch.**
->
-> This fork layers extra content and tweaks on top of upstream Galacticraft for Minecraft 1.21.1 - including a landable Mercury dimension, a multi-biome Moon overhaul, Mars dust storms, distinct tier-2/tier-3 rockets, and the autonomous astro miner / cargo rocket.
->
-> All credit for Galacticraft itself belongs to Team Galacticraft. This fork is unofficial and is not affiliated with or endorsed by them. Fork source: <https://github.com/ColinVaughn/Galacticraft-1.21.1>.
+Players build a rocket at a workbench, fuel it and fly to other worlds. What a rocket can reach depends on the tier of its parts:
 
-## Building this fork
+| Rocket | Reaches |
+| --- | --- |
+| Tier 1 | The Moon |
+| Tier 2 | Mars and Venus |
+| Tier 3 | Mercury, the Asteroids and Jupiter |
 
-Use JDK 21 and the Gradle wrapper. On Windows:
+Jupiter also needs an Atmospheric Entry Shield in your inventory.
+
+The fork adds Mercury, new Moon biomes, Mars dust storms, separate models for tier 2 and tier 3 rockets, cargo rockets and the astro miner. [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
+
+Galacticraft itself is Team Galacticraft's work. They do not run, endorse or support this fork, so report its bugs [here](https://github.com/ColinVaughn/Galacticraft-1.21.1/issues).
+
+## Install
+
+Download the Fabric or NeoForge jar from the [releases page](https://github.com/ColinVaughn/Galacticraft-1.21.1/releases). You also need Java 21, [Architectury API](https://modrinth.com/mod/architectury-api) and [Bad Packets](https://modrinth.com/mod/badpackets), plus Fabric API on Fabric.
+
+When updating from Boobcat Edition, back up your worlds and delete the old jar. The mod ID is still `galacticraft`, so worlds, configs, datapacks and addons carry over. If the old jar is still in the mods folder, the game loads the newer of the two and shows a message on the title screen.
+
+Addons made for Galacticraft 4 (Minecraft 1.12.2 and earlier) do not work with this version.
+
+## Datapacks and addons
+
+Datapacks can add rocket parts, recipes, planets and star systems. Start with the [datapack guide](docs/addon-guide.md).
+
+## Build from source
+
+You need JDK 21. On Linux and macOS, use `./gradlew`.
 
 ```powershell
-.\gradlew.bat :fabric:compileJava :neoforge:compileJava
+.\gradlew.bat :fabric:remapJar :neoforge:remapJar
 .\gradlew.bat :fabric:test
 .\gradlew.bat :fabric:runClient
 ```
 
-On Linux or macOS, use `./gradlew` instead. After changing data providers, run `:fabric:runDatagen`, then run `:fabric:runGametest` in a separate Gradle invocation so it loads the regenerated resources.
+The jars are written to `fabric/build/libs` and `neoforge/build/libs`.
 
-The Moon's surface lighting uses `moon_surface_shader_strength` in `config/galacticraft.json` (default 1, range 0 to 1). Set it to 0 and restart to disable the effect. It uses scene color and depth, so neutral gray objects can also be affected. Optional GPU checks run with:
+After changing a data provider, run `:fabric:runDatagen`. Run `:fabric:runGametest` as a separate command afterwards, or it loads the old resources.
+
+The Moon and Jupiter shader tests need a GPU and are skipped by default. To run the Moon test with frame timings:
 
 ```powershell
 $env:GC_SHADER_GL_TEST='1'
@@ -34,38 +53,14 @@ $env:GC_SHADER_BENCHMARK='1'
 .\gradlew.bat :fabric:test --tests '*MoonSurfaceShaderTest'
 ```
 
-GPU timing covers the Moon lighting pass, rather than complete Minecraft frame time.
-
----
-
-*Adapted from the upstream Galacticraft README.*
-
-# Galacticraft 5
-The classic Minecraft space mod, rewritten from the ground up for modern versions of the game.
-
-## Common Questions
-Here we answer a few common questions we get regarding the release of the mod.\
-More information can be found in the `#faq` channel in [our Discord][discord].
-
-**Will Galacticraft 5 work with Galacticraft 4 addons?**\
-No, Galacticraft 5 is a complete rewrite, and does not have backwards compatibility with the old addon api.
-
-**How do I make a Galacticraft 5 addon?**\
-See the [addon guide](docs/addon-guide.md) for adding rocket parts, rocket tiers, upgrades and planets.
-
-## Builds
-Release builds for Fabric and NeoForge are published on the [releases page](https://github.com/ColinVaughn/Galacticraft-1.21.1/releases).
-Back up your worlds before updating.
+The timings cover the Moon lighting pass only. Players can turn that effect down or off with Moon Surface Lighting Strength in the config screen (needs Cloth Config, plus Mod Menu on Fabric).
 
 ## Contributing
-We welcome and encourage community contributions,
-but before you start please read our [contributing guidelines][contributing].\
-Pull requests require at least one team member's approving review, and a successful build before they will be merged.
 
-If you are interested in helping to translate Galacticraft into different languages, please view the [translations][translations] section for more information.
+Open pull requests against `main`. Run `spotlessCheck`, `pmdMain` and `:fabric:test` first; the build workflow runs the same checks after a merge.
 
-[actions]: https://github.com/TeamGalacticraft/Galacticraft/actions/workflows/build.yml
-[contributing]: https://github.com/TeamGalacticraft/Galacticraft/blob/main/.github/CONTRIBUTING.md
-[translations]: https://github.com/TeamGalacticraft/Galacticraft/blob/main/.github/CONTRIBUTING.md#translations
-[discord]: https://discord.gg/dPY6zmHtr5
-[twitch]: https://twitch.tv/galacticraftdev
+Translations are JSON files in [fabric/src/main/resources/assets/galacticraft/lang](fabric/src/main/resources/assets/galacticraft/lang). `en_us.json` is generated from `GCTranslationProvider.java`.
+
+## License
+
+[MIT](LICENSE)

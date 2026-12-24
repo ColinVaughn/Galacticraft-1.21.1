@@ -27,12 +27,16 @@ import com.google.gson.*;
 import dev.galacticraft.mod.Constant;
 import dev.galacticraft.mod.Galacticraft;
 import dev.galacticraft.mod.api.config.Config;
+import dev.galacticraft.mod.api.config.HudPosition;
 import dev.galacticraft.mod.content.block.entity.machine.RefineryFuelLogic;
 import dev.galacticraft.mod.content.entity.vehicle.RocketFlightLogic;
 import dev.galacticraft.mod.util.Translations;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import me.shedaniel.clothconfig2.gui.entries.BooleanListEntry;
+import me.shedaniel.clothconfig2.gui.entries.FloatListEntry;
+import me.shedaniel.clothconfig2.gui.entries.IntegerListEntry;
 import me.shedaniel.clothconfig2.impl.builders.BooleanToggleBuilder;
 import me.shedaniel.clothconfig2.impl.builders.DoubleFieldBuilder;
 import me.shedaniel.clothconfig2.impl.builders.FloatFieldBuilder;
@@ -55,6 +59,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class ConfigImpl implements Config {
@@ -69,6 +74,8 @@ public class ConfigImpl implements Config {
     private static final float DEFAULT_EVOLVED_HEALTH_MULTIPLIER = 1.25f;
     private static final float MIN_EVOLVED_HEALTH_MULTIPLIER = 1.0f;
     private static final float MAX_EVOLVED_HEALTH_MULTIPLIER = 4.0f;
+
+    public static final HudPosition DEFAULT_OXYGEN_HUD_POSITION = new HudPosition(HudPosition.Corner.TOP_RIGHT, 4, 4);
 
     private transient final Gson gson;
     private transient final File file;
@@ -96,6 +103,9 @@ public class ConfigImpl implements Config {
     private long foodCannerEnergyConsumptionRate = 15;
     private int astroMinerMax = 6;
     private boolean squareCannedFood = false;
+    private HudPosition.Corner oxygenHudCorner = DEFAULT_OXYGEN_HUD_POSITION.corner();
+    private int oxygenHudX = DEFAULT_OXYGEN_HUD_POSITION.x();
+    private int oxygenHudY = DEFAULT_OXYGEN_HUD_POSITION.y();
     private long fluidCanisterCapacity = FluidConstants.BUCKET;
     private long smallOxygenTankCapacity = FluidConstants.BUCKET;
     private long mediumOxygenTankCapacity = 2 * FluidConstants.BUCKET;
@@ -368,6 +378,19 @@ public class ConfigImpl implements Config {
     @Override
     public boolean squareCannedFood() {
         return this.squareCannedFood;
+    }
+
+    @Override
+    public HudPosition oxygenHudPosition() {
+        // Gson reads an unknown corner name as null.
+        HudPosition.Corner corner = this.oxygenHudCorner != null ? this.oxygenHudCorner : DEFAULT_OXYGEN_HUD_POSITION.corner();
+        return new HudPosition(corner, this.oxygenHudX, this.oxygenHudY);
+    }
+
+    public void setOxygenHudPosition(HudPosition position) {
+        this.oxygenHudCorner = position.corner();
+        this.oxygenHudX = position.x();
+        this.oxygenHudY = position.y();
     }
 
     public void setSquareCannedFood(boolean squareCannedFood) {
@@ -1011,7 +1034,7 @@ public class ConfigImpl implements Config {
                     config.wireTransferLimit())
                     .setTooltip(tooltipSingularSub.apply(Translations.Config.WIRE_ENERGY_TRANSFER_LIMIT))
                     .setSaveConsumer(config::setWireTransferLimit)
-                    .setDefaultValue(480)
+                    .setDefaultValue(128)
                     .build()
             );
 
@@ -1021,7 +1044,7 @@ public class ConfigImpl implements Config {
                     config.heavyWireTransferLimit())
                     .setTooltip(tooltipSingularSub.apply(Translations.Config.HEAVY_WIRE_ENERGY_TRANSFER_LIMIT))
                     .setSaveConsumer(config::setHeavyWireTransferLimit)
-                    .setDefaultValue(1440)
+                    .setDefaultValue(256)
                     .build()
             );
 
@@ -1046,7 +1069,7 @@ public class ConfigImpl implements Config {
                     config.energyStorageModuleStorageSize())
                     .setTooltip(tooltipSingularSub.apply(Translations.Config.ENERGY_STORAGE_MODULE_STORAGE_SIZE))
                     .setSaveConsumer(config::setEnergyStorageModuleStorageSize)
-                    .setDefaultValue(500_000)
+                    .setDefaultValue(300_000)
                     .build()
             );
 
@@ -1230,6 +1253,46 @@ public class ConfigImpl implements Config {
                     .build()
             );
 
+            client.addEntry(ConfigEntryBuilder.create().startEnumSelector(
+                    label.apply(Translations.Config.OXYGEN_HUD_CORNER),
+                    HudPosition.Corner.class,
+                    config.oxygenHudPosition().corner())
+                    .setEnumNameProvider(corner -> Component.translatable(Translations.Config.OXYGEN_HUD_CORNER + "." + corner.name().toLowerCase(java.util.Locale.ROOT)))
+                    .setTooltip(tooltipWithDesc.apply(Translations.Config.OXYGEN_HUD_CORNER, Translations.Config.OXYGEN_HUD_CORNER_DESC))
+                    .setSaveConsumer(corner -> config.oxygenHudCorner = corner)
+                    .setDefaultValue(DEFAULT_OXYGEN_HUD_POSITION.corner())
+                    .build()
+            );
+
+            client.addEntry(ConfigEntryBuilder.create().startIntField(
+                    label.apply(Translations.Config.OXYGEN_HUD_X),
+                    config.oxygenHudX)
+                    .setTooltip(tooltipSingular.apply(Translations.Config.OXYGEN_HUD_X))
+                    .setSaveConsumer(x -> config.oxygenHudX = x)
+                    .setDefaultValue(DEFAULT_OXYGEN_HUD_POSITION.x())
+                    .setMin(0)
+                    .build()
+            );
+
+            client.addEntry(ConfigEntryBuilder.create().startIntField(
+                    label.apply(Translations.Config.OXYGEN_HUD_Y),
+                    config.oxygenHudY)
+                    .setTooltip(tooltipSingular.apply(Translations.Config.OXYGEN_HUD_Y))
+                    .setSaveConsumer(y -> config.oxygenHudY = y)
+                    .setDefaultValue(DEFAULT_OXYGEN_HUD_POSITION.y())
+                    .setMin(0)
+                    .build()
+            );
+
+            client.addEntry(decimal(Translations.Config.MOON_SURFACE_SHADER_STRENGTH, label, tooltipWithDesc,
+                    config.moonSurfaceShaderStrength(), value -> config.moonSurfaceShaderStrength = value, 1.0F, 0.0F, 1.0F));
+            client.addEntry(toggle(Translations.Config.JUPITER_VOLUMETRIC_CLOUDS, label, tooltipWithDesc,
+                    config.jupiterVolumetricClouds, value -> config.jupiterVolumetricClouds = value, true));
+            client.addEntry(integer(Translations.Config.JUPITER_CLOUD_RESOLUTION_DIVISOR, label, tooltipWithDesc,
+                    config.jupiterCloudResolutionDivisor(), value -> config.jupiterCloudResolutionDivisor = value, 4, 2, 4));
+            client.addEntry(toggle(Translations.Config.VOLCANO_CAMERA_SHAKE, label, tooltipWithDesc,
+                    config.volcanoCameraShake, value -> config.volcanoCameraShake = value, true));
+
             // Skybox configuration
 
             SubCategoryBuilder skybox = ConfigEntryBuilder.create().startSubCategory(Component.translatable(Translations.Config.SKYBOX));
@@ -1290,6 +1353,9 @@ public class ConfigImpl implements Config {
                     .setMax(Long.MAX_VALUE)
                     .build()
             );
+
+            misc.addEntry(integer(Translations.Config.ASTRO_MINER_MAX, label, tooltipWithDesc,
+                    config.astroMinerMax, value -> config.astroMinerMax = value, 6, 0, Integer.MAX_VALUE));
 
             // Life support configuration
 
@@ -1501,6 +1567,70 @@ public class ConfigImpl implements Config {
                     .build()
             );
 
+            SubCategoryBuilder meteorShowers = ConfigEntryBuilder.create().startSubCategory(Component.translatable(Translations.Config.METEOR_SHOWERS));
+            meteorShowers.add(integer(Translations.Config.METEOR_SPORADIC_INTERVAL, labelSub, tooltipWithDescSub,
+                    config.meteorSporadicInterval, value -> config.meteorSporadicInterval = value, DEFAULT_METEOR_SPORADIC_INTERVAL, 1, Integer.MAX_VALUE));
+            meteorShowers.add(integer(Translations.Config.METEOR_SHOWER_MEAN_INTERVAL, labelSub, tooltipWithDescSub,
+                    config.meteorShowerMeanInterval, value -> config.meteorShowerMeanInterval = value, DEFAULT_METEOR_SHOWER_MEAN_INTERVAL, 1, Integer.MAX_VALUE));
+            meteorShowers.add(integer(Translations.Config.METEOR_SHOWER_MIN_DURATION, labelSub, tooltipWithDescSub,
+                    config.meteorShowerMinDuration, value -> config.meteorShowerMinDuration = value, 3600, 1, Integer.MAX_VALUE));
+            meteorShowers.add(integer(Translations.Config.METEOR_SHOWER_MAX_DURATION, labelSub, tooltipWithDescSub,
+                    config.meteorShowerMaxDuration, value -> config.meteorShowerMaxDuration = value, 9600, 1, Integer.MAX_VALUE));
+            meteorShowers.add(decimal(Translations.Config.METEOR_SHOWER_INTENSITY, labelSub, tooltipWithDescSub,
+                    config.meteorShowerIntensity, value -> config.meteorShowerIntensity = value, 1.0F, 0.0F, Float.MAX_VALUE));
+            meteorShowers.add(decimal(Translations.Config.METEOR_SHOWER_PEAK_MULTIPLIER, labelSub, tooltipWithDescSub,
+                    config.meteorShowerPeakMultiplier, value -> config.meteorShowerPeakMultiplier = value, DEFAULT_METEOR_SHOWER_PEAK_MULTIPLIER, 1.0F, Float.MAX_VALUE));
+            meteorShowers.add(integer(Translations.Config.METEOR_MAX_CONCURRENT, labelSub, tooltipWithDescSub,
+                    config.meteorMaxConcurrent, value -> config.meteorMaxConcurrent = value, 12, 0, Integer.MAX_VALUE));
+            meteorShowers.add(toggle(Translations.Config.METEOR_FRAGMENTATION, labelSub, tooltipWithDescSub,
+                    config.meteorFragmentation, value -> config.meteorFragmentation = value, true));
+            difficulty.addEntry(meteorShowers.build());
+
+            SubCategoryBuilder dustStorms = ConfigEntryBuilder.create().startSubCategory(Component.translatable(Translations.Config.DUST_STORMS));
+            dustStorms.add(toggle(Translations.Config.DUST_STORMS_ENABLED, labelSub, tooltipWithDescSub,
+                    config.dustStormsEnabled, value -> config.dustStormsEnabled = value, true));
+            dustStorms.add(integer(Translations.Config.DUST_STORM_MEAN_INTERVAL, labelSub, tooltipWithDescSub,
+                    config.dustStormMeanInterval, value -> config.dustStormMeanInterval = value, 36000, 1, Integer.MAX_VALUE));
+            dustStorms.add(integer(Translations.Config.DUST_STORM_MIN_DURATION, labelSub, tooltipWithDescSub,
+                    config.dustStormMinDuration, value -> config.dustStormMinDuration = value, 2400, 1, Integer.MAX_VALUE));
+            dustStorms.add(integer(Translations.Config.DUST_STORM_MAX_DURATION, labelSub, tooltipWithDescSub,
+                    config.dustStormMaxDuration, value -> config.dustStormMaxDuration = value, 6000, 1, Integer.MAX_VALUE));
+            dustStorms.add(decimal(Translations.Config.DUST_STORM_INTENSITY, labelSub, tooltipWithDescSub,
+                    config.dustStormIntensity, value -> config.dustStormIntensity = value, 1.0F, 0.0F, Float.MAX_VALUE));
+            dustStorms.add(toggle(Translations.Config.DUST_STORM_DAMAGE, labelSub, tooltipWithDescSub,
+                    config.dustStormDamage, value -> config.dustStormDamage = value, true));
+            dustStorms.add(decimal(Translations.Config.DUST_STORM_SOLAR_PENALTY, labelSub, tooltipWithDescSub,
+                    config.dustStormSolarPenalty, value -> config.dustStormSolarPenalty = value, 0.9F, 0.0F, 1.0F));
+            dustStorms.add(toggle(Translations.Config.MACHINE_DUST_ENABLED, labelSub, tooltipWithDescSub,
+                    config.machineDustEnabled, value -> config.machineDustEnabled = value, true));
+            dustStorms.add(toggle(Translations.Config.TERRAIN_DUST_ENABLED, labelSub, tooltipWithDescSub,
+                    config.terrainDustEnabled, value -> config.terrainDustEnabled = value, true));
+            difficulty.addEntry(dustStorms.build());
+
+            SubCategoryBuilder solarFlares = ConfigEntryBuilder.create().startSubCategory(Component.translatable(Translations.Config.SOLAR_FLARES));
+            solarFlares.add(toggle(Translations.Config.SOLAR_FLARES_ENABLED, labelSub, tooltipWithDescSub,
+                    config.solarFlaresEnabled, value -> config.solarFlaresEnabled = value, true));
+            solarFlares.add(integer(Translations.Config.SOLAR_FLARE_MEAN_INTERVAL, labelSub, tooltipWithDescSub,
+                    config.solarFlareMeanInterval, value -> config.solarFlareMeanInterval = value, 36000, 1, Integer.MAX_VALUE));
+            solarFlares.add(integer(Translations.Config.SOLAR_FLARE_MIN_DURATION, labelSub, tooltipWithDescSub,
+                    config.solarFlareMinDuration, value -> config.solarFlareMinDuration = value, 2400, 1, Integer.MAX_VALUE));
+            solarFlares.add(integer(Translations.Config.SOLAR_FLARE_MAX_DURATION, labelSub, tooltipWithDescSub,
+                    config.solarFlareMaxDuration, value -> config.solarFlareMaxDuration = value, 6000, 1, Integer.MAX_VALUE));
+            solarFlares.add(decimal(Translations.Config.SOLAR_FLARE_INTENSITY, labelSub, tooltipWithDescSub,
+                    config.solarFlareIntensity, value -> config.solarFlareIntensity = value, 1.0F, 0.0F, Float.MAX_VALUE));
+            solarFlares.add(toggle(Translations.Config.SOLAR_FLARE_DAMAGE, labelSub, tooltipWithDescSub,
+                    config.solarFlareDamage, value -> config.solarFlareDamage = value, true));
+            difficulty.addEntry(solarFlares.build());
+
+            SubCategoryBuilder volcanoes = ConfigEntryBuilder.create().startSubCategory(Component.translatable(Translations.Config.VOLCANOES));
+            volcanoes.add(toggle(Translations.Config.VOLCANO_ERUPTIONS_ENABLED, labelSub, tooltipWithDescSub,
+                    config.volcanoEruptionsEnabled, value -> config.volcanoEruptionsEnabled = value, true));
+            volcanoes.add(decimal(Translations.Config.VOLCANO_INTERVAL_SCALE, labelSub, tooltipWithDescSub,
+                    config.volcanoIntervalScale, value -> config.volcanoIntervalScale = value, 1.0F, 0.01F, Float.MAX_VALUE));
+            volcanoes.add(toggle(Translations.Config.VOLCANO_BLOCK_DAMAGE, labelSub, tooltipWithDescSub,
+                    config.volcanoBlockDamage, value -> config.volcanoBlockDamage = value, true));
+            difficulty.addEntry(volcanoes.build());
+
             // Rocket configuration
 
             ConfigCategory rockets = b.getOrCreateCategory(Component.translatable(Translations.Config.ROCKETS));
@@ -1550,7 +1680,28 @@ public class ConfigImpl implements Config {
                     .build()
             );
 
+            rockets.addEntry(toggle(Translations.Config.TELESCOPE_REQUIRED_FOR_TRAVEL, label, tooltipWithDesc,
+                    config.telescopeRequiredForTravel, value -> config.telescopeRequiredForTravel = value, false));
+
             return b.build();
+        }
+
+        private static BooleanListEntry toggle(String key, Function<String, Component> label, BiFunction<String, String, Component> tooltip,
+                                               boolean value, Consumer<Boolean> save, boolean defaultValue) {
+            return ConfigEntryBuilder.create().startBooleanToggle(label.apply(key), value)
+                    .setTooltip(tooltip.apply(key, key + ".desc")).setSaveConsumer(save).setDefaultValue(defaultValue).build();
+        }
+
+        private static IntegerListEntry integer(String key, Function<String, Component> label, BiFunction<String, String, Component> tooltip,
+                                                int value, Consumer<Integer> save, int defaultValue, int min, int max) {
+            return ConfigEntryBuilder.create().startIntField(label.apply(key), value)
+                    .setTooltip(tooltip.apply(key, key + ".desc")).setSaveConsumer(save).setDefaultValue(defaultValue).setMin(min).setMax(max).build();
+        }
+
+        private static FloatListEntry decimal(String key, Function<String, Component> label, BiFunction<String, String, Component> tooltip,
+                                              float value, Consumer<Float> save, float defaultValue, float min, float max) {
+            return ConfigEntryBuilder.create().startFloatField(label.apply(key), value)
+                    .setTooltip(tooltip.apply(key, key + ".desc")).setSaveConsumer(save).setDefaultValue(defaultValue).setMin(min).setMax(max).build();
         }
 
         private Component buildTooltip(MutableComponent name, Font font, int maxLw, @Nullable MutableComponent desc) {

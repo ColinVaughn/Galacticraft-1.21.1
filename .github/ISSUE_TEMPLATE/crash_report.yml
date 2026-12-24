@@ -17,7 +17,7 @@ body:
     id: version
     attributes:
       label: Version Information
-      description: What version (commit hash or actions build number) of Galacticraft are you using?
+      description: What version (commit hash or actions build number) of Galacticraft Nova are you using?
       placeholder: a17fe4784ed658a9c70ecebd2173af755299d0cb
     validations:
       required: true

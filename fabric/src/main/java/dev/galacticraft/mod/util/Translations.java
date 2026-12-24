@@ -232,6 +232,10 @@ public interface Translations {
         String CLIENT = "config.galacticraft.client";
         String SQUARE_CANNED_FOOD = "config.galacticraft.client.square_canned_food";
         String FLUID_CANISTER_CAPACITY = "config.galacticraft.misc.fluid_canister_capacity";
+        String OXYGEN_HUD_CORNER = "config.galacticraft.client.oxygen_hud_corner";
+        String OXYGEN_HUD_CORNER_DESC = "config.galacticraft.client.oxygen_hud_corner.description";
+        String OXYGEN_HUD_X = "config.galacticraft.client.oxygen_hud_x";
+        String OXYGEN_HUD_Y = "config.galacticraft.client.oxygen_hud_y";
         String SKYBOX = "config.galacticraft.client.skybox";
         String PLAYER = "config.galacticraft.player";
 
@@ -313,6 +317,43 @@ public interface Translations {
         String METEOR_MAX_CRATER_RADIUS_DESC = "config.galacticraft.difficulty.meteor_max_crater_radius.desc";
         String BOSS_HEALTH_MODIFIER = "config.galacticraft.difficulty.dungeon_boss_health_multiplier";
         String BOSS_HEALTH_MODIFIER_DESC = "config.galacticraft.difficulty.dungeon_boss_health_multiplier.desc";
+
+        String MOON_SURFACE_SHADER_STRENGTH = "config.galacticraft.client.moon_surface_shader_strength";
+        String JUPITER_VOLUMETRIC_CLOUDS = "config.galacticraft.client.jupiter_volumetric_clouds";
+        String JUPITER_CLOUD_RESOLUTION_DIVISOR = "config.galacticraft.client.jupiter_cloud_resolution_divisor";
+        String VOLCANO_CAMERA_SHAKE = "config.galacticraft.client.volcano_camera_shake";
+        String ASTRO_MINER_MAX = "config.galacticraft.misc.astro_miner_max";
+        String TELESCOPE_REQUIRED_FOR_TRAVEL = "config.galacticraft.rockets.telescope_required_for_travel";
+        String METEOR_SHOWERS = "config.galacticraft.difficulty.meteor_showers";
+        String METEOR_SPORADIC_INTERVAL = "config.galacticraft.difficulty.meteor_sporadic_interval";
+        String METEOR_SHOWER_MEAN_INTERVAL = "config.galacticraft.difficulty.meteor_shower_mean_interval";
+        String METEOR_SHOWER_MIN_DURATION = "config.galacticraft.difficulty.meteor_shower_min_duration";
+        String METEOR_SHOWER_MAX_DURATION = "config.galacticraft.difficulty.meteor_shower_max_duration";
+        String METEOR_SHOWER_INTENSITY = "config.galacticraft.difficulty.meteor_shower_intensity";
+        String METEOR_SHOWER_PEAK_MULTIPLIER = "config.galacticraft.difficulty.meteor_shower_peak_multiplier";
+        String METEOR_MAX_CONCURRENT = "config.galacticraft.difficulty.meteor_max_concurrent";
+        String METEOR_FRAGMENTATION = "config.galacticraft.difficulty.meteor_fragmentation";
+        String DUST_STORMS = "config.galacticraft.difficulty.dust_storms";
+        String DUST_STORMS_ENABLED = "config.galacticraft.difficulty.dust_storms_enabled";
+        String DUST_STORM_MEAN_INTERVAL = "config.galacticraft.difficulty.dust_storm_mean_interval";
+        String DUST_STORM_MIN_DURATION = "config.galacticraft.difficulty.dust_storm_min_duration";
+        String DUST_STORM_MAX_DURATION = "config.galacticraft.difficulty.dust_storm_max_duration";
+        String DUST_STORM_INTENSITY = "config.galacticraft.difficulty.dust_storm_intensity";
+        String DUST_STORM_DAMAGE = "config.galacticraft.difficulty.dust_storm_damage";
+        String DUST_STORM_SOLAR_PENALTY = "config.galacticraft.difficulty.dust_storm_solar_penalty";
+        String MACHINE_DUST_ENABLED = "config.galacticraft.difficulty.machine_dust_enabled";
+        String TERRAIN_DUST_ENABLED = "config.galacticraft.difficulty.terrain_dust_enabled";
+        String SOLAR_FLARES = "config.galacticraft.difficulty.solar_flares";
+        String SOLAR_FLARES_ENABLED = "config.galacticraft.difficulty.solar_flares_enabled";
+        String SOLAR_FLARE_MEAN_INTERVAL = "config.galacticraft.difficulty.solar_flare_mean_interval";
+        String SOLAR_FLARE_MIN_DURATION = "config.galacticraft.difficulty.solar_flare_min_duration";
+        String SOLAR_FLARE_MAX_DURATION = "config.galacticraft.difficulty.solar_flare_max_duration";
+        String SOLAR_FLARE_INTENSITY = "config.galacticraft.difficulty.solar_flare_intensity";
+        String SOLAR_FLARE_DAMAGE = "config.galacticraft.difficulty.solar_flare_damage";
+        String VOLCANOES = "config.galacticraft.difficulty.volcanoes";
+        String VOLCANO_ERUPTIONS_ENABLED = "config.galacticraft.difficulty.volcano_eruptions_enabled";
+        String VOLCANO_INTERVAL_SCALE = "config.galacticraft.difficulty.volcano_interval_scale";
+        String VOLCANO_BLOCK_DAMAGE = "config.galacticraft.difficulty.volcano_block_damage";
     }
 
     interface Galaxy {
@@ -326,6 +367,7 @@ public interface Translations {
         String SENSOR_GLASSES_MODE = "key.galacticraft.sensor_glasses_mode";
         String BURROWER_TUNNEL = "key.galacticraft.burrower_tunnel";
         String ROCKET_LANDING = "key.galacticraft.rocket.landing";
+        String MOVE_OXYGEN_HUD = "key.galacticraft.move_oxygen_hud";
     }
 
     interface Items {
@@ -677,6 +719,10 @@ public interface Translations {
         String CANNON_AUTO_DEFENSE = "ui.galacticraft.cannon.auto_defense";
         String OXYGEN_TANK_1_LEVEL = "ui.galacticraft.player_inv_screen.oxygen_tank_1_level";
         String OXYGEN_TANK_2_LEVEL = "ui.galacticraft.player_inv_screen.oxygen_tank_2_level";
+        String OLD_JAR_TITLE = "ui.galacticraft.old_jar.title";
+        String OLD_JAR_MESSAGE = "ui.galacticraft.old_jar.message";
+        String OLD_JAR_OPEN_FOLDER = "ui.galacticraft.old_jar.open_folder";
+        String OXYGEN_HUD_HINT = "ui.galacticraft.oxygen.hud_hint";
         String OXYGEN_WARNING = "ui.galacticraft.oxygen.warning";
         String OXYGEN_SETUP_INVALID = "ui.galacticraft.oxygen.invalid_setup";
         String DUST_STORM_INCOMING = "ui.galacticraft.dust_storm.incoming";

@@ -5,7 +5,7 @@ plugins {
 }
 
 base {
-    archivesName.set("${rootProject.property("mod.name")}-${project.name}")
+    archivesName.set("${rootProject.property("mod.archive")}-${project.name}")
 }
 
 java {

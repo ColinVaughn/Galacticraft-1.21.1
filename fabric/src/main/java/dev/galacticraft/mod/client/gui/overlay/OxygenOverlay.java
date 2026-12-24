@@ -26,6 +26,9 @@ import com.mojang.blaze3d.platform.Window;
 import dev.galacticraft.impl.internal.accessor.LivingEntityOxygenAccessor;
 import dev.galacticraft.machinelib.client.api.util.GraphicsUtil;
 import dev.galacticraft.mod.Constant;
+import dev.galacticraft.mod.Galacticraft;
+import dev.galacticraft.mod.api.config.HudPosition;
+import dev.galacticraft.mod.client.gui.screen.ingame.OxygenHudScreen;
 import dev.galacticraft.mod.content.GCAccessorySlots;
 import dev.galacticraft.mod.content.entity.vehicle.LanderEntity;
 import dev.galacticraft.mod.content.item.OxygenTankItem;
@@ -37,8 +40,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 
 public class OxygenOverlay {
+    public static final int HEIGHT = Constant.ScreenTexture.OXYGEN_TANK_HEIGHT;
+    private static final int TANK_SPACING = 4;
     private static long tickCount;
     private static final Component WARNING_TEXT = Component.translatable(Translations.Ui.OXYGEN_WARNING);
     private static final Component INVALID_SETUP = Component.translatable(Translations.Ui.OXYGEN_SETUP_INVALID);
@@ -57,8 +63,11 @@ public class OxygenOverlay {
                     && gear.getItem(GCAccessorySlots.OXYGEN_GEAR_SLOT).is(GCItemTags.OXYGEN_GEAR);
             boolean hasMaskAndGear = hasEquippedSetup || mc.player.galacticraft$hasMaskAndGear();
             if (nonBreathable || hasMaskAndGear) {
-                final int y = 4;
-                boolean hasOxygen = drawOxygenTanks(graphics, mc, y);
+                HudPosition position = Galacticraft.CONFIG.oxygenHudPosition();
+                int x = position.left(width(mc.player), graphics.guiWidth());
+                int y = position.top(HEIGHT, graphics.guiHeight());
+                // The editor draws the tanks itself, above its buttons.
+                boolean hasOxygen = mc.screen instanceof OxygenHudScreen ? hasOxygen(mc.player) : drawOxygenTanks(graphics, mc.player, x, y);
 
                 boolean headBreathable = ((LivingEntityOxygenAccessor) mc.player).galacticraft$isEyePositionBreathable();
                 if (nonBreathable && !((hasMaskAndGear && hasOxygen) || headBreathable)) {
@@ -67,8 +76,7 @@ public class OxygenOverlay {
                     // Less obtrusive warning for if the player currently has oxygen, but has an invalid oxygen setup
                     graphics.pose().pushPose();
                     graphics.pose().scale(2.0F, 2.0F, 0.0F);
-                    int x = mc.getWindow().getGuiScaledWidth() - Constant.ScreenTexture.OXYGEN_TANK_WIDTH - 13;
-                    graphics.pose().translate(0.5F * x, 0.5F * y + 0.25F * (Constant.ScreenTexture.OXYGEN_TANK_HEIGHT - 14), 0.0F);
+                    graphics.pose().translate(0.5F * x + 0.25F * (width(mc.player) - 14), 0.5F * y + 0.25F * (HEIGHT - 14), 0.0F);
                     graphics.blit(Constant.ScreenTexture.WARNING_SIGN, 0, 0, 0.0F, 0.0F, 7, 7, 8, 8);
                     graphics.pose().popPose();
                 }
@@ -76,29 +84,39 @@ public class OxygenOverlay {
         }
     }
 
-    private static boolean drawOxygenTanks(GuiGraphics graphics, Minecraft mc, int y) {
-        boolean hasOxygen = false;
-        Container inv = mc.player.galacticraft$getOxygenTanks();
+    public static int width(Player player) {
+        return player.galacticraft$getOxygenTanks().getContainerSize() * (Constant.ScreenTexture.OXYGEN_TANK_WIDTH + TANK_SPACING) - TANK_SPACING;
+    }
+
+    private static boolean hasOxygen(Player player) {
+        Container inv = player.galacticraft$getOxygenTanks();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var stack = inv.getItem(i);
+            if (stack.getItem() instanceof OxygenTankItem && OxygenTankItem.getStorage(stack).getAmount() > 0) return true;
+        }
+        return false;
+    }
+
+    public static boolean drawOxygenTanks(GuiGraphics graphics, Player player, int left, int y) {
+        Container inv = player.galacticraft$getOxygenTanks();
         final int outline = 0x99FFFFFF;
-        final int n = inv.getContainerSize();
-        for (int i = n; i > 0; i--) {
-            int x = mc.getWindow().getGuiScaledWidth() - ((Constant.ScreenTexture.OXYGEN_TANK_WIDTH + y) * i);
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            int x = left + i * (Constant.ScreenTexture.OXYGEN_TANK_WIDTH + TANK_SPACING);
 
             long amount = 0;
             long capacity = 1;
 
-            var stack = inv.getItem(n - i);
+            var stack = inv.getItem(i);
             if (stack.getItem() instanceof OxygenTankItem) {
                 var storage = OxygenTankItem.getStorage(stack);
                 amount = storage.getAmount();
                 capacity = storage.getCapacity();
             }
-            hasOxygen = hasOxygen || amount > 0;
 
             graphics.fill(x - 1, y - 1, x + Constant.ScreenTexture.OXYGEN_TANK_WIDTH + 1, y + Constant.ScreenTexture.OXYGEN_TANK_HEIGHT + 1, outline);
             GraphicsUtil.drawCapacitor(graphics, x, y, capacity, amount, true);
         }
-        return hasOxygen;
+        return hasOxygen(player);
     }
 
     private static void drawSuffocationWarning(GuiGraphics graphics, Minecraft mc) {

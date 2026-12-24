@@ -148,7 +148,7 @@ public class GCEventHandlers {
         reentering.forEach(GCEventHandlers::tryReenterAtmosphere);
     }
 
-    static boolean isBelowSatelliteReentryPlane(double y) {
+    private static boolean isBelowSatelliteReentryPlane(double y) {
         return y <= SATELLITE_REENTRY_HEIGHT;
     }
 

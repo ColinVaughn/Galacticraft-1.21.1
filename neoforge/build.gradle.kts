@@ -65,7 +65,7 @@ val neoReplacedFabricSources = setOf(
 ).map { rootProject.file("fabric/src/main/java/$it").canonicalFile }.toSet()
 
 base {
-    archivesName.set("${rootProject.property("mod.name")}-${project.name}")
+    archivesName.set("${rootProject.property("mod.archive")}-${project.name}")
 }
 
 java {
@@ -82,7 +82,7 @@ sourceSets {
             include("dev/galacticraft/test/addon/FuelPodUpgradeType.java")
             include("dev/galacticraft/test/addon/ExampleAddon.java")
             include("dev/galacticraft/test/addon/ReportedIssuesCheck.java")
-            if (!project.hasProperty("addonTest") && !project.hasProperty("compatServerTest") && !project.hasProperty("compatClientTest")) include("dev/galacticraft/neoforge/BundledMixinPluginTest.java")
+            if (!project.hasProperty("addonTest") && !project.hasProperty("compatServerTest") && !project.hasProperty("compatClientTest")) include("dev/galacticraft/neoforge/**")
             include("dev/galacticraft/test/compat/**")
             exclude { it.file.canonicalFile == rootProject.file("fabric/src/test/java/dev/galacticraft/test/addon/ExampleAddon.java").canonicalFile }
         }

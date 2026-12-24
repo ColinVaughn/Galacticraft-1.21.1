@@ -63,7 +63,7 @@ Include any visible errors, unexpected behavior, crashes, missing textures, inco
 ## Minecraft and Mod Information
 
 * Minecraft version:
-* Galacticraft port version or commit:
+* Galacticraft Nova version or commit:
 * Architecture API version:
 * Fabric Loader version, if applicable:
 * Fabric API version, if applicable:
@@ -78,7 +78,7 @@ List any other installed mods that may be relevant.
 
 Also confirm whether the issue still occurs with only the following installed:
 
-* Galacticraft
+* Galacticraft Nova
 * Architecture API
 * Required loader dependencies
 

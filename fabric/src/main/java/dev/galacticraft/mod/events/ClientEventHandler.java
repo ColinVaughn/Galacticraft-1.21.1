@@ -33,6 +33,7 @@ import dev.galacticraft.api.rocket.entity.Rocket;
 import dev.galacticraft.api.universe.celestialbody.CelestialBody;
 import dev.galacticraft.machinelib.client.api.event.MachineStatusEvents;
 import dev.galacticraft.mod.client.GCKeyBinds;
+import dev.galacticraft.mod.client.OldJarWarning;
 import dev.galacticraft.mod.client.gui.overlay.CountdownOverlay;
 import dev.galacticraft.mod.client.gui.overlay.LanderOverlay;
 import dev.galacticraft.mod.client.gui.overlay.OxygenOverlay;
@@ -119,6 +120,7 @@ public class ClientEventHandler {
         ClientMeteorShowers.clientTick();
         SensorGlassesOverlay.clientTick(client);
         GCKeyBinds.handleKeybinds(client);
+        OldJarWarning.clientTick(client);
     }
 
     public static void tickFootprints(ClientLevel level) {

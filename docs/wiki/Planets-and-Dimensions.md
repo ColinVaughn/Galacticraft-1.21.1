@@ -1,8 +1,8 @@
 # Planets and dimensions
 
-A landable planet needs a celestial-body entry and a Minecraft dimension. The body's `world` field connects the two.
+A planet that players can land on needs a celestial body file and a Minecraft dimension. The body's `world` field names the dimension.
 
-Andromeda Prime is a flat world orbiting Alpheratz. These example files use types and textures already provided by Galacticraft.
+The example, Andromeda Prime, is a flat world orbiting the star Alpheratz.
 
 ## Files
 
@@ -17,9 +17,7 @@ data/galacticraft-test/
   dimension/andromeda_prime.json
 ```
 
-The galaxy and star are covered in [galaxies and star systems](Galaxies-and-Star-Systems). The flight entries are covered in [physical spaceflight](Physical-Spaceflight).
-
-The galaxy icon uses `assets/galacticraft-test/icon.png`. Copy that asset into your resource pack or change the galaxy display to a texture included with Galacticraft. Hazard tags are optional; see [skies and hazards](Skies-and-Hazards).
+[Galaxies and star systems](Galaxies-and-Star-Systems) covers the galaxy and star files, and [physical spaceflight](Physical-Spaceflight) covers the `spaceflight` files.
 
 ## 1. Define the planet
 
@@ -91,31 +89,46 @@ The galaxy icon uses `assets/galacticraft-test/icon.png`. Copy that asset into y
 }
 ```
 
-`parent` names the star's celestial-body entry. `world` names the dimension. `teleporter` names the arrival behavior.
-
 ## Planet fields
 
 | Field | Required/default | Meaning |
 | --- | --- | --- |
 | `name`, `description` | Required | Text components used by the map and UI. |
-| `parent` | Optional | Parent celestial body. |
+| `parent` | Optional | The star or planet it orbits. |
 | `position` | Required | Map position; usually an orbital position for a planet. |
 | `display` | Required | Map display settings. |
 | `ring` | Required | Ring display settings. |
 | `world` | Required | Minecraft dimension ID. |
-| `teleporter` | Required | Configured arrival-behavior ID. |
+| `teleporter` | Required | [How players arrive](#arrival). |
 | `atmosphere` | Required | Gas `composition`, `temperature`, and `pressure`. |
-| `gravity` | Required | Gravity used by gameplay. |
-| `celestial_handler` | Required | Existing handler ID; this example uses `galacticraft:default`. |
+| `gravity` | Required | Gravity compared with Earth, which is 1. |
+| `celestial_handler` | Required | `galacticraft:default` or `galacticraft:overworld`. |
 | `access_weight` | Required | Weight checked by rocket travel predicates. |
-| `day_temperature`, `night_temperature` | Required | Day and night thermal conditions. |
+| `day_temperature`, `night_temperature` | Required | Temperature players feel by day and by night, in °C. |
 | `day_length` | Required | Day length in game ticks. |
-| `satellite_recipe` | Optional | Station-building recipe; see the stock body files for its format. |
+| `satellite_recipe` | Optional | [Station-building recipe](#allow-space-stations). Without one, the planet cannot have stations. |
 | `sky` | Optional | [Sky colors, sun size, and effects](Skies-and-Hazards). |
 
-Atmospheric composition uses gas IDs and parts per million. Pressure is measured in atmospheres. Oxygen is breathable when `oxygen_ppm / 1000000 * pressure` is strictly between 0.195 and 0.235 atm. Prime's 1400 ppm at 0.006 atm is unbreathable.
+Gases are in parts per million and pressure is in atmospheres. Players can breathe when `oxygen / 1000000 * pressure` is above 0.195 and below 0.235. For Prime that is 1400 / 1000000 * 0.006, so they need oxygen gear.
 
-Set atmosphere temperature and day/night thermal settings independently. Sky colors control appearance; they do not make an atmosphere breathable.
+### Allow space stations
+
+Add a `satellite_recipe` to the planet's `config`:
+
+```json
+"satellite_recipe": {
+  "ingredients": [
+    { "count": 16, "ingredient": { "tag": "c:ingots/aluminum" } },
+    { "count": 1, "ingredient": { "item": "galacticraft:advanced_wafer" } }
+  ]
+}
+```
+
+To allow stations at a stock planet, copy its [body file](https://github.com/ColinVaughn/Galacticraft-1.21.1/tree/main/fabric/src/main/generated/data/galacticraft/galacticraft/celestial_body) to the same path in your datapack (`data/galacticraft/galacticraft/celestial_body/mars.json` for Mars) and add the recipe. Reopen the world afterwards. On a server, only the server needs the datapack.
+
+The planet below the station is drawn with the texture from its [flight entry](Physical-Spaceflight). Without one, nothing is drawn there.
+
+The `space_station_allowed_bodies` config option can only take planets away. If the list is empty, every planet with a recipe is allowed.
 
 ## 2. Define the dimension type
 
@@ -149,7 +162,7 @@ Set atmosphere temperature and day/night thermal settings independently. Sky col
 }
 ```
 
-`effects: "galacticraft:space"` enables the generic space sky. Keep compatible height and `min_y` values when changing the world dimensions.
+`"effects": "galacticraft:space"` makes the game use the planet's `sky` settings.
 
 ## 3. Define the terrain
 
@@ -182,27 +195,10 @@ Set atmosphere temperature and day/night thermal settings independently. Sky col
 }
 ```
 
-The `type` here points to the dimension type above. The generator makes a flat plains world from bedrock and end stone.
+`type` is the dimension type from step 2. For generated terrain instead of a flat world, start from the stock [Mars dimension](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/resources/data/galacticraft/dimension/mars.json). It also needs the noise settings and biomes that it names.
 
-For noise-based terrain, start with the stock [Mars dimension](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/resources/data/galacticraft/dimension/mars.json). Copy or provide any referenced noise settings, biomes, and features as well as the dimension file. New generator or block types require an installed mod.
+## Arrival
 
-## Arrival behavior
+Prime's `teleporter` is `galacticraft:lander`, so players arrive in a lander as they do on the Moon. The others are `galacticraft:direct`, `galacticraft:overworld` and `galacticraft:jupiter`. The Jupiter one turns away players who do not carry an Atmospheric Entry Shield.
 
-Prime uses the stock lander entry:
-
-[lander.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/galacticraft/celestial_teleporter/lander.json)
-
-```json
-{
-  "type": "galacticraft:lander",
-  "config": {}
-}
-```
-
-Other stock entries include `galacticraft:direct`, `galacticraft:overworld`, and `galacticraft:jupiter`. Choose behavior appropriate for the world's terrain and atmosphere. `celestial_handler` is a separate setting for parachest placement and parachute use; keep `galacticraft:default` unless an installed addon provides another handler.
-
-## Load the planet
-
-Restart the world or server after installing or changing these files. Confirm that the planet appears under the intended star, the dimension loads, and a rocket with sufficient access weight can reach it.
-
-Add the matching [flight entries](Physical-Spaceflight) for physical departure, approach, and local sky bodies. Test landing, day/night lighting, gravity, oxygen, and any enabled hazards in the world.
+`celestial_handler` decides where the parachest appears and whether the player gets a parachute.

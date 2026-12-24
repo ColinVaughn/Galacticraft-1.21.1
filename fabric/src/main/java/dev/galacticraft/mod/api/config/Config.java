@@ -74,6 +74,8 @@ public interface Config {
 
     boolean squareCannedFood();
 
+    HudPosition oxygenHudPosition();
+
     long fluidCanisterCapacity();
 
     long smallOxygenTankCapacity();

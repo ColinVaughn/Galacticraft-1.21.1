@@ -26,6 +26,9 @@ import java.util.Map;
 public final class StationSkyClientTest implements ClientModInitializer {
     private static final String WORLD = "station-sky-" + System.currentTimeMillis();
     private int stage, ticks, timeout;
+    private static final java.util.List<ResourceKey<dev.galacticraft.api.universe.celestialbody.CelestialBody<?, ?>>> PARENTS =
+            java.util.List.of(GCCelestialBodies.EARTH, GCCelestialBodies.MARS, GCCelestialBodies.JUPITER);
+    private int parent;
     private volatile ResourceKey<Level> station;
     private volatile net.minecraft.core.BlockPos stationPos;
     private Boolean bodyKnownOnJoin;
@@ -70,7 +73,7 @@ public final class StationSkyClientTest implements ClientModInitializer {
                 server.execute(() -> {
                     var player = server.getPlayerList().getPlayers().getFirst();
                     var structure = server.getStructureManager().get(Constant.Structure.SPACE_STATION).orElseThrow();
-                    var satellite = SatelliteType.registerSatellite(server, player, GCCelestialBodies.EARTH, structure,
+                    var satellite = SatelliteType.registerSatellite(server, player, PARENTS.get(parent), structure,
                             server.registryAccess().registryOrThrow(AddonRegistries.CELESTIAL_BODY));
                     stationPos = satellite.config().getStationPos();
                     station = satellite.config().getWorld();
@@ -83,14 +86,14 @@ public final class StationSkyClientTest implements ClientModInitializer {
                 if (station == null || ++ticks < 40) return;
                 var server = client.getSingleplayerServer();
                 server.execute(() -> server.getPlayerList().getPlayers().getFirst().teleportTo(server.getLevel(station),
-                        stationPos.getX() + .5, stationPos.getY() + 6, stationPos.getZ() + .5, 58, -44));
+                        stationPos.getX() - 40, stationPos.getY() + 6, stationPos.getZ() - 40, 58, -44));
                 stage = 2;
                 ticks = 0;
             }
             case 2, 6 -> {
                 if (client.level == null || station == null || !client.level.dimension().equals(station) || client.screen != null) return;
                 if (++ticks < 100) return;
-                String name = stage == 2 ? "station-first-visit" : "station-after-rejoin";
+                String name = PARENTS.get(parent).location().getPath() + (stage == 2 ? "-first-visit" : "-after-rejoin");
                 if (ticks == 100) {
                     Screenshot.grab(client.gameDirectory, name + "-up.png", client.getMainRenderTarget(), ignored -> {});
                     client.player.setXRot(60);
@@ -103,6 +106,13 @@ public final class StationSkyClientTest implements ClientModInitializer {
                 int error = org.lwjgl.opengl.GL11.glGetError();
                 if (error != org.lwjgl.opengl.GL11.GL_NO_ERROR) throw new AssertionError("Station sky GL error: " + error);
                 Screenshot.grab(client.gameDirectory, name + "-down.png", client.getMainRenderTarget(), ignored -> {});
+                checkPlanetBelow(client, name);
+                if (stage == 2 && parent + 1 < PARENTS.size()) {
+                    parent++;
+                    station = null;
+                    stage = 1;
+                    return;
+                }
                 if (stage == 6) {
                     Constant.LOGGER.info("STATION SKY CLIENT CHECK PASSED (station body known when the level arrived: {})", bodyKnownOnJoin);
                     client.stop();
@@ -123,6 +133,23 @@ public final class StationSkyClientTest implements ClientModInitializer {
             }
             default -> { }
         }
+    }
+
+    /** Earth is mostly blue; Mars and Jupiter are both warmer. */
+    private void checkPlanetBelow(Minecraft client, String name) {
+        long red = 0, blue = 0;
+        try (var image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+            for (int x = image.getWidth() / 3; x < image.getWidth() * 2 / 3; x += 8) {
+                for (int y = image.getHeight() / 2; y < image.getHeight(); y += 8) {
+                    int color = image.getPixelRGBA(x, y);
+                    red += color & 255;
+                    blue += color >> 16 & 255;
+                }
+            }
+        }
+        Constant.LOGGER.info("STATION SKY {} below: red {} blue {}", name, red, blue);
+        if (red + blue == 0 || red < blue != PARENTS.get(parent).equals(GCCelestialBodies.EARTH))
+            throw new AssertionError("Wrong planet below " + name + ": red " + red + ", blue " + blue);
     }
 
     private static void proceed(net.minecraft.client.gui.screens.Screen screen) {

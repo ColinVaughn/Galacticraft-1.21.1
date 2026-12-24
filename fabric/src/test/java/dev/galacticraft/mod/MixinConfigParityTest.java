@@ -41,7 +41,7 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A mixin missing from the NeoForge config compiles but silently does nothing. */
-class MixinConfigParityTest {
+public class MixinConfigParityTest {
     /** Mixins deliberately left out of NeoForge: excluded from its build, or replaced by a Neo* counterpart. */
     private static final Set<String> FABRIC_ONLY = Set.of(
             "ModelProviderMixin",
@@ -88,7 +88,7 @@ class MixinConfigParityTest {
         return entries;
     }
 
-    private static Path repositoryRoot() {
+    public static Path repositoryRoot() {
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
             if (Files.isDirectory(dir.resolve("neoforge/src/main/resources")) && Files.isDirectory(dir.resolve("fabric/src/main/resources"))) {
                 return dir;

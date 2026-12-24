@@ -28,7 +28,7 @@ val localMachineLibVersion = localMachineLib?.name?.removePrefix("MachineLib-fab
 val localDynamicDimensionsVersion = localDynamicDimensions?.name?.removePrefix("dynamicdimensions-fabric-")?.removeSuffix(".jar")
 
 base {
-    archivesName.set("${rootProject.property("mod.name")}-${project.name}")
+    archivesName.set("${rootProject.property("mod.archive")}-${project.name}")
 }
 
 java {
@@ -84,10 +84,6 @@ loom {
                 runDir("build/station-sky-client-test")
                 property("galacticraft.station-sky.client-test", "true")
             }
-            if (project.hasProperty("beltClientTest")) {
-                runDir("build/belt-client-test")
-                property("galacticraft.belt.client-test", "true")
-            }
             if (project.hasProperty("exhaustClientTest")) {
                 runDir("build/exhaust-client-test")
                 property("galacticraft.exhaust.client-test", "true")
@@ -115,12 +111,6 @@ loom {
             if (project.hasProperty("jupiterClientTest")) {
                 runDir("build/jupiter-client-test")
                 property("galacticraft.jupiter.client-test", "true")
-            }
-            if (project.hasProperty("jupiterStructuresClientTest")) {
-                runDir("build/jupiter-structures-client-test")
-                property("galacticraft.jupiter-structures.client-test", "true")
-                // -PshotFilter=rover captures only the shots whose names contain "rover"
-                if (project.hasProperty("shotFilter")) property("galacticraft.client-test.only", project.property("shotFilter").toString())
             }
             if (project.hasProperty("telepadClientTest")) {
                 runDir("build/telepad-client-test")
@@ -157,10 +147,6 @@ loom {
             if (project.hasProperty("flagEditorClientTest")) {
                 runDir("build/flag-editor-client-test")
                 property("galacticraft.flag-editor.client-test", "true")
-            }
-            if (project.hasProperty("slimelingClientTest")) {
-                runDir("build/slimeling-client-test")
-                property("galacticraft.slimeling.client-test", "true")
             }
             // -PcompatClientTest=<mod> runs that integration's client check; pair it with -P<mod>Runtime.
             if (project.hasProperty("compatClientTest")) {

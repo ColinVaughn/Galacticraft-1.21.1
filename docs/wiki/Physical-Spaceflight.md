@@ -1,8 +1,8 @@
 # Physical spaceflight
 
-Flight entries place celestial bodies in physical space and supply the bodies drawn in local skies. Put them in `data/<namespace>/galacticraft/spaceflight/`.
+A flight entry gives a celestial body a place in space, where rockets can fly to it. The skies of other planets in the system use the same entry. The files go in `data/<namespace>/galacticraft/spaceflight/`.
 
-Map positions are configured separately in each body's `position` field. A planet also needs a dimension before players can land on it.
+The map does not use these files. It uses each body's `position` field.
 
 ## Star entry
 
@@ -46,31 +46,25 @@ Map positions are configured separately in each body's `position` field. A plane
 }
 ```
 
-The Alpheratz file supplies the system's star. The Prime file supplies the planet's arrival and departure target. Both reuse textures included with Galacticraft.
-
 ## Fields
 
 | Field | Required/default | Meaning |
 | --- | --- | --- |
 | `body` | Required | Celestial-body ID. |
-| `center` | Required | `[x, y, z]` in the shared physical-space dimension. Each coordinate must be finite and inside +/-29000000. |
-| `radius` | Required, 1-1000000 | Half-width of the rendered cube, also used for atmospheric entry distance. |
-| `texture` | Required | Client texture resource. |
-| `rotation_period` | `0`, range 0-1000000000 | Rotation period in game days; zero stops rotation. |
+| `center` | Required | `[x, y, z]` in the space dimension. Each number must be between -29000000 and 29000000. |
+| `radius` | Required, 1-1000000 | Half the width of the planet, which is drawn as a cube. Also sets how close a rocket gets before it enters the atmosphere. |
+| `texture` | Required | Texture path, including `.png`. |
+| `rotation_period` | `0`, range 0-1000000000 | Length of one turn, in days of 24000 ticks. 0 stops it turning. |
 | `axial_tilt` | `0`, range -360 to 360 | Spin-axis tilt in degrees. |
 | `phase` | `0`, range -360 to 360 | Starting rotation in degrees. |
-| `sky_radius` | `42`, range 0.01-1000000 | Star radius in surface skies, scaled by the observer's `sun_size / 2`. |
+| `sky_radius` | `42`, range 0.01-1000000 | For stars: size in planet skies, multiplied by half of that planet's `sun_size`. |
 
 ## Place a system
 
-Use one flight entry per body. Leave enough space between centers for their full radii, rotation, and approach paths. Physical space is shared, so a new system must also avoid the stock bodies.
+Every system shares one space dimension, so keep yours clear of the [stock bodies](https://github.com/ColinVaughn/Galacticraft-1.21.1/tree/main/fabric/src/main/generated/data/galacticraft/galacticraft/spaceflight). The Sun is at -8000, 1024, 0.
 
-The parent chain determines which star and planets appear in a surface sky. Include flight entries for the root star and the planets you want visible. The star's map icon does not set its sky texture.
+A body whose type cannot be landed on, such as a star, is drawn but cannot be entered. If `body` names something that does not exist, the entry is skipped.
 
-A body without landable behavior can be drawn, but cannot be an atmospheric-entry destination. An unresolved body ID is omitted from flight targets.
+## In the sky
 
-## Try the route
-
-Restart the world or server after editing flight entries. Launch from the planet, check its position in space, then approach and land. Also check the surface sky and the planet's appearance from high altitude.
-
-See [planets and dimensions](Planets-and-Dimensions) for the matching body and world files, and [skies and hazards](Skies-and-Hazards) for surface-sky settings.
+A planet's sky shows its star and the other planets that lead to the same star through `parent`, as long as they have flight entries. If the planet has an entry but its star does not, the sky shows the Sun. If the planet itself has no entry, the sky shows the ordinary Minecraft sun.

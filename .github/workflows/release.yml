@@ -87,7 +87,7 @@ jobs:
           mkdir dist
           commit=${GITHUB_SHA::8}
           for loader in fabric neoforge; do
-            cp "$loader/build/libs/Galacticraft-$loader-$VERSION+$commit.jar" dist/
+            cp "$loader/build/libs/Galacticraft-Nova-$loader-$VERSION+$commit.jar" dist/
           done
 
       - name: Upload jars
@@ -113,8 +113,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
-          gh release create "v$VERSION" Galacticraft-*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Galacticraft $VERSION" --notes-file notes.md
+          gh release create "v$VERSION" Galacticraft-Nova-*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Galacticraft Nova $VERSION" --notes-file notes.md
 
   curseforge:
     needs: [ check, github ]

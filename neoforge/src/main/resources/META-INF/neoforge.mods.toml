@@ -5,9 +5,9 @@ license = "MIT"
 [[mods]]
 modId = "galacticraft"
 version = "${version}"
-displayName = "Galacticraft - Boobcat Edition"
+displayName = "Galacticraft Nova"
 description = '''
-Galacticraft - Boobcat Edition: a fork by Boobcat, based on Team Galacticraft's 1.21.1 branch.
+Galacticraft Nova: a fork by Boobcat, based on Team Galacticraft's 1.21.1 branch.
 '''
 authors = "Boobcat, Team Galacticraft"
 

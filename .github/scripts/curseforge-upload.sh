@@ -37,7 +37,7 @@ java_id=$(version_id java "Java 21")
 client_id=$(version_id environment Client)
 server_id=$(version_id environment Server)
 
-metadata=$(jq -n --rawfile changelog "$changelog" --arg name "Galacticraft $version ($loader)" \
+metadata=$(jq -n --rawfile changelog "$changelog" --arg name "Galacticraft Nova $version ($loader)" \
   --argjson ids "[$minecraft_id,$loader_id,$java_id,$client_id,$server_id]" '{
     changelog: $changelog, changelogType: "markdown", displayName: $name, releaseType: "release", gameVersions: $ids,
     relations: {projects: [$ARGS.positional[] | {slug: ., type: "requiredDependency"}]}

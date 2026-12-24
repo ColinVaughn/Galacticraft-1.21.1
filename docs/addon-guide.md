@@ -1,20 +1,19 @@
-# Galacticraft datapack guide
+# Galacticraft Nova datapack guide
 
-Start with the [ion engine tutorial](wiki/Datapack-Quickstart.md) to add a part, module recipe, schematic, workbench hint, and translation file.
+For Minecraft 1.21.1. The [ion engine tutorial](wiki/Datapack-Quickstart.md) builds a working pack: one engine, its recipes, a schematic, a workbench hint and a name.
 
-The [wiki home](wiki/Home.md) links the full set of guides for Minecraft 1.21.1.
-
-| Task | Guide |
+| Task | Page |
 | --- | --- |
-| Set up a pack | [Folders, namespaces, and reloads](wiki/Architecture-and-Registries.md) |
-| Add rocket parts | [Part settings](wiki/Rocket-Parts.md) and [travel rules](wiki/Travel-Predicates.md) |
-| Add upgrades | [Storage and explosives](wiki/Rocket-Upgrades.md) |
+| Lay out a pack and pick IDs | [Datapack structure](wiki/Architecture-and-Registries.md) |
+| Add rocket parts | [Rocket parts](wiki/Rocket-Parts.md) and [travel predicates](wiki/Travel-Predicates.md) |
+| Change storage or explosives | [Rocket upgrades](wiki/Rocket-Upgrades.md) |
 | Unlock parts | [Research and schematics](wiki/Research-and-Schematics.md) |
-| Change crafting | [Recipes and workbench](wiki/Recipes-and-Workbench.md) |
-| Add a planet | [Planets and dimensions](wiki/Planets-and-Dimensions.md) |
-| Add a star system | [Galaxies and stars](wiki/Galaxies-and-Star-Systems.md) and [physical spaceflight](wiki/Physical-Spaceflight.md) |
-| Configure the environment | [Skies and hazards](wiki/Skies-and-Hazards.md) and [oxygen blocks](wiki/Other-Integration-Points.md) |
-| Supply client assets | [Models, textures, and names](wiki/Rendering-and-Resources.md) |
-| Diagnose a problem | [Testing and troubleshooting](wiki/Testing-and-Troubleshooting.md) |
+| Add recipes | [Recipes and workbench](wiki/Recipes-and-Workbench.md) |
+| Add a planet or allow space stations | [Planets and dimensions](wiki/Planets-and-Dimensions.md) |
+| Add a star system | [Galaxies and star systems](wiki/Galaxies-and-Star-Systems.md) and [physical spaceflight](wiki/Physical-Spaceflight.md) |
+| Set sky colors and hazards | [Skies and hazards](wiki/Skies-and-Hazards.md) |
+| Set how much oxygen a block gives | [Oxygen blocks](wiki/Other-Integration-Points.md) |
+| Add models and names | [Models and resources](wiki/Rendering-and-Resources.md) |
+| Find out why something does not work | [Troubleshooting](wiki/Testing-and-Troubleshooting.md) |
 
-Example files are linked beside the JSON they illustrate. The ion engine is under `fabric/src/test/resources/data/examplepack/`; the tier-4 parts and Andromeda system are under `fabric/src/test/resources/data/galacticraft-test/`. Copy the needed files into your own pack and change their namespace consistently.
+The example files are in this repository. The ion engine is in `fabric/src/test/resources/data/examplepack/`. The tier 4 parts and the Andromeda system are in `fabric/src/test/resources/data/galacticraft-test/`. They are test files and do not ship with the mod, so copy what you need and change the namespace.

@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "galacticraft",
   "version": "$version",
-  "name": "Galacticraft - Boobcat Edition",
+  "name": "Galacticraft Nova",
   "icon": "assets/galacticraft/icon.png",
-  "description": "Galacticraft - Boobcat Edition: a fork by Boobcat, based on Team Galacticraft's 1.21.1 branch. Upstream: FabricMC port of Galacticraft, written from the ground up by a new team.",
+  "description": "Galacticraft Nova: a fork by Boobcat, based on Team Galacticraft's 1.21.1 branch. Upstream: FabricMC port of Galacticraft, written from the ground up by a new team.",
   "license": "MIT",
   "contact": {
-    "homepage": "https://galacticraft.team/",
+    "homepage": "https://github.com/ColinVaughn/Galacticraft-1.21.1",
     "sources": "https://github.com/ColinVaughn/Galacticraft-1.21.1",
-    "issues": "https://github.com/TeamGalacticraft/Galacticraft/issues/"
+    "issues": "https://github.com/ColinVaughn/Galacticraft-1.21.1/issues"
   },
   "authors": [
     {

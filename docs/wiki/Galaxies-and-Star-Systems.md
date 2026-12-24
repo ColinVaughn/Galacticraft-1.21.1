@@ -1,6 +1,6 @@
 # Galaxies and star systems
 
-A galaxy contains root stars. Each star points to its galaxy, and planets point to their parent body. There is no separate star-system file.
+A star names its galaxy, and a planet names its star. There is no separate file for a star system.
 
 ## 1. Add the galaxy
 
@@ -37,9 +37,7 @@ A galaxy contains root stars. Each star points to its galaxy, and planets point 
 }
 ```
 
-A galaxy has `name`, `description`, `position`, and `display` fields. Its position and display each have a `type` and `config`; the galaxy itself has no outer wrapper.
-
-The static position sets its map placement. The icon points to `assets/galacticraft-test/icon.png`, which must be included in the client resource pack when using this example.
+The four fields are all required. The icon is `assets/galacticraft-test/icon.png`, which is not part of the mod. Add it to your resource pack or point `texture` at another image.
 
 ## 2. Add the star
 
@@ -98,22 +96,16 @@ The static position sets its map placement. The icon points to `assets/galacticr
 }
 ```
 
-The star's `galaxy` field points to `galacticraft-test:andromeda`. A root star needs a valid galaxy to appear in the system list.
-
-The required star settings are `name`, `description`, `position`, `display`, `ring`, `photospheric_composition`, `gravity`, `luminance`, and `surface_temperature`. Alpheratz reuses the Sol map icon included with Galacticraft.
+Every field here is required except `galaxy`. Without a `galaxy`, the star is left out of the map's Systems list. Alpheratz borrows the Sun's map icon.
 
 ## 3. Add planets
 
-Set the planet's `parent` to `galacticraft-test:alpheratz`. [Andromeda Prime](Planets-and-Dimensions) includes the body, dimension, and dimension-type files.
+Set the planet's `parent` to `galacticraft-test:alpheratz`. [Planets and dimensions](Planets-and-Dimensions) shows all the files for Andromeda Prime.
 
-An orbital position uses `orbit_time`, `distance`, and `phase_shift`; its optional `planet` flag defaults to `true`. Static positions use `x` and `y`. These settings control the map; use [flight entries](Physical-Spaceflight) to position bodies in physical space.
+`position` only affects the map. `galacticraft:orbital` takes `orbit_time`, `distance`, `phase_shift` and an optional `planet` (default `true`). `galacticraft:static` takes `x` and `y`. The position in space comes from the [flight entry](Physical-Spaceflight).
 
-## Map and sky
+## On the map
 
-The selection map groups stars by galaxy and planets by their parent chain. Galaxies without a valid root star are omitted. The Systems control appears when more than one system is available.
+The Systems list groups stars by galaxy. It only appears when there is more than one star system, and it leaves out galaxies that have no star.
 
-For local skies, provide flight entries for the star and visible planets, including their texture references. The map icon alone does not supply a sky body.
-
-Galaxy membership adds no travel tier. Set each planet's `access_weight` and the rocket parts' [travel predicates](Travel-Predicates) to control access.
-
-Restart the world or server after changing galaxies, stars, or their parent references.
+A rocket does not need anything special to travel to another galaxy. Only the planet's `access_weight` counts, through the parts' [travel predicates](Travel-Predicates).

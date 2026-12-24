@@ -71,7 +71,7 @@ jobs:
       - name: Capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: Galacticraft
+          name: Galacticraft-Nova
           path: |
             build/libs/
             !build/libs/*-sources.jar

@@ -1,6 +1,6 @@
 # Add an ion engine
 
-This pack adds an engine with a two-bucket tank, a burn rate of six droplets per tick, and access weight 2. It uses Galacticraft's tier-2 engine model.
+This pack adds an engine that holds two buckets of fuel and burns six droplets per tick. It can go anywhere a tier 2 engine can, and uses the tier 2 model.
 
 ## 1. Create the folders
 
@@ -17,8 +17,6 @@ ion-addon-resources/
   pack.mcmeta
   assets/examplepack/lang/en_us.json
 ```
-
-Use these metadata files for Minecraft 1.21.1.
 
 Datapack `pack.mcmeta`:
 
@@ -65,9 +63,9 @@ Resource pack `pack.mcmeta`:
 }
 ```
 
-`fuel_capacity` uses droplets: 81000 droplets is one bucket. `fuel_usage` is the engine's burn per powered-flight tick. These settings apply in GC4 fuel mode; servers using uniform fuel mode set tank capacity and burn globally.
+`fuel_capacity` and `fuel_usage` are in droplets; one bucket is 81000. They only apply in [GC4 fuel mode](Rocket-Parts#fuel), which is on by default.
 
-The `model` resource is included with Galacticraft. The weight-2 travel predicate allows destinations with an access weight of 2 or less, provided the other fitted parts also permit travel.
+The predicate allows planets with an access weight of 2 or less: the Moon, Mars and Venus.
 
 ## 3. Add the module recipe
 
@@ -103,9 +101,9 @@ The `model` resource is included with Galacticraft. The weight-2 travel predicat
 }
 ```
 
-Place a redstone block above a stock rocket engine in the crafting grid. The result is a `galacticraft:rocket_module` carrying the ion engine in its `galacticraft:rocket_data` component.
+A redstone block above a Rocket Engine (the plain item, not the Tier 1 Rocket Engine) makes the module. Datapacks cannot add items, so every custom part uses the item `galacticraft:rocket_module` and says which part it is in the `galacticraft:rocket_data` component.
 
-Use one part per module. This recipe gives the player the module; the schematic below unlocks its use in survival assembly.
+In survival, the player also has to research the engine before fitting it. The schematic does that.
 
 ## 4. Add the schematic recipe
 
@@ -136,9 +134,9 @@ Use one part per module. This recipe gives the player the module; the schematic 
 }
 ```
 
-The unlock is `examplepack:rocket_engine/ion`, including the slot name. Keep the escaping in `minecraft:item_name`: its value is a JSON text component encoded as a string.
+The unlock ID has the slot name in it: `rocket_engine/ion`, not `ion`. The quotes in `minecraft:item_name` are escaped because Minecraft 1.21.1 stores that component as JSON inside a string.
 
-The repository also includes an optional [schematic loot table](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/examplepack/loot_table/ion_schematic.json). Copy it to `data/examplepack/loot_table/ion_schematic.json` to use it in loot or try it with `/loot give @s loot examplepack:ion_schematic`.
+To put the schematic in loot, copy the [example loot table](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/examplepack/loot_table/ion_schematic.json) to `data/examplepack/loot_table/ion_schematic.json`. `/loot give @s loot examplepack:ion_schematic` tests it.
 
 ## 5. Add the workbench hint
 
@@ -157,7 +155,7 @@ The repository also includes an optional [schematic loot table](https://github.c
 }
 ```
 
-This text tells players how to obtain the schematic when the workbench reports missing research. Update it if you change the recipe.
+The workbench shows this text to players who have not researched the engine.
 
 ## 6. Name the engine
 
@@ -171,14 +169,15 @@ This text tells players how to obtain the schematic when the workbench reports m
 }
 ```
 
-Put this file in the resource pack. Other languages use the same translation key in their own language files.
+This file goes in the resource pack.
 
 ## 7. Install and try it
 
-Put the datapack in the world's `datapacks/` folder, enable the resource pack, and reopen the world. Check `/datapack list enabled` if the recipes are missing.
+1. Put the datapack in the world's `datapacks/` folder, turn on the resource pack, and reopen the world.
+2. Craft the schematic from paper and a redstone block.
+3. Unlock it on the workbench's Add New Schematic page.
+4. Craft the module and put it in the engine well of the rocket page, with a cone, body and fins.
 
-Craft the schematic from paper and a redstone block. Spend it on the workbench's Add New Schematic page, then put the crafted module in the engine well on the rocket assembly page. Check its name, model, fuel capacity, and burn rate.
+With tier 1 parts in the other wells, the rocket still only reaches the Moon, because [every part has to allow the trip](Travel-Predicates).
 
-A tier-1 cone, body, or fin can still block a weight-2 destination. [Travel predicates](Travel-Predicates) explains how the fitted parts combine their rules.
-
-To rename the pack, change `examplepack` in every path, part reference, research ID, and translation key.
+To use your own namespace, replace `examplepack` in the folder names and in every file.

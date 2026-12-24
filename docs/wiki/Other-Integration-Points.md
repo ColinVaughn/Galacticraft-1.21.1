@@ -1,10 +1,8 @@
-# Oxygen-producing blocks
+# Oxygen blocks
 
-Use `data/<namespace>/oxygen/blocks.json` to set how much oxygen a block state contributes to a collector. The file contains an array of entries.
+`data/<namespace>/oxygen/blocks.json` sets how much oxygen each block state gives to an oxygen collector. The file is an array.
 
-## Entry format
-
-The first entry in the generated [blocks.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/oxygen/blocks.json) is:
+This is the first entry of the stock [blocks.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/oxygen/blocks.json):
 
 ```json
 [
@@ -22,20 +20,22 @@ The first entry in the generated [blocks.json](https://github.com/ColinVaughn/Ga
 ]
 ```
 
-| Field | Required/default | Meaning |
+| Field | Default | Meaning |
 | --- | --- | --- |
 | `blockState` | Required | Block ID and state properties. |
-| `amount` | Required | Oxygen contribution. |
-| `replace` | `false` | Replaces an existing entry for the same block state when set to `true`. |
+| `amount` | Required | Oxygen the block gives. |
+| `replace` | `false` | Set to `true` to change a state that another file already lists. |
 
-Each entry matches one exact state. The example covers distance 1, nonpersistent, waterlogged oak leaves. Add entries for the other property combinations you want to change.
+An entry matches one exact state. The one above covers oak leaves only at distance 1, not placed by a player, and waterlogged. Every other combination needs its own entry.
 
-## Defaults
+## Default amounts
 
-The stock data gives nonpersistent leaves an amount of 1.0 and crops 0.75. Leaves and crops without an explicit entry fall back to 0.75; other blocks fall back to zero. A modded block with its own oxygen behavior can override the table.
+The stock file gives 1.0 to leaves that grew naturally and 0.75 to crops. Leaves and crops that no file lists give 0.75, and all other blocks give 0. A mod's block can also compute its own amount in code, and the file does not affect it.
 
-## Replacing values
+## Changing an amount
 
-Set `"replace": true` when overriding an existing state. Without it, the earlier value is kept and a duplicate warning is logged. Keep related overrides in one namespace and avoid depending on the loading order of unrelated namespaces.
+Without `"replace": true`, the first amount loaded is kept and the log says `Duplicate oxygen data for block ...`. Files in the same namespace load in datapack order. The order of different namespaces is not fixed, so put overrides of the stock amounts in `data/galacticraft/oxygen/blocks.json`.
 
-Run `/reload` after editing the file. If an entry has no effect, check the exact state properties and the server log for skipped files or duplicate entries.
+If any entry in a file has a missing field or an unknown block, the whole file is ignored and nothing is logged. Only broken JSON is reported, as `Skipped oxygen data file`.
+
+Run `/reload` after a change.

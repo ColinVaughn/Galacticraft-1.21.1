@@ -33,6 +33,11 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 public interface ClientScenario {
     boolean tick(Minecraft client, int ticks);
 
+    /** Called on each tick before the test world is created, until it returns true. */
+    default boolean readyForWorld(Minecraft client) {
+        return true;
+    }
+
     default GameType gameType() {
         return GameType.CREATIVE;
     }

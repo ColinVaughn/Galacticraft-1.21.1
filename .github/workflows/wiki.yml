@@ -1,0 +1,48 @@
+name: Wiki
+
+# Makes the GitHub wiki match docs/wiki. Edit the pages there: changes made on the wiki itself are overwritten.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'docs/wiki/**'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'ColinVaughn/Galacticraft-1.21.1' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          path: source
+
+      - name: Checkout wiki
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki
+
+      - name: Publish changes
+        run: |
+          cd wiki
+          git rm -r --quiet --ignore-unmatch .
+          cp -r ../source/docs/wiki/. .
+          git add --all
+          if git diff --cached --quiet; then
+            echo "::notice::The wiki is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "Update from ${GITHUB_SHA::8}"
+          git push

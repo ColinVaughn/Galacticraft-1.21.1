@@ -22,6 +22,7 @@
 
 package dev.galacticraft.mod.config;
 
+import dev.galacticraft.mod.MixinConfigParityTest;
 import dev.galacticraft.mod.content.block.entity.machine.RefineryFuelLogic;
 import dev.galacticraft.mod.content.entity.vehicle.RocketFlightLogic;
 import org.junit.jupiter.api.Test;
@@ -30,11 +31,17 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -194,6 +201,23 @@ class ConfigImplTest {
         assertEquals(5000, config.meteorSporadicInterval());
         assertEquals(90000, config.meteorShowerMeanInterval());
         assertEquals(20.0f, config.meteorShowerPeakMultiplier());
+    }
+
+    @Test
+    void everyOptionIsOnTheConfigScreen() throws IOException {
+        String source = Files.readString(MixinConfigParityTest.repositoryRoot()
+                .resolve("fabric/src/main/java/dev/galacticraft/mod/config/ConfigImpl.java"));
+        int start = source.indexOf("class ConfigScreen");
+        String fields = source.substring(0, start), screen = source.substring(start);
+        List<String> missing = new ArrayList<>();
+        for (Field field : ConfigImpl.class.getDeclaredFields()) {
+            String name = field.getName();
+            if (Modifier.isStatic(field.getModifiers()) || Modifier.isTransient(field.getModifiers()) || name.equals("configVersion")) continue;
+            Matcher setter = Pattern.compile("void (set\\w+)\\([^)]*\\)\\s*\\{[^}]*\\b" + name + "\\s*=").matcher(fields);
+            boolean shown = screen.contains("config." + name + " = ") || setter.find() && screen.contains("config::" + setter.group(1) + ")");
+            if (!shown) missing.add(name);
+        }
+        assertTrue(missing.isEmpty(), "only in the config file: " + missing);
     }
 
     private static void writeConfig(String config) {

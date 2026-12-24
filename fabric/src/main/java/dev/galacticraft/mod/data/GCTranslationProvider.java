@@ -118,16 +118,16 @@ public class GCTranslationProvider extends TranslationProvider {
         this.generateAdvancementsTranslations();
 
         // Tabs in the creative inventory
-        this.add(ItemGroup.BLOCKS, "Galacticraft BE - Overworld");
-        this.add(ItemGroup.MOON, "Galacticraft BE - Moon");
-        this.add(ItemGroup.MARS, "Galacticraft BE - Mars");
-        this.add(ItemGroup.VENUS, "Galacticraft BE - Venus");
-        this.add(ItemGroup.MERCURY, "Galacticraft BE - Mercury");
-        this.add(ItemGroup.JUPITER, "Galacticraft BE - Jupiter");
-        this.add(ItemGroup.ASTEROIDS, "Galacticraft BE - Asteroids");
-        this.add(ItemGroup.ITEMS, "Galacticraft BE - Items");
-        this.add(ItemGroup.MACHINES, "Galacticraft BE - Machines");
-        this.add(ItemGroup.CANNED_FOOD, "Galacticraft BE - Canned Food");
+        this.add(ItemGroup.BLOCKS, "Galacticraft Nova - Overworld");
+        this.add(ItemGroup.MOON, "Galacticraft Nova - Moon");
+        this.add(ItemGroup.MARS, "Galacticraft Nova - Mars");
+        this.add(ItemGroup.VENUS, "Galacticraft Nova - Venus");
+        this.add(ItemGroup.MERCURY, "Galacticraft Nova - Mercury");
+        this.add(ItemGroup.JUPITER, "Galacticraft Nova - Jupiter");
+        this.add(ItemGroup.ASTEROIDS, "Galacticraft Nova - Asteroids");
+        this.add(ItemGroup.ITEMS, "Galacticraft Nova - Items");
+        this.add(ItemGroup.MACHINES, "Galacticraft Nova - Machines");
+        this.add(ItemGroup.CANNED_FOOD, "Galacticraft Nova - Canned Food");
 
         this.add(RecipeCategory.CIRCUIT_FABRICATOR, "Circuit Fabrication");
         this.add(RecipeCategory.COMPRESSOR, "Compressing");
@@ -1440,12 +1440,20 @@ public class GCTranslationProvider extends TranslationProvider {
     }
 
     protected void generateConfigTranslations() {
-        this.add(Config.TITLE, "Galacticraft - Boobcat Edition Config");
+        this.add(Config.TITLE, "Galacticraft Nova Config");
         this.add(Config.RESET, "Reset");
 
         this.add(Config.CLIENT, "Client");
         this.add(Config.SQUARE_CANNED_FOOD, "Square Canned Food");
         this.add(Config.FLUID_CANISTER_CAPACITY, "Fluid Canister Capacity");
+        this.add(Config.OXYGEN_HUD_CORNER, "Oxygen Display Corner");
+        this.add(Config.OXYGEN_HUD_CORNER_DESC, "The corner of the screen the oxygen tanks are placed from. To drag them into place in a world, bind the Move Oxygen Display key in Controls.");
+        this.add(Config.OXYGEN_HUD_CORNER + ".top_left", "Top Left");
+        this.add(Config.OXYGEN_HUD_CORNER + ".top_right", "Top Right");
+        this.add(Config.OXYGEN_HUD_CORNER + ".bottom_left", "Bottom Left");
+        this.add(Config.OXYGEN_HUD_CORNER + ".bottom_right", "Bottom Right");
+        this.add(Config.OXYGEN_HUD_X, "Oxygen Display Horizontal Distance");
+        this.add(Config.OXYGEN_HUD_Y, "Oxygen Display Vertical Distance");
         this.add(Config.SKYBOX, "Skybox");
         this.add(Config.PLAYER, "Player");
 
@@ -1456,7 +1464,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Config.ENABLE_CREATIVE_GEARINV, "Enable Creative Gear Inventory");
         this.add(Config.DISABLE_SPACE_STATION_CREATION, "Disable Space Station Creation");
         this.add(Config.SPACE_STATION_ALLOWED_BODIES, "Space Station Allowed Bodies");
-        this.add(Config.SPACE_STATION_ALLOWED_BODIES_DESC, "Celestial body IDs where space stations may be created (e.g. \"galacticraft:earth\"). Leave empty to allow all bodies.");
+        this.add(Config.SPACE_STATION_ALLOWED_BODIES_DESC, "Celestial body IDs where space stations may be created (e.g. \"galacticraft:earth\"). Leave empty to allow every body that has a station recipe.");
         this.add(Config.SPACE_STATION_SHARED_BODIES, "Space Station Shared Bodies");
         this.add(Config.SPACE_STATION_SHARED_BODIES_DESC, "Celestial body IDs whose stations share one communal dimension, each player scattered far apart. Leave empty for private per-player stations.");
         this.add(Config.DEBUG, "Debug");
@@ -1525,12 +1533,81 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Config.METEOR_MAX_CRATER_RADIUS_DESC, "Upper Limit In Blocks On A Crater, However Energetic The Impact");
         this.add(Config.BOSS_HEALTH_MODIFIER, "Boss Health Modifier");
         this.add(Config.BOSS_HEALTH_MODIFIER_DESC, "Multiplies All GC5 Bosses Health By This Value");
+        this.add(Config.MOON_SURFACE_SHADER_STRENGTH, "Moon Surface Lighting Strength");
+        this.add(Config.MOON_SURFACE_SHADER_STRENGTH + ".desc", "Strength of the lighting effect on the Moon, from 0 (off) to 1.");
+        this.add(Config.JUPITER_VOLUMETRIC_CLOUDS, "Jupiter Volumetric Clouds");
+        this.add(Config.JUPITER_VOLUMETRIC_CLOUDS + ".desc", "Draws 3D clouds on Jupiter. Turn this off for better performance there.");
+        this.add(Config.JUPITER_CLOUD_RESOLUTION_DIVISOR, "Jupiter Cloud Resolution Divisor");
+        this.add(Config.JUPITER_CLOUD_RESOLUTION_DIVISOR + ".desc", "Divides the resolution the clouds are drawn at. 2 is the sharpest, 4 is the fastest.");
+        this.add(Config.VOLCANO_CAMERA_SHAKE, "Volcano Camera Shake");
+        this.add(Config.VOLCANO_CAMERA_SHAKE + ".desc", "Shakes the camera near erupting volcanoes.");
+        this.add(Config.ASTRO_MINER_MAX, "Astro Miners Per Player");
+        this.add(Config.ASTRO_MINER_MAX + ".desc", "How many Astro Miners each player can have deployed. Only miners in loaded chunks count, and creative players have no limit.");
+        this.add(Config.TELESCOPE_REQUIRED_FOR_TRAVEL, "Require Telescope Observations");
+        this.add(Config.TELESCOPE_REQUIRED_FOR_TRAVEL + ".desc", "Players must observe a planet through a telescope before they can travel to it. Earth and planets from addons are not affected.");
+        this.add(Config.METEOR_SHOWERS, "Meteor Showers");
+        this.add(Config.METEOR_SPORADIC_INTERVAL, "Meteor Interval");
+        this.add(Config.METEOR_SPORADIC_INTERVAL + ".desc", "Average ticks between meteors near a player outside of showers. They are rarer in the Overworld.");
+        this.add(Config.METEOR_SHOWER_MEAN_INTERVAL, "Shower Interval");
+        this.add(Config.METEOR_SHOWER_MEAN_INTERVAL + ".desc", "Average ticks between meteor showers. A Minecraft day is 24000 ticks.");
+        this.add(Config.METEOR_SHOWER_MIN_DURATION, "Minimum Shower Duration");
+        this.add(Config.METEOR_SHOWER_MIN_DURATION + ".desc", "Shortest meteor shower, in ticks.");
+        this.add(Config.METEOR_SHOWER_MAX_DURATION, "Maximum Shower Duration");
+        this.add(Config.METEOR_SHOWER_MAX_DURATION + ".desc", "Longest meteor shower, in ticks.");
+        this.add(Config.METEOR_SHOWER_INTENSITY, "Shower Intensity");
+        this.add(Config.METEOR_SHOWER_INTENSITY + ".desc", "Multiplies the strength of each meteor shower.");
+        this.add(Config.METEOR_SHOWER_PEAK_MULTIPLIER, "Shower Peak Multiplier");
+        this.add(Config.METEOR_SHOWER_PEAK_MULTIPLIER + ".desc", "How many times more meteors fall at the height of the strongest showers.");
+        this.add(Config.METEOR_MAX_CONCURRENT, "Maximum Meteors At Once");
+        this.add(Config.METEOR_MAX_CONCURRENT + ".desc", "No new meteors appear in a dimension that already has this many falling.");
+        this.add(Config.METEOR_FRAGMENTATION, "Meteor Fragmentation");
+        this.add(Config.METEOR_FRAGMENTATION + ".desc", "Lets large meteors break into pieces as they fall.");
+        this.add(Config.DUST_STORMS, "Dust Storms");
+        this.add(Config.DUST_STORMS_ENABLED, "Enable Dust Storms");
+        this.add(Config.DUST_STORMS_ENABLED + ".desc", "Whether dust storms happen on Mars.");
+        this.add(Config.DUST_STORM_MEAN_INTERVAL, "Storm Interval");
+        this.add(Config.DUST_STORM_MEAN_INTERVAL + ".desc", "Average ticks between dust storms. A Minecraft day is 24000 ticks.");
+        this.add(Config.DUST_STORM_MIN_DURATION, "Minimum Storm Duration");
+        this.add(Config.DUST_STORM_MIN_DURATION + ".desc", "Shortest dust storm, in ticks.");
+        this.add(Config.DUST_STORM_MAX_DURATION, "Maximum Storm Duration");
+        this.add(Config.DUST_STORM_MAX_DURATION + ".desc", "Longest dust storm, in ticks.");
+        this.add(Config.DUST_STORM_INTENSITY, "Storm Intensity");
+        this.add(Config.DUST_STORM_INTENSITY + ".desc", "Multiplies the strength of each dust storm.");
+        this.add(Config.DUST_STORM_DAMAGE, "Storm Damage");
+        this.add(Config.DUST_STORM_DAMAGE + ".desc", "Strong storms hurt players in the open who have no oxygen mask and gear.");
+        this.add(Config.DUST_STORM_SOLAR_PENALTY, "Storm Solar Panel Penalty");
+        this.add(Config.DUST_STORM_SOLAR_PENALTY + ".desc", "Share of solar panel output lost in the strongest storms, from 0 to 1.");
+        this.add(Config.MACHINE_DUST_ENABLED, "Dust On Solar Panels");
+        this.add(Config.MACHINE_DUST_ENABLED + ".desc", "Whether dust builds up on solar panels.");
+        this.add(Config.TERRAIN_DUST_ENABLED, "Dust On The Ground");
+        this.add(Config.TERRAIN_DUST_ENABLED + ".desc", "Whether dust storms leave layers of dust on the ground.");
+        this.add(Config.SOLAR_FLARES, "Solar Flares");
+        this.add(Config.SOLAR_FLARES_ENABLED, "Enable Solar Flares");
+        this.add(Config.SOLAR_FLARES_ENABLED + ".desc", "Whether solar flares happen on Mercury.");
+        this.add(Config.SOLAR_FLARE_MEAN_INTERVAL, "Flare Interval");
+        this.add(Config.SOLAR_FLARE_MEAN_INTERVAL + ".desc", "Average ticks between solar flares. A Minecraft day is 24000 ticks.");
+        this.add(Config.SOLAR_FLARE_MIN_DURATION, "Minimum Flare Duration");
+        this.add(Config.SOLAR_FLARE_MIN_DURATION + ".desc", "Shortest solar flare, in ticks.");
+        this.add(Config.SOLAR_FLARE_MAX_DURATION, "Maximum Flare Duration");
+        this.add(Config.SOLAR_FLARE_MAX_DURATION + ".desc", "Longest solar flare, in ticks.");
+        this.add(Config.SOLAR_FLARE_INTENSITY, "Flare Intensity");
+        this.add(Config.SOLAR_FLARE_INTENSITY + ".desc", "Multiplies the strength of each solar flare.");
+        this.add(Config.SOLAR_FLARE_DAMAGE, "Flare Damage");
+        this.add(Config.SOLAR_FLARE_DAMAGE + ".desc", "Strong flares hurt players under open sky without a full set of Isothermal Padding.");
+        this.add(Config.VOLCANOES, "Volcanoes");
+        this.add(Config.VOLCANO_ERUPTIONS_ENABLED, "Enable Volcanic Eruptions");
+        this.add(Config.VOLCANO_ERUPTIONS_ENABLED + ".desc", "Whether volcanoes erupt on Venus.");
+        this.add(Config.VOLCANO_INTERVAL_SCALE, "Eruption Interval Multiplier");
+        this.add(Config.VOLCANO_INTERVAL_SCALE + ".desc", "Multiplies the time between eruptions. 0.5 makes them twice as frequent.");
+        this.add(Config.VOLCANO_BLOCK_DAMAGE, "Lava Bomb Block Damage");
+        this.add(Config.VOLCANO_BLOCK_DAMAGE + ".desc", "Lets lava bombs destroy blocks. The mobGriefing game rule must also be on.");
 
         this.add(Keybindings.ROCKET_INVENTORY, "Open Rocket Inventory");
         this.add(Keybindings.OPEN_CELESTIAL_SCREEN, "Open Celestial Map");
         this.add(Keybindings.SENSOR_GLASSES_MODE, "Toggle Sensor Goggles Mode");
         this.add(Keybindings.BURROWER_TUNNEL, "Toggle Burrower Tunneling");
         this.add(Keybindings.ROCKET_LANDING, "Toggle Rocket Landing");
+        this.add(Keybindings.MOVE_OXYGEN_HUD, "Move Oxygen Display");
         this.add(Ui.SENSOR_ADVANCED, "Advanced Mode");
         this.add(Ui.SENSOR_ADVANCED_ON, "ON");
         this.add(Ui.SENSOR_ADVANCED_OFF, "OFF");
@@ -1839,6 +1916,10 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Ui.CANNON_AUTO_DEFENSE, "AUTO DEFENSE");
         this.add(Ui.OXYGEN_TANK_1_LEVEL, "Oxygen Tank 1: %s");
         this.add(Ui.OXYGEN_TANK_2_LEVEL, "Oxygen Tank 2: %s");
+        this.add(Ui.OLD_JAR_TITLE, "Old Galacticraft version found");
+        this.add(Ui.OLD_JAR_MESSAGE, "Galacticraft - Boobcat Edition is now Galacticraft Nova. The old version is still in your mods folder:\n\n%s\n\nClose the game and delete it. Your worlds will keep working.");
+        this.add(Ui.OLD_JAR_OPEN_FOLDER, "Open Mods Folder");
+        this.add(Ui.OXYGEN_HUD_HINT, "Drag the tanks, or use the arrow keys");
         this.add(Ui.OXYGEN_WARNING, "WARNING");
         this.add(Ui.OXYGEN_SETUP_INVALID, "Oxygen Setup is Invalid!");
         this.add(Ui.DUST_STORM_INCOMING, "Dust Storm Incoming - %ss");
@@ -1868,7 +1949,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Ui.CAPE_BUTTON, "Cape");
         this.add(Ui.CAPES_TITLE, "Capes");
         this.add(Ui.CAPES_STATE + "vanilla", "Vanilla");
-        this.add(Ui.CAPES_STATE + "gc", "Galacticraft - Boobcat Edition");
+        this.add(Ui.CAPES_STATE + "gc", "Galacticraft Nova");
         this.add(Ui.CAPES_STATE + "off", "Off");
 
         this.cape(Cape.EARTH, "Earth");
@@ -1888,7 +1969,7 @@ public class GCTranslationProvider extends TranslationProvider {
     }
 
     protected void generateWailaTranslations() {
-        this.add(Waila.PLUGIN_GALACTICRAFT, "Galacticraft - Boobcat Edition");
+        this.add(Waila.PLUGIN_GALACTICRAFT, "Galacticraft Nova");
         this.add(Waila.SHOW_OXYGEN_LEVEL, "Show Oxygen Tank Levels");
         this.add(Waila.OXYGEN_TANK_LABEL, "O₂ Tank %s");
     }
@@ -1900,7 +1981,7 @@ public class GCTranslationProvider extends TranslationProvider {
         this.add(Compat.JADE_BUBBLE, "Bubble: %s / %s blocks");
         this.add(Compat.JADE_FUEL, "Fuel: %s / %s mB");
         this.add(Compat.JADE_OXYGEN_TANK, "O₂ Tank %s: %s / %s mB");
-        this.add(Compat.JADE_PLUGIN, "Galacticraft");
+        this.add(Compat.JADE_PLUGIN, "Galacticraft Nova");
         this.add(Compat.JADE_MACHINE_STATUS, "Machine Status");
         this.add(Compat.JADE_SEALER_STATE, "Oxygen Sealer State");
         this.add(Compat.JADE_BUBBLE_SIZE, "Oxygen Bubble Size");
@@ -1924,7 +2005,7 @@ public class GCTranslationProvider extends TranslationProvider {
     }
 
     protected void generateAdvancementsTranslations() {
-        this.advancement(Advancements.ROOT, "Galacticraft - Boobcat Edition", "Explore the Moon... and beyond!");
+        this.advancement(Advancements.ROOT, "Galacticraft Nova", "Explore the Moon... and beyond!");
         this.advancement(Advancements.COAL_GENERATOR, "Coal Power", "Craft a Coal Generator");
         this.advancement(Advancements.CIRCUIT_FABRICATOR, "Fabricated", "Craft a Circuit Fabricator to make Wafers");
         this.advancement(Advancements.BASIC_WAFER, "Tasty Wafers", "Craft a Basic Wafer (it's Silicon so please don't eat it!)");

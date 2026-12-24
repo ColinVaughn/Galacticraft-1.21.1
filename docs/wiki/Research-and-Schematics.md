@@ -1,10 +1,10 @@
 # Research and schematics
 
-Survival players need research for the structural parts they assemble. A crafting recipe gives them a module; a schematic or advancement unlocks the part.
+In survival, players cannot fit a cone, body, fin, booster or engine until they have researched it. A schematic or an advancement gives them the research. Upgrades need none.
 
 ## Research IDs
 
-A research ID includes the part's slot before its entry path:
+A research ID is the part ID with the slot in front of the name:
 
 | Part ID and slot | Research ID |
 | --- | --- |
@@ -14,11 +14,9 @@ A research ID includes the part's slot before its entry path:
 | `galacticraft-test:tier_4` fin | `galacticraft-test:rocket_fin/tier_4` |
 | `galacticraft-test:tier_4` engine | `galacticraft-test:rocket_engine/tier_4` |
 
-Keep these IDs stable after players have unlocked them.
-
 ## Craft a schematic
 
-Output `galacticraft:rocket_schematic` with the `galacticraft:rocket_part_unlocks` component. The ion schematic recipe is:
+Make a `galacticraft:rocket_schematic` with a `galacticraft:rocket_part_unlocks` component. For the ion engine:
 
 `data/examplepack/recipe/ion_schematic.json`
 
@@ -47,19 +45,19 @@ Output `galacticraft:rocket_schematic` with the `galacticraft:rocket_part_unlock
 }
 ```
 
-Add several research IDs to the list when one schematic should unlock a full tier. Use an existing schematic item; adding unlock components to an arbitrary item does not make it valid in the workbench's schematic slot.
+The list can have several IDs, so one schematic can unlock a whole tier. The component does nothing on items that are not schematics.
 
-For a loot-based schematic, use the [ion schematic loot table](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/examplepack/loot_table/ion_schematic.json) as a starting point. Its `minecraft:set_components` function attaches the same unlock list to the dropped item.
+To put a schematic in loot, see the [ion schematic loot table](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/examplepack/loot_table/ion_schematic.json). It adds the component with `minecraft:set_components`.
 
 ## Use the schematic
 
-Place it on the workbench's Add New Schematic page and press Unlock. New research consumes one schematic and opens the rocket assembly page. If all its listed parts are already known, the page opens without consuming another copy.
+Players put it on the workbench's Add New Schematic page and press Unlock. This uses up the schematic and opens the rocket page. If they already know every part on it, the schematic is not used up.
 
-Two schematics made from the same base item can unlock different parts through their component lists. Creative mode bypasses research checks, so use a fresh survival player when testing acquisition.
+Creative mode ignores research, so test in survival.
 
 ## Advancement rewards
 
-Add `rocket_parts` to an advancement's `rewards` object to grant research when its criteria are completed. This is the rewards section from the stock [tier-3 schematic advancement](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/minecraft/advancement/galacticraft/tier_3_rocket_schematic.json):
+An advancement can also give research, through `rocket_parts` in its `rewards`. From the stock [tier 3 schematic advancement](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/minecraft/advancement/galacticraft/tier_3_rocket_schematic.json):
 
 ```json
 {
@@ -75,11 +73,9 @@ Add `rocket_parts` to an advancement's `rewards` object to grant research when i
 }
 ```
 
-Use the surrounding advancement's criteria to control when the reward is granted. Vanilla recipe-book rewards unlock recipes; `rocket_parts` unlocks Galacticraft part research.
-
 ## Workbench hints
 
-A source hint tells the player where to obtain missing research. Add a file under `data/<namespace>/galacticraft/research_source/`:
+When a player is missing research, the workbench says how to get it. It knows about the stock tier schematics and about advancements that have a display. For anything else, or to change the text, add a file in `data/<namespace>/galacticraft/research_source/`:
 
 `data/examplepack/galacticraft/research_source/ion.json`
 
@@ -96,6 +92,4 @@ A source hint tells the player where to obtain missing research. Add a file unde
 }
 ```
 
-`research` lists the affected research IDs. `description` is a text component shown by the workbench. Supply the recipe or loot separately, and keep its description up to date.
-
-Hints support `/reload`. Packs override the same hint path by normal pack priority. If different files describe the same research ID, the lexically last resource ID wins.
+`description` is a text component. If two files cover the same research ID, the one whose file ID comes last alphabetically is used.

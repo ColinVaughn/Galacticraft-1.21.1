@@ -1,12 +1,10 @@
 # Recipes and the rocket workbench
 
-Crafting and machine recipes go in `data/<namespace>/recipe/`. A part's embedded workbench pattern goes inside its `config.recipe` field.
+Recipe files go in `data/<namespace>/recipe/` and load with `/reload`. The workbench page for a rocket part is in the part's own file.
 
-## Module crafting
+## Modules in the crafting table
 
-Use `minecraft:crafting_shaped` or `minecraft:crafting_shapeless` to produce `galacticraft:rocket_module`. Put the configured part ID inside the result's `galacticraft:rocket_data` component. The [ion tutorial](Datapack-Quickstart) includes a complete shaped recipe.
-
-Minecraft 1.21.1 recipe results use `id`, `count`, and `components`. Give a module exactly one part field: `cone`, `body`, `fin`, `booster`, `engine`, or `upgrade`.
+A normal crafting recipe can make a [module](Rocket-Parts#modules). The [ion engine tutorial](Datapack-Quickstart) has a complete one.
 
 ## Compressor
 
@@ -34,12 +32,10 @@ Minecraft 1.21.1 recipe results use `id`, `count`, and `components`. Give a modu
 
 | Type | Ingredients |
 | --- | --- |
-| `galacticraft:compressing_shapeless` | `ingredients` array with one to nine nonempty ingredients. |
-| `galacticraft:compressing_shaped` | Shaped `pattern` and `key` fields. |
+| `galacticraft:compressing_shapeless` | `ingredients`, with one to nine entries. |
+| `galacticraft:compressing_shaped` | `pattern` and `key`, as in a crafting table recipe. |
 
-Both types accept optional `time` (default 200 ticks) and `group` (default empty). Results can carry components.
-
-Ingredients can reference item tags. The stock [steel recipe](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/recipe/compressing/compressed_steel_from_ingots.json) uses `{ "tag": "c:ingots/steel" }` twice.
+`time` is optional and defaults to 200 ticks. An ingredient can be a tag, as in the stock [steel recipe](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/recipe/compressing/compressed_steel_from_ingots.json).
 
 ## Circuit fabricator
 
@@ -60,11 +56,11 @@ Ingredients can reference item tags. The stock [steel recipe](https://github.com
 }
 ```
 
-`ingredient` sets the fifth input. Diamond, two silicon inputs, and redstone remain the machine's fixed inputs. Optional `time` defaults to 300 ticks; `group` defaults to empty.
+`ingredient` is the last of the five inputs. The other four are always a diamond, two silicon and redstone. `time` is optional and defaults to 300 ticks.
 
-## Rocket assembly
+## Rocket page
 
-The stock assembly page is defined by:
+The page where players build rockets from modules is one recipe:
 
 `data/galacticraft/recipe/rocket/modular.json`
 
@@ -76,34 +72,32 @@ The stock assembly page is defined by:
 }
 ```
 
-It has cone, body, fin, and engine wells, plus upgrade wells. Add parts and module recipes to use this existing page. It needs no extra recipe for each engine or tier.
+It accepts any cone, body, fin and engine module, so new parts do not need another rocket recipe.
 
-## Module patterns in part files
+## Module pages
 
-Set `config.recipe` on a part to give it a workbench crafting page. The [tier-4 engine](Rocket-Parts) has a two-slot diamond-and-plating pattern.
+`config.recipe` in a part file adds a workbench page that makes the part's module. The [tier 4 engine](Rocket-Parts#tier-4-engine) has one.
 
 | Pattern type | Configuration |
 | --- | --- |
-| `galacticraft:centered_patterned` | `height` and a `slots` array. Each slot has `ingredient`, `x`, and `y`. |
-| `galacticraft:wrap_patterned` | `height`, `left`, and `right` slot arrays. Each slot has `ingredient`, `x`, and `y`. |
+| `galacticraft:centered_patterned` | `height` and `slots` |
+| `galacticraft:wrap_patterned` | `height`, `left` and `right` |
 
-Coordinates position the ingredient wells in the pattern. Wrapped patterns list left-side ingredients first, then right-side ingredients.
+`slots`, `left` and `right` are lists of wells, each with an `ingredient` and its `x` and `y` in pixels. In a centered pattern, `x` 0 is the middle, so a single 18-pixel well sits at `x` -9.
 
-The page ID is `<namespace>:rocket_module/rocket_<slot>/<entry>`. Structural module pages appear after the player researches the part. Upgrade pages use their ingredient requirements without structural research.
+Players see the page once they have researched the part. Upgrade pages are always there.
 
-To override a generated module page, put a recipe at that ID with these fields:
+The page's recipe ID is `<namespace>:rocket_module/rocket_<slot>/<entry>`. A recipe file with that ID replaces the page:
 
 | Field | Value |
 | --- | --- |
 | `type` | `galacticraft:rocket_module` |
-| `part` | Slot-qualified part ID, such as `galacticraft-test:rocket_engine/tier_4`. |
-| `recipe` | Centered or wrapped pattern object. |
+| `part` | Part ID with its slot, such as `galacticraft-test:rocket_engine/tier_4`. |
+| `recipe` | Pattern, in the same format as in a part file. |
 
-The referenced part must exist. You can also provide an ordinary crafting-table recipe for the same module as another way to obtain it.
+## Vehicle pages
 
-## Vehicle workbench pages
-
-The stock astro-miner recipe shows the `galacticraft:schematic_crafting` format:
+The buggy, cargo rocket and astro miner pages use `galacticraft:schematic_crafting`. The astro miner:
 
 `data/galacticraft/recipe/astro_miner.json`
 
@@ -168,15 +162,15 @@ The stock astro-miner recipe shows the `galacticraft:schematic_crafting` format:
 
 | Field | Required/default |
 | --- | --- |
-| `result` | Required item stack. |
-| `layout` | Required layout name. |
-| `ingredients` | Required ordered list matching the layout's well count. |
-| `schematic` | Optional registered schematic item ID required to unlock the page. |
-| `sort_order` | `0`; ties sort by recipe ID. |
-| `group` | Empty string. |
+| `result` | Required. |
+| `layout` | Required. `buggy` (16 ingredients), `cargo_rocket` (13) or `astro_miner` (14). |
+| `ingredients` | Required. One per well, in the layout's order. Chest wells are not included. |
+| `schematic` | Optional. The schematic item that unlocks the page. |
+| `sort_order` | `0`. Lower pages come first; equal ones sort by recipe ID. |
+| `group` | Empty. |
 
-Available layouts are `buggy` (16 ingredient wells), `cargo_rocket` (13), and `astro_miner` (14). The ingredient list follows the layout's well order and excludes separate upgrade wells. New layout types require a mod.
+[WorkbenchLayout.java](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/java/dev/galacticraft/mod/machine/workbench/WorkbenchLayout.java) has the order and position of the wells. A new layout needs a mod.
 
-An explicit `galacticraft:rocket` recipe can also define a rocket page. Its required fields are `result`, `body_height`, `body`, `cone`, `engine`, and `fins`; optional fields are `boosters`, `storage`, `schematic`, `sort_order`, and `group`. See [RocketRecipe.java](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/java/dev/galacticraft/mod/recipe/RocketRecipe.java) for the slot structures if you need this format.
+## Fixed rocket pages
 
-Run `/reload` after editing recipe files.
+`galacticraft:rocket` makes a page with a fixed recipe for one rocket. It requires `result`, `body_height`, `body`, `cone`, `engine` and `fins`, and accepts `boosters`, `storage`, `schematic`, `sort_order` and `group`. The format is in [RocketRecipe.java](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/java/dev/galacticraft/mod/recipe/RocketRecipe.java).

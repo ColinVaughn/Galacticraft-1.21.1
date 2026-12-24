@@ -2,7 +2,7 @@
 
 ## Planet sky
 
-Set `effects` to `galacticraft:space` in the dimension type, then add a `sky` object to the planet's configuration. Andromeda Prime uses:
+Set `effects` to `galacticraft:space` in the dimension type and add a `sky` object to the planet's `config`. Andromeda Prime has:
 
 ```json
 {
@@ -13,35 +13,33 @@ Set `effects` to `galacticraft:space` in the dimension type, then add a `sky` ob
 }
 ```
 
-This is the `config.sky` section of [andromeda_prime.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/galacticraft-test/galacticraft/celestial_body/andromeda_prime.json).
+From [andromeda_prime.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/resources/data/galacticraft-test/galacticraft/celestial_body/andromeda_prime.json).
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `sky_color` | `0` | Packed RGB color. Zero selects an airless-looking sky. |
-| `fog_color` | `0` | Packed RGB fog color. |
-| `sun_size` | `2.0` | Size multiplier for the sun. Zero hides it. |
+| `sky_color` | `0` | RGB color as a decimal number. 0 gives a black sky with stars out all day. |
+| `fog_color` | `0` | RGB color as a decimal number. |
+| `sun_size` | `2.0` | Size of the sun. 0 hides it. |
 | `star_brightness` | `1.0` | Star brightness from 0 to 1. |
-| `post_effect` | Absent | Client post-processing JSON resource. |
+| `post_effect` | None | Full-screen shader effect. |
 
-Sky and fog colors change with daylight. An airless-looking sky leaves stars visible during the day. Breathability still comes from the planet's atmosphere settings.
+Decimal 2754629 is `#2A0845` in hex. The sky and fog get darker at night.
 
-For post-processing, see the stock [Mars body](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/galacticraft/celestial_body/mars.json) and [Mars post effect](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/resources/assets/galacticraft/shaders/post/mars.json). Custom shader resources belong in the client resource pack.
+The stock [Mars body](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/galacticraft/celestial_body/mars.json) uses a `post_effect`, defined in [shaders/post/mars.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/resources/assets/galacticraft/shaders/post/mars.json). Your own shaders go in the resource pack.
 
 ## Sun and nearby bodies
 
-Add [flight entries](Physical-Spaceflight) for the root star and the planets you want visible. Their textures and positions supply the sky bodies. The root star's `sky_radius` sets its apparent radius, and the observer planet's `sun_size` scales it.
-
-Stock planets can use specialized dimension effects. Start with `galacticraft:space` for a new planet unless you need the behavior of a specific stock renderer.
+The star and other planets in the sky come from their [flight entries](Physical-Spaceflight#in-the-sky).
 
 ## Hazard tags
 
-Hazards use celestial-body tags:
+A planet gets a hazard by being in one of these celestial body tags:
 
 | Tag | Stock planet | Effect |
 | --- | --- | --- |
-| `galacticraft:dust_storms` | Mars | Dust storms, exposure, overlay, and sound. |
-| `galacticraft:solar_flares` | Mercury | Solar flares and their visual effects. |
-| `galacticraft:gas_giant` | Jupiter | Gas-giant entry restrictions, depth pressure and temperature, storms, cloud fog, and related machine behavior. |
+| `galacticraft:dust_storms` | Mars | Storms that blind, slow, push and hurt players in the open. A roof keeps them out. |
+| `galacticraft:solar_flares` | Mercury | Flares that blind and burn players under open sky. |
+| `galacticraft:gas_giant` | Jupiter | Jupiter's pressure, temperature, storms and cloud fog. Travel needs an Atmospheric Entry Shield, and Atmospheric Collectors work. |
 
 To give Prime dust storms, add this file:
 
@@ -58,12 +56,6 @@ To give Prime dust storms, add this file:
 }
 ```
 
-Keep `galacticraft` as the first directory after `data/` when extending Galacticraft's tag. Putting the same filename under `data/examplepack/` creates a different tag. `replace: false` keeps the existing members.
+The first folder after `data/` has to be `galacticraft`, because it is Galacticraft's tag. The same file under `data/examplepack/` makes a new tag that nothing reads.
 
-Tags enable the stock hazard rules. They do not add terrain or expose per-planet tuning for every hazard. The gas-giant tag applies Jupiter behavior with altitude and terrain assumptions; test it carefully on another world.
-
-## Test the environment
-
-Check the sky at different times of day and heights. Test hazards with and without shelter or protective equipment, and confirm that oxygen and thermal conditions match the planet settings.
-
-Use `/reload` for tag changes and F3+T for client resource changes. Restart the world or server after changing the body's sky configuration or dimension type.
+How often storms and flares happen and how strong they are is set in the config, for all planets at once. The gas giant tag uses Jupiter's own heights for pressure and temperature, so it only fits a world built like Jupiter.

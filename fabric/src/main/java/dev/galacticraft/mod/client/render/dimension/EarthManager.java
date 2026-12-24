@@ -34,8 +34,13 @@ import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 
 public class EarthManager {
+    /** Half-width of the planet from height {@code y}, as a fraction of its distance. */
+    static double apparentSize(double y) {
+        return 30.0D * Math.tan(Math.asin(128.0D / (128.0D + y)));
+    }
+
     public void render(PoseStack matrices, Level level, double y, float partialTicks, Camera camera) {
-        float size = (float) (6000.0D * Math.tan(Math.asin(128.0D / (128.0D + y))));
+        float size = (float) (200.0D * apparentSize(y));
 
         matrices.pushPose();
         Matrix4f matrix = matrices.last().pose();

@@ -1,10 +1,10 @@
 # Rocket upgrades
 
-A rocket carries one configured upgrade. Galacticraft supplies storage and explosive upgrade types. Upgrade files go in `data/<namespace>/galacticraft/rocket_upgrade/`.
+A rocket can have one upgrade. Galacticraft has two types, storage and explosive. The files go in `data/<namespace>/galacticraft/rocket_upgrade/`.
 
 ## Storage
 
-To change the stock storage upgrade, override `data/galacticraft/galacticraft/rocket_upgrade/storage.json`:
+To change the stock upgrade, replace `data/galacticraft/galacticraft/rocket_upgrade/storage.json`:
 
 [storage.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/galacticraft/rocket_upgrade/storage.json)
 
@@ -32,9 +32,9 @@ To change the stock storage upgrade, override `data/galacticraft/galacticraft/ro
 }
 ```
 
-`chests` sets the maximum number of installed storage items used to calculate cargo space. `recipe` defines the upgrade module's workbench pattern.
+`chests` is the most chests that count. Each one adds 18 cargo slots. `recipe` is the workbench page that makes the upgrade as a module.
 
-Players can install storage through the assembly page's upgrade wells. Accepted items come from `galacticraft:rocket_storage_upgrade_items`; the stock tag includes wooden chests and barrels:
+Players can also put chests straight into the upgrade wells of the rocket page. The item tag `galacticraft:rocket_storage_upgrade_items` lists what fits:
 
 [rocket_storage_upgrade_items.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/tags/item/rocket_storage_upgrade_items.json)
 
@@ -47,11 +47,11 @@ Players can install storage through the assembly page's upgrade wells. Accepted 
 }
 ```
 
-Extend that tag at `data/galacticraft/tags/item/rocket_storage_upgrade_items.json` if your pack should accept other existing items. Cargo depends on the number of occupied upgrade wells.
+To allow other items, add them in `data/galacticraft/tags/item/rocket_storage_upgrade_items.json`. They count the same as a chest, whatever their own size.
 
 ## Explosives
 
-To change the stock explosive upgrade, override `data/galacticraft/galacticraft/rocket_upgrade/explosive.json`:
+To change the stock upgrade, replace `data/galacticraft/galacticraft/rocket_upgrade/explosive.json`:
 
 [explosive.json](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/main/generated/data/galacticraft/galacticraft/rocket_upgrade/explosive.json)
 
@@ -80,18 +80,18 @@ To change the stock explosive upgrade, override `data/galacticraft/galacticraft/
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `blast_radius_multiplier` | `1.0` | Blast-size multiplier. |
+| `blast_radius_multiplier` | `1.0` | Multiplies the size of the blast. |
 | `fuse_ticks` | `80` | Fuse length in ticks. |
-| `recipe` | Required | Workbench module pattern. |
+| `recipe` | Required | Workbench page that makes the module. |
 
-An explosive block goes in the first upgrade well, with the other wells empty. Its item must place a TNT block, including a modded TNT block supplied by an installed mod.
+TNT goes in the first upgrade well, and the other wells must be empty. TNT from other mods also works if its block extends Minecraft's `TntBlock`.
 
 ## Upgrade modules
 
-A recipe can output `galacticraft:rocket_module` with an `upgrade` field in its `galacticraft:rocket_data` component. Use the configured upgrade ID. See [module recipes](Recipes-and-Workbench) for the result-stack format.
+An upgrade can also be a [module](Rocket-Parts#modules), with the upgrade's ID in the `upgrade` field. It goes in any upgrade well while the others are empty. Upgrade modules need no research.
 
-Install one upgrade module in an otherwise empty set of upgrade wells. Its `upgrade_data` is preserved when fitted or removed. During refit, the first upgrade well exchanges the upgrade; the second exchanges a booster.
+When a finished rocket is put back in the workbench to refit it, the first upgrade well holds its upgrade and the second holds its booster. A rocket built from modules starts without a booster, so this is how players add one.
 
-Storage and explosive module patterns are available without structural-part research. If several configured upgrades accept the same ingredients, the workbench chooses the first matching upgrade by its full registry ID.
+If two upgrades accept the same item, the one whose ID comes first alphabetically is used.
 
-Custom upgrade behaviors, such as the repository's fuel-pod example, require an addon mod that registers their type. A datapack can configure an installed type but cannot add the Java behavior itself.
+A new kind of upgrade needs a mod. [FuelPodUpgradeType.java](https://github.com/ColinVaughn/Galacticraft-1.21.1/blob/main/fabric/src/test/java/dev/galacticraft/test/addon/FuelPodUpgradeType.java) is an example that adds fuel capacity.

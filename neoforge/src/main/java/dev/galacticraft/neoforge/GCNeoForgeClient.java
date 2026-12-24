@@ -30,6 +30,7 @@ import dev.galacticraft.api.fluid.FluidData;
 import dev.galacticraft.api.gas.Gases;
 import dev.galacticraft.impl.network.GCApiClientPacketReceivers;
 import dev.galacticraft.mod.client.GCKeyBinds;
+import dev.galacticraft.mod.client.OldJarWarning;
 import dev.galacticraft.mod.client.network.GCClientPacketReceiver;
 import dev.galacticraft.mod.client.network.CapeClientNet;
 import dev.galacticraft.mod.client.gui.overlay.*;
@@ -351,10 +352,12 @@ public final class GCNeoForgeClient {
         event.register(GCKeyBinds.TOGGLE_SENSOR_GLASSES_MODE);
         event.register(GCKeyBinds.TOGGLE_BURROWER_TUNNEL);
         event.register(GCKeyBinds.TOGGLE_ROCKET_LANDING);
+        event.register(GCKeyBinds.MOVE_OXYGEN_HUD);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
         GCKeyBinds.handleKeybinds(Minecraft.getInstance());
+        OldJarWarning.clientTick(Minecraft.getInstance());
         OxygenOverlay.clientTick();
         LanderOverlay.clientTick();
         ClientDustStorms.clientTick();
